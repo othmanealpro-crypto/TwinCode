@@ -1,0 +1,143 @@
+"""Génère des pages HTML autonomes avec le graphe interactif.
+
+Trois vues dans la même page :
+  - Entre projets : un neurone par projet, l'épaisseur des liens = nombre de connexions sémantiques.
+  - Connexions inter-projets : seulement les méthodes reliées à un autre projet.
+  - Circuit d'un projet : toutes les méthodes d'un projet, colorées par sous-système
+    (communautés graphify si disponibles, sinon par fichier), avec appels et liens sémantiques.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from .index import Index
+
+TEMPLATE = r"""<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>__TITLE__</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>__VIS__</script>
+<style>
+:root{--bg:#f6f4ef;--ink:#1d1c1a;--mute:#6b6860;--line:#dcd8ce;--card:#fffdf8;--accent:#c2410c}
+@media (prefers-color-scheme:dark){:root{--bg:#161514;--ink:#ece8df;--mute:#9a958a;--line:#2d2b28;--card:#1e1d1b;--accent:#f97316}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:1fr 380px;height:100vh}
+#net{height:100vh}aside{border-left:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;min-width:0}
+header{padding:16px;border-bottom:1px solid var(--line)}h1{font-size:15px;margin:0 0 10px}
+.tabs{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--mute);font:inherit;font-size:12.5px;padding:6px 4px;border-radius:6px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tabs button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:block;font-size:12px;color:var(--mute);margin:10px 0 4px}
+input,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+.row{display:flex;gap:12px;margin-top:10px;font-size:13px;flex-wrap:wrap}.row label{display:flex;gap:6px;align-items:center;margin:0;color:var(--ink)}
+.row input{width:auto}#detail{padding:16px;overflow:auto;flex:1}
+#detail h2{font-size:14px;margin:0 0 4px;word-break:break-all}#detail h3{font-size:13px;margin:14px 0 4px}.meta{color:var(--mute);font-size:12px;margin-bottom:10px}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;font-size:12px;max-height:40vh}
+ul{padding-left:18px;margin:6px 0}li{margin:2px 0;cursor:pointer}li:hover{text-decoration:underline}
+#legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;margin-top:10px;max-height:90px;overflow:auto}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+#hint{font-size:12px;color:var(--mute);margin:8px 0 0}
+@media (max-width:800px){body{grid-template-columns:1fr;grid-template-rows:55vh 45vh}#net{height:55vh}aside{border-left:0;border-top:1px solid var(--line)}}
+</style></head><body>
+<div id="net" role="img" aria-label="Graphe des connexions entre méthodes"></div>
+<aside><header><h1>Nexus · __COUNT__ méthodes, __NPROJ__ projets</h1>
+<div class="tabs" role="group" aria-label="Vue">
+<button data-mode="overview">Entre projets</button><button data-mode="cross">Connexions inter-projets</button><button data-mode="circuit">Circuit d'un projet</button></div>
+<p id="hint"></p>
+<div id="projbox"><label for="proj">Projet</label><select id="proj"></select></div>
+<label for="q">Chercher une méthode</label><input id="q" placeholder="ex. embed, patient, login">
+<div class="row" id="toggles"><label><input type="checkbox" id="sem" checked>Liens sémantiques</label><label><input type="checkbox" id="call" checked>Appels</label></div>
+<label for="thr">Similarité minimale : <span id="thrv"></span></label><input type="range" id="thr" min="0.5" max="1" step="0.01">
+<div id="legend"></div></header>
+<div id="detail"></div></aside>
+<script>
+const D=__DATA__;const START=__START__;
+const PALETTE=["#d1495b","#00798c","#edae49","#30638e","#6a4c93","#2a9d8f","#e76f51","#8ab17d","#b5838d","#3d405b","#f28482","#457b9d"];
+const projects=[...new Set(D.nodes.map(n=>n.p))];const pcol=p=>PALETTE[projects.indexOf(p)%PALETTE.length];
+const ink=getComputedStyle(document.body).color;
+const $=id=>document.getElementById(id);const sel=$('proj'),leg=$('legend'),det=$('detail'),thr=$('thr');
+projects.forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p;sel.append(o)});
+const minW=Math.min(...D.sem.map(e=>e[2]),0.75);thr.value=Math.max(0.5,Math.floor(minW*100)/100);$('thrv').textContent=thr.value;
+let mode=START.mode||'overview';if(START.project)sel.value=START.project;
+const nodes=new vis.DataSet(),edges=new vis.DataSet();
+const net=new vis.Network($('net'),{nodes,edges},{physics:{solver:'forceAtlas2Based',stabilization:{iterations:250}},interaction:{hover:true,keyboard:true}});
+function legend(items){leg.replaceChildren();items.forEach(([label,c])=>{const s=document.createElement('span');const d=document.createElement('i');d.className='dot';d.style.background=c;s.append(d,document.createTextNode(label));leg.append(s)})}
+function neuron(n,c){return{id:n.i,label:n.n,title:n.q+' · '+n.p+(n.g?' · '+n.g:''),color:{background:c,border:c,highlight:{background:c,border:ink}},shape:n.k==='class'?'box':'dot',size:6+Math.min(14,Math.sqrt(n.l)),font:{color:ink,size:11}}}
+function render(){
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+ $('projbox').style.display=mode==='circuit'?'':'none';$('toggles').style.display=mode==='overview'?'none':'';
+ const t=+thr.value;nodes.clear();edges.clear();
+ if(mode==='overview'){
+  $('hint').textContent="Chaque neurone est un projet. Plus le lien est épais, plus les deux projets partagent de méthodes proches. Clique sur un lien pour voir les paires.";
+  const count={},pairs={};D.nodes.forEach(n=>count[n.p]=(count[n.p]||0)+1);
+  D.sem.forEach(([a,b,w])=>{if(w<t)return;const pa=D.nodes[a].p,pb=D.nodes[b].p;if(pa===pb)return;const k=[pa,pb].sort().join('|');(pairs[k]=pairs[k]||[]).push([a,b,w])});
+  nodes.add(projects.map(p=>({id:'P:'+p,label:p+'\n'+count[p]+' méthodes',shape:'dot',size:18+Math.sqrt(count[p])*3,color:{background:pcol(p),border:pcol(p)},font:{color:ink,size:14,multi:false}})));
+  edges.add(Object.entries(pairs).map(([k,l])=>{const[a,b]=k.split('|');return{id:'E:'+k,from:'P:'+a,to:'P:'+b,width:1+Math.log2(1+l.length)*2,label:String(l.length),font:{color:ink,strokeWidth:0,size:12},color:{color:'#c2410c',opacity:.6},pairs:l}}));
+  legend(projects.map(p=>[p,pcol(p)]));
+  overviewDetail(pairs);
+ }else if(mode==='cross'){
+  $('hint').textContent="Seulement les méthodes qui ont un jumeau dans un autre projet. Couleur = projet.";
+  const es=D.sem.filter(([a,b,w])=>w>=t&&D.nodes[a].p!==D.nodes[b].p);const ids=new Set(es.flatMap(e=>[e[0],e[1]]));
+  nodes.add([...ids].map(i=>neuron(D.nodes[i],pcol(D.nodes[i].p))));
+  if($('sem').checked)edges.add(es.map(([a,b,w],k)=>({id:'s'+k,from:a,to:b,dashes:true,color:{color:'#c2410c',opacity:.6},width:1+4*(w-.5),title:'similarité '+w.toFixed(2)})));
+  if($('call').checked)edges.add(D.calls.filter(([a,b])=>ids.has(a)&&ids.has(b)).map(([a,b],k)=>({id:'c'+k,from:a,to:b,arrows:'to',color:{color:'#8a857a',opacity:.6}})));
+  legend(projects.map(p=>[p,pcol(p)]));
+  intro(ids.size+" méthodes reliées à un autre projet. Clique sur un neurone pour voir son code et ses jumeaux.");
+ }else{
+  const p=sel.value||projects[0];
+  $('hint').textContent="Le circuit de "+p+" : couleur = sous-système"+(D.hasCommunities?" détecté par graphify":" (fichier)")+". Traits pleins = appels, pointillés = liens sémantiques.";
+  const mine=D.nodes.filter(n=>n.p===p);const ids=new Set(mine.map(n=>n.i));
+  const groups=[...new Set(mine.map(n=>n.g||n.f))];const gcol=g=>PALETTE[groups.indexOf(g)%PALETTE.length];
+  nodes.add(mine.map(n=>neuron(n,gcol(n.g||n.f))));
+  if($('call').checked)edges.add(D.calls.filter(([a,b])=>ids.has(a)&&ids.has(b)).map(([a,b],k)=>({id:'c'+k,from:a,to:b,arrows:'to',color:{color:'#8a857a',opacity:.7}})));
+  if($('sem').checked)edges.add(D.sem.filter(([a,b,w])=>w>=t&&ids.has(a)&&ids.has(b)).map(([a,b,w],k)=>({id:'s'+k,from:a,to:b,dashes:true,color:{color:'#a8a296',opacity:.6},width:1+3*(w-.5)})));
+  legend(groups.slice(0,24).map(g=>[g,gcol(g)]));
+  intro(mine.length+" méthodes dans "+groups.length+" sous-systèmes. Clique sur un neurone pour voir son code, ses appels et ses connexions vers tes autres projets.");
+ }
+ net.setOptions({physics:mode==='overview'?{solver:'barnesHut',barnesHut:{springLength:260,avoidOverlap:1}}:{solver:'forceAtlas2Based',forceAtlas2Based:{springLength:90}}});
+ net.once('stabilizationIterationsDone',()=>net.fit({animation:false}));net.stabilize(250);
+}
+function intro(t){det.replaceChildren();const p=document.createElement('p');p.className='meta';p.textContent=t;det.append(p)}
+function overviewDetail(pairs){det.replaceChildren();const h=document.createElement('h2');h.textContent='Projets les plus connectés';det.append(h);
+ const u=document.createElement('ul');Object.entries(pairs).sort((a,b)=>b[1].length-a[1].length).forEach(([k,l])=>{const x=document.createElement('li');x.textContent=k.replace('|',' ↔ ')+' : '+l.length+' connexions';x.addEventListener('click',()=>showPairs(k,l));u.append(x)});det.append(u);
+ if(!u.children.length)intro("Aucune connexion entre projets au-dessus de ce seuil. Baisse la similarité minimale.")}
+function showPairs(k,l){det.replaceChildren();const h=document.createElement('h2');h.textContent=k.replace('|',' ↔ ');det.append(h);
+ const u=document.createElement('ul');l.sort((a,b)=>b[2]-a[2]).slice(0,80).forEach(([a,b,w])=>{const x=document.createElement('li');x.textContent=w.toFixed(2)+' · '+D.nodes[a].q+' ↔ '+D.nodes[b].q;x.addEventListener('click',()=>{mode='cross';render();focus(a)});u.append(x)});det.append(u)}
+function li(i,extra){const l=document.createElement('li');l.textContent=D.nodes[i].q+' · '+D.nodes[i].p+(extra||'');l.addEventListener('click',()=>focus(i));return l}
+function focus(i){if(!nodes.get(i)){mode='circuit';sel.value=D.nodes[i].p;render()}net.selectNodes([i]);net.focus(i,{scale:1.2,animation:true});show(i)}
+function section(title,ids,fmt){if(!ids.length)return;const h=document.createElement('h3');h.textContent=title;const u=document.createElement('ul');ids.forEach(x=>u.append(fmt(x)));det.append(h,u)}
+function show(i){const n=D.nodes[i];det.replaceChildren();const h=document.createElement('h2');h.textContent=n.q;const m=document.createElement('div');m.className='meta';m.textContent=n.p+' · '+n.f+':'+n.s+' · '+n.l+' lignes · '+n.lang+(n.g?' · '+n.g:'');
+ const pre=document.createElement('pre');pre.textContent=n.c;det.append(h,m);if(n.d){const d=document.createElement('p');d.textContent=n.d;det.append(d)}det.append(pre);
+ section('Appelle',D.calls.filter(e=>e[0]===i).map(e=>e[1]),x=>li(x));
+ section('Appelée par',D.calls.filter(e=>e[1]===i).map(e=>e[0]),x=>li(x));
+ const sem=D.sem.filter(e=>e[0]===i||e[1]===i).sort((a,b)=>b[2]-a[2]).map(e=>[e[0]===i?e[1]:e[0],e[2]]);
+ section('Jumeaux dans tes autres projets',sem.filter(([x])=>D.nodes[x].p!==n.p),([x,w])=>li(x,' · '+w.toFixed(2)));
+ section('Proches dans ce projet',sem.filter(([x])=>D.nodes[x].p===n.p),([x,w])=>li(x,' · '+w.toFixed(2)));}
+net.on('click',e=>{if(e.nodes.length){const id=e.nodes[0];if(typeof id==='string'&&id.startsWith('P:')){mode='circuit';sel.value=id.slice(2);render()}else show(id)}
+ else if(e.edges.length&&mode==='overview'){const ed=edges.get(e.edges[0]);if(ed&&ed.pairs)showPairs(ed.id.slice(2),ed.pairs)}});
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;render()}));
+['sem','call','proj'].forEach(id=>$(id).addEventListener('change',render));
+thr.addEventListener('input',()=>{$('thrv').textContent=thr.value});thr.addEventListener('change',render);
+$('q').addEventListener('input',e=>{const q=e.target.value.toLowerCase();if(q.length<2)return;const pool=D.nodes.filter(n=>n.q.toLowerCase().includes(q));const hit=pool.find(n=>nodes.get(n.i))||pool[0];if(hit)focus(hit.i)});
+render();
+</script></body></html>"""
+
+
+def render(ix: Index, include_refs=False, max_code=2500, mode="overview", project=None) -> str:
+    keep = [i for i, s in enumerate(ix.symbols) if include_refs or not s.get("reference")]
+    pos = {old: new for new, old in enumerate(keep)}
+    nodes = []
+    for new, old in enumerate(keep):
+        s = ix.symbols[old]
+        nodes.append({"i": new, "n": s["name"], "q": s["qualname"], "p": s["project"], "f": s["file"],
+                      "s": s["start"], "l": s["lines"], "k": s["kind"], "lang": s["lang"],
+                      "g": s.get("community", ""), "d": s["doc"][:300], "c": s["code"][:max_code]})
+    calls = [[pos[a], pos[b]] for a, b in ix.edges["calls"] if a in pos and b in pos]
+    sem = [[pos[a], pos[b], w] for a, b, w in ix.edges["semantic"] if a in pos and b in pos]
+    data = {"nodes": nodes, "calls": calls, "sem": sem,
+            "hasCommunities": any(n["g"] for n in nodes)}
+    title = f"Nexus · circuit de {project}" if project else "Nexus · graphe de tes projets"
+    js = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
+    return (TEMPLATE.replace("__DATA__", js(data)).replace("__START__", js({"mode": mode, "project": project}))
+            .replace("__COUNT__", str(len(nodes))).replace("__NPROJ__", str(len({n["p"] for n in nodes})))
+            .replace("__TITLE__", title)
+            .replace("__VIS__", (Path(__file__).parent / "vendor" / "vis-network.min.js").read_text()))
