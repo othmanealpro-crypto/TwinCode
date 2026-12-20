@@ -221,7 +221,7 @@ __PROJ_CSS__</style></head><body>
 const D=__DATA__;const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const projects=[...new Set(D.symbols.map(s=>s.p))].sort();
-$('sub').textContent=projects.length+' projets · '+fmt(D.symbols.filter(s=>s.k!=='class').length)+' méthodes';
+$('sub').textContent=projects.length+' projets · '+D.symbols.filter(s=>s.k!=='class').length.toLocaleString('fr-FR')+' méthodes';
 let api=false;
 // --- navigation
 const views=['suivi','projets','graphe','circuits','recherche','stats','ameliorations','rapport','styles'];
