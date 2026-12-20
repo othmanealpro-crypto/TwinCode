@@ -135,6 +135,16 @@ def cmd_graph(a):
         for p in sorted({s["project"] for s in ix.symbols if not s.get("reference")}):
             (cdir / f"{p}.html").write_text(render(ix, include_refs=a.refs, mode="circuit", project=p))
         print(f"Circuits par projet écrits dans {cdir}")
+        cmd_dashboard(a)
+
+
+def cmd_dashboard(a):
+    from .dashboard import render
+    root = _root(a)
+    out = root / "reports" / "index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(render(root, Index(root)))
+    print(f"Tableau de bord écrit dans {out}")
 
 
 def cmd_stack(a):
@@ -302,6 +312,8 @@ def main(argv=None):
     s.add_argument("--project", help="circuit d'un seul projet")
     s.add_argument("--all", action="store_true", help="aussi une page de circuit par projet")
     s.set_defaults(f=cmd_graph)
+    s = sp.add_parser("dashboard", help="tableau de bord HTML de tous les projets (reports/index.html)")
+    s.set_defaults(f=cmd_dashboard)
     s = sp.add_parser("stack", help="technologies détectées d'un projet")
     s.add_argument("--path"); s.add_argument("--project"); s.set_defaults(f=cmd_stack)
     s = sp.add_parser("explore", help="dépôts GitHub publics avec les mêmes technologies")

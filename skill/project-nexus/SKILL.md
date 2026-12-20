@@ -42,7 +42,8 @@ Les liens `semantically_similar_to` (INFERRED) viennent de Nexus ; les autres de
 
 `nexus graph --all` écrit `reports/graph.html` (vues « Entre projets », « Connexions
 inter-projets », « Circuit d'un projet ») et une page par projet dans `reports/circuits/`.
-Ouvre-les dans le navigateur.
+Il écrit aussi `reports/index.html`, le tableau de bord de tous les projets (fiches, stats,
+technos, matrice « qui ressemble à qui »). Ouvre-les dans le navigateur (`open` sur macOS).
 
 ## 5. Amélioration continue
 

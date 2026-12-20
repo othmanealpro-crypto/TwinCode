@@ -27,7 +27,7 @@ et améliorer le code en continu.
 git clone https://github.com/othmanealpro-crypto/project-nexus ~/project-nexus
 cd ~/project-nexus && ./install.sh
 nexus index            # clone les projets dans workspace/ et construit l'index
-nexus graph --all      # ouvre reports/graph.html
+nexus graph --all      # puis ouvre reports/index.html (tableau de bord) ou reports/graph.html
 ```
 
 Pour de meilleures connexions entre projets, lance Ollama avec `ollama pull nomic-embed-text`
@@ -43,7 +43,8 @@ ligne mais relie surtout des méthodes au vocabulaire proche.
 | `nexus similar embed_text --other-projects` | jumeaux d'une méthode dans les autres projets |
 | `nexus show PatientService.save` | code, appels, appelants, connexions |
 | `nexus links --cross` | les connexions les plus fortes entre projets |
-| `nexus graph --all` | graphe interactif : vue entre projets, connexions inter-projets, circuit de chaque projet |
+| `nexus graph --all` | graphe interactif (vue entre projets, connexions inter-projets, circuit de chaque projet) et tableau de bord |
+| `nexus dashboard` | tableau de bord `reports/index.html` : une fiche par projet, stats, technos, matrice « qui ressemble à qui » |
 | `nexus report` | rapport d'amélioration dans `reports/latest.md` |
 | `nexus status` / `nexus add .` | le projet courant est-il dans le hub ? l'ajouter |
 | `nexus stack` / `nexus explore --add 3` | technos détectées, dépôts GitHub publics avec la même stack |
