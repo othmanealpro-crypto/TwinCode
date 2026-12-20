@@ -124,6 +124,10 @@ render();
 
 def render(ix: Index, include_refs=False, max_code=2500, mode="overview", project=None) -> str:
     keep = [i for i, s in enumerate(ix.symbols) if include_refs or not s.get("reference")]
+    if project:  # page de circuit : le projet + ses voisins directs, pas tout le hub
+        mine = {i for i in keep if ix.symbols[i]["project"] == project}
+        near = {b if a in mine else a for a, b, _ in ix.edges["semantic"] if (a in mine) != (b in mine)}
+        keep = [i for i in keep if i in mine or i in near]
     pos = {old: new for new, old in enumerate(keep)}
     nodes = []
     for new, old in enumerate(keep):

@@ -76,3 +76,13 @@ ajoute un secret `NEXUS_TOKEN` (un token GitHub en lecture seule sur tes dépôt
 ## Licences
 
 vis-network (Apache-2.0 / MIT) est inclus dans `nexus/vendor/` pour que les graphes marchent hors ligne.
+
+## L'interface unique
+
+```bash
+nexus serve            # ouvre http://127.0.0.1:8765 : projets, graphe, circuits, recherche, rapport, styles
+nexus serve --refresh  # régénère d'abord graphe, circuits et tableau de bord
+```
+
+Raccourcis : `1` à `6` pour changer de section, `/` pour chercher. Sans serveur,
+`reports/app.html` s'ouvre aussi en fichier, avec une recherche par mots.

@@ -1,0 +1,211 @@
+"""Interface unique : une application qui réunit projets, graphe, circuits, recherche,
+rapport et styles. `nexus app` écrit reports/app.html ; `nexus serve` la sert en local
+avec la recherche neuronale (/api/search)."""
+from __future__ import annotations
+
+import json
+import re
+import threading
+import webbrowser
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+from .index import Index
+
+
+def _styles(root: Path) -> list[dict]:
+    out = []
+    for f in sorted((root / "styles").glob("*.md")):
+        if f.name in ("README.md", "INDEX.md"):
+            continue
+        txt = f.read_text()
+        parts = txt.split("---", 2)
+        meta = {}
+        if len(parts) == 3:
+            for line in parts[1].splitlines():
+                if ":" in line:
+                    k, v = line.split(":", 1)
+                    meta[k.strip()] = v.strip()
+        colors = re.findall(r"--[\w-]+:\s*(#[0-9a-fA-F]{3,8})", txt)
+        out.append({"slug": f.stem, "name": meta.get("name", f.stem), "niche": meta.get("niche", ""),
+                    "summary": meta.get("summary", ""), "keywords": meta.get("keywords", ""),
+                    "colors": colors[:6], "md": parts[2] if len(parts) == 3 else txt})
+    return out
+
+
+def collect(root: Path, ix: Index) -> dict:
+    syms = [{"i": i, "n": s["qualname"], "p": s["project"], "f": s["file"], "l": s["start"],
+             "k": s["kind"], "g": s["signature"][:160], "d": s["doc"][:160]}
+            for i, s in enumerate(ix.symbols) if not s.get("reference")]
+    circuits = sorted(p.stem for p in (root / "reports" / "circuits").glob("*.html"))
+    report = (root / "reports" / "latest.md").read_text() if (root / "reports" / "latest.md").exists() else ""
+    guide = (root / "styles" / "README.md").read_text() if (root / "styles" / "README.md").exists() else ""
+    return {"symbols": syms, "circuits": circuits, "report": report, "styles": _styles(root),
+            "styleGuide": guide, "meta": ix.meta}
+
+
+TEMPLATE = r"""<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Nexus</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f1eee6;--ink:#1c1b19;--card:#fbf9f4;--accent:#2f5d50;--line:#cfc8b8;--mute:#6f6a5e;--side:#e8e4d9}
+@media (prefers-color-scheme:dark){:root{--bg:#171614;--ink:#ebe6da;--card:#201f1c;--accent:#7fb8a4;--line:#36332d;--mute:#9a9486;--side:#1c1b19}}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-serif,Georgia,serif;display:grid;grid-template-columns:220px 1fr}
+.mono,nav,.meta,input,select,code,pre,td,th{font-family:ui-monospace,"SF Mono",Menlo,monospace}
+aside{background:var(--side);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:20px}
+.brand{font:600 22px/1 ui-serif,Georgia,serif;letter-spacing:-.02em;padding:0 8px}.brand small{display:block;font:11px ui-monospace,Menlo,monospace;color:var(--mute);margin-top:6px;letter-spacing:0}
+nav{display:flex;flex-direction:column;gap:2px;font-size:13px}
+nav button{all:unset;cursor:pointer;padding:8px 10px;border-radius:5px;display:flex;justify-content:space-between;color:var(--ink)}
+nav button:hover{background:var(--card)}nav button[aria-current=page]{background:var(--card);box-shadow:inset 2px 0 0 var(--accent)}
+nav kbd{font-size:11px;color:var(--mute)}nav button:focus-visible{outline:2px solid var(--accent)}
+.foot{margin-top:auto;font-size:11px;color:var(--mute);padding:0 8px;font-family:ui-monospace,Menlo,monospace}
+main{min-width:0;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+section{display:none;flex:1;min-height:0}section.on{display:flex;flex-direction:column}
+iframe{border:0;flex:1;width:100%;background:var(--bg)}
+.pad{padding:28px 32px;overflow:auto;flex:1}
+.bar{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+input,select{font-size:13px;padding:8px 10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:5px}
+input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#q{flex:1;min-width:240px;font-size:15px;padding:10px 12px}
+.res{border-bottom:1px solid var(--line);padding:10px 0}.res b{font-weight:600}.res .meta{font-size:12px;color:var(--mute)}.res code{font-size:12px;color:var(--mute);display:block;white-space:pre-wrap;word-break:break-word}
+.score{font:12px ui-monospace,Menlo,monospace;color:var(--accent);margin-right:8px}
+.md{max-width:900px}.md h1{font-size:30px;margin:0 0 12px}.md h2{font-size:20px;margin:28px 0 8px;border-top:1px solid var(--line);padding-top:16px}
+.md table{border-collapse:collapse;font-size:12px}.md td,.md th{border:1px solid var(--line);padding:5px 8px}.md code{background:var(--card);padding:1px 4px;border-radius:3px;font-size:.88em}
+.md pre{background:var(--card);border:1px solid var(--line);padding:12px;border-radius:5px;overflow:auto;font-size:12px}.md blockquote{border-left:3px solid var(--accent);margin:0;padding-left:12px;color:var(--mute)}
+.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.st{all:unset;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.st:hover{border-color:var(--ink)}.st:focus-visible{outline:2px solid var(--accent)}
+.sw{display:flex;height:26px;border-radius:4px;overflow:hidden;border:1px solid var(--line)}.sw i{flex:1}
+.st h3{margin:0;font-size:17px}.st p{margin:0;font-size:13px}.tag{font:11px ui-monospace,Menlo,monospace;color:var(--mute)}
+.back{all:unset;cursor:pointer;font:13px ui-monospace,Menlo,monospace;color:var(--accent);margin-bottom:12px;display:inline-block}
+.empty{color:var(--mute);font-size:14px;padding:24px 0}
+@media (max-width:760px){body{grid-template-columns:1fr;grid-template-rows:auto 1fr}aside{flex-direction:row;overflow-x:auto;padding:10px;gap:10px}nav{flex-direction:row}.foot,.brand small{display:none}main{height:auto;min-height:80vh}}
+</style></head><body>
+<aside><div class="brand">Nexus<small id="sub"></small></div>
+<nav aria-label="Sections">
+<button data-v="projets">Projets <kbd>1</kbd></button><button data-v="graphe">Graphe <kbd>2</kbd></button>
+<button data-v="circuits">Circuits <kbd>3</kbd></button><button data-v="recherche">Recherche <kbd>4</kbd></button>
+<button data-v="rapport">Rapport <kbd>5</kbd></button><button data-v="styles">Styles <kbd>6</kbd></button></nav>
+<div class="foot" id="mode"></div></aside>
+<main>
+<section id="v-projets"><iframe title="Tableau de bord des projets" data-src="index.html"></iframe></section>
+<section id="v-graphe"><iframe title="Graphe des connexions" data-src="graph.html"></iframe></section>
+<section id="v-circuits"><div class="bar"><label class="meta" for="circ">Projet</label><select id="circ"></select></div><iframe id="circframe" title="Circuit du projet"></iframe></section>
+<section id="v-recherche"><div class="bar"><input id="q" placeholder="Décris ce que tu cherches : « lire un pdf », « authentification jwt », « sauvegarder un patient »" aria-label="Recherche"><select id="qp" aria-label="Projet"><option value="">Tous les projets</option></select></div><div class="pad" id="results"></div></section>
+<section id="v-rapport"><div class="pad"><div class="md" id="report"></div></div></section>
+<section id="v-styles"><div class="pad" id="styles"></div></section>
+</main>
+<script>
+const D=__DATA__;const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const projects=[...new Set(D.symbols.map(s=>s.p))].sort();
+$('sub').textContent=projects.length+' projets · '+D.symbols.length+' méthodes';
+let api=false;
+// --- navigation
+const views=['projets','graphe','circuits','recherche','rapport','styles'];
+function show(v){views.forEach(x=>{$('v-'+x).classList.toggle('on',x===v);document.querySelector('nav [data-v='+x+']').setAttribute('aria-current',x===v?'page':'false')});
+ const f=$('v-'+v).querySelector('iframe[data-src]');if(f&&!f.src)f.src=f.dataset.src;
+ if(v==='circuits'&&!$('circframe').src)loadCircuit();if(v==='recherche')$('q').focus();history.replaceState(null,'','#'+v)}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;const n=+e.key;if(n>=1&&n<=6)show(views[n-1]);if(e.key==='/'){e.preventDefault();show('recherche')}});
+// --- circuits
+D.circuits.forEach(c=>{const o=el('option',null,c);o.value=c;$('circ').append(o)});
+function loadCircuit(){$('circframe').src='circuits/'+encodeURIComponent($('circ').value)+'.html'}
+$('circ').addEventListener('change',loadCircuit);
+// --- recherche
+projects.forEach(p=>{const o=el('option',null,p);o.value=p;$('qp').append(o)});
+function words(s){return s.replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter(w=>w.length>1)}
+const IDX=D.symbols.map(s=>new Set(words(s.n+' '+s.f+' '+s.g+' '+s.d)));
+function lexical(q,p){const ws=words(q);return D.symbols.map((s,i)=>{if(p&&s.p!==p)return null;let sc=0;ws.forEach(w=>{if(IDX[i].has(w))sc+=1;else if(s.n.toLowerCase().includes(w))sc+=.6});return sc?{s,sc:sc/ws.length}:null}).filter(Boolean).sort((a,b)=>b.sc-a.sc).slice(0,40)}
+function render(list,how){const r=$('results');r.replaceChildren();
+ if(!list.length){r.append(el('p','empty','Rien trouvé. Essaie d\'autres mots, ou décris ce que fait la fonction.'));return}
+ r.append(el('p','meta',list.length+' résultats · '+how));
+ list.forEach(({s,sc})=>{const d=el('div','res');const h=el('div');h.append(el('span','score',sc.toFixed(2)),el('b',null,s.n));
+  d.append(h,el('div','meta',s.p+' · '+s.f+':'+s.l+' · '+s.k));if(s.g)d.append(el('code',null,s.g));if(s.d)d.append(el('div','meta',s.d));r.append(d)})}
+let timer;async function search(){const q=$('q').value.trim(),p=$('qp').value;if(q.length<2){$('results').replaceChildren(el('p','empty','Tape au moins deux lettres. Astuce : touche / pour venir ici.'));return}
+ if(api){try{const res=await fetch('/api/search?'+new URLSearchParams({q,project:p,k:30}));if(res.ok){const j=await res.json();render(j.map(x=>({s:x,sc:x.score})),'recherche neuronale');return}}catch(e){}}
+ render(lexical(q,p),'recherche par mots (lance « nexus serve » pour la recherche neuronale)')}
+$('q').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(search,api?250:80)});$('qp').addEventListener('change',search);
+// --- markdown minimal (texte échappé)
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function inline(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,t,u)=>/^https:\/\//.test(u)?'<a href="'+u+'" rel="noopener">'+t+'</a>':t)}
+function md(src){const L=src.split('\n');let h='',i=0;while(i<L.length){const l=L[i];
+ if(l.startsWith('```')){let c='';i++;while(i<L.length&&!L[i].startsWith('```'))c+=L[i++]+'\n';h+='<pre>'+esc(c)+'</pre>';i++;continue}
+ const m=l.match(/^(#{1,4})\s+(.*)/);if(m){h+='<h'+m[1].length+'>'+inline(m[2])+'</h'+m[1].length+'>';i++;continue}
+ if(l.startsWith('|')){let rows=[];while(i<L.length&&L[i].startsWith('|'))rows.push(L[i++]);rows=rows.filter(r=>!/^\|[-| :]+\|$/.test(r));h+='<table>'+rows.map((r,k)=>'<tr>'+r.slice(1,-1).split('|').map(c=>(k?'<td>':'<th>')+inline(c.trim())+(k?'</td>':'</th>')).join('')+'</tr>').join('')+'</table>';continue}
+ if(/^\s*[-*] /.test(l)){h+='<ul>';while(i<L.length&&/^\s*[-*] /.test(L[i]))h+='<li>'+inline(L[i++].replace(/^\s*[-*] /,''))+'</li>';h+='</ul>';continue}
+ if(/^\d+\. /.test(l)){h+='<ol>';while(i<L.length&&/^\d+\. /.test(L[i]))h+='<li>'+inline(L[i++].replace(/^\d+\. /,''))+'</li>';h+='</ol>';continue}
+ if(l.startsWith('>')){h+='<blockquote>'+inline(l.replace(/^>\s?/,''))+'</blockquote>';i++;continue}
+ if(l.trim()){let p=[];while(i<L.length&&L[i].trim()&&!/^(#|```|\||\s*[-*] |\d+\. |>)/.test(L[i]))p.push(L[i++]);if(!p.length)p.push(L[i++]);h+='<p>'+inline(p.join(' '))+'</p>';continue}i++}return h}
+$('report').innerHTML=md(D.report||'# Pas encore de rapport\n\nLance `nexus report`.');
+// --- styles
+function styleList(){const w=$('styles');w.replaceChildren();const g=el('div','md');g.innerHTML=md(D.styleGuide.split('## Les styles')[0]);w.append(g);
+ const grid=el('div','styles');D.styles.forEach(s=>{const b=el('button','st');const sw=el('div','sw');s.colors.forEach(c=>{const i=el('i');i.style.background=c;sw.append(i)});
+  b.append(sw,el('h3',null,s.name),el('span','tag',s.niche+' · '+s.keywords),el('p',null,s.summary));b.addEventListener('click',()=>styleOne(s));grid.append(b)});w.append(grid)}
+function styleOne(s){const w=$('styles');w.replaceChildren();const back=el('button','back','← Tous les styles');back.addEventListener('click',styleList);const d=el('div','md');d.innerHTML=md(s.md);w.append(back,d);w.scrollTop=0;back.focus()}
+styleList();
+// --- démarrage
+fetch('/api/ping').then(r=>{if(r.ok){api=true;$('mode').textContent='Serveur local · recherche neuronale ('+(D.meta.embedder.model||D.meta.embedder.backend)+')'}}).catch(()=>{}).finally(()=>{if(!api)$('mode').textContent='Fichier statique · recherche par mots'});
+show(views.includes(location.hash.slice(1))?location.hash.slice(1):'projets');
+</script></body></html>"""
+
+
+def render(root: Path, ix: Index) -> str:
+    data = json.dumps(collect(root, ix), ensure_ascii=False).replace("</", "<\\/")
+    return TEMPLATE.replace("__DATA__", data)
+
+
+class _Handler(SimpleHTTPRequestHandler):
+    ix: Index = None
+    lock = threading.Lock()
+
+    def log_message(self, *a):
+        pass
+
+    def _json(self, obj, code=200):
+        body = json.dumps(obj, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        u = urlparse(self.path)
+        if u.path == "/api/ping":
+            return self._json({"ok": True})
+        if u.path == "/api/search":
+            q = parse_qs(u.query)
+            query = (q.get("q") or [""])[0][:300]
+            if len(query) < 2:
+                return self._json([])
+            k = min(int((q.get("k") or ["20"])[0]), 100)
+            proj = (q.get("project") or [""])[0] or None
+            with self.lock:
+                res = self.ix.search(query, k, project=proj, refs=False)
+            S = self.ix.symbols
+            return self._json([{"n": S[i]["qualname"], "p": S[i]["project"], "f": S[i]["file"], "l": S[i]["start"],
+                                "k": S[i]["kind"], "g": S[i]["signature"][:160], "d": S[i]["doc"][:160],
+                                "score": round(s, 3)} for i, s in res])
+        if u.path in ("/", ""):
+            self.path = "/app.html"
+        return super().do_GET()
+
+
+def serve(root: Path, port: int = 8765, open_browser: bool = True):
+    ix = Index(root)
+    (root / "reports").mkdir(exist_ok=True)
+    (root / "reports" / "app.html").write_text(render(root, ix))
+    ix.embedder()  # charge le modèle une fois, avant la première requête
+    _Handler.ix = ix
+    httpd = ThreadingHTTPServer(("127.0.0.1", port), partial(_Handler, directory=str(root / "reports")))
+    url = f"http://127.0.0.1:{port}/"
+    print(f"Nexus est ouvert sur {url}  (Ctrl+C pour arrêter)")
+    if open_browser:
+        threading.Timer(0.5, lambda: webbrowser.open(url)).start()
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        print("\nArrêté.")

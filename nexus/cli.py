@@ -136,6 +136,7 @@ def cmd_graph(a):
             (cdir / f"{p}.html").write_text(render(ix, include_refs=a.refs, mode="circuit", project=p))
         print(f"Circuits par projet écrits dans {cdir}")
         cmd_dashboard(a)
+        cmd_app(a)
 
 
 def cmd_dashboard(a):
@@ -145,6 +146,23 @@ def cmd_dashboard(a):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render(root, Index(root)))
     print(f"Tableau de bord écrit dans {out}")
+
+
+def cmd_app(a):
+    from .app import render
+    root = _root(a)
+    out = root / "reports" / "app.html"
+    out.write_text(render(root, Index(root)))
+    print(f"Application écrite dans {out}")
+
+
+def cmd_serve(a):
+    from .app import serve
+    root = _root(a)
+    if not (root / "reports" / "index.html").exists() or a.refresh:
+        a.out, a.refs, a.project, a.all = None, False, None, True
+        cmd_graph(a)
+    serve(root, a.port, not a.no_open)
 
 
 def cmd_stack(a):
@@ -314,6 +332,12 @@ def main(argv=None):
     s.set_defaults(f=cmd_graph)
     s = sp.add_parser("dashboard", help="tableau de bord HTML de tous les projets (reports/index.html)")
     s.set_defaults(f=cmd_dashboard)
+    s = sp.add_parser("app", help="interface unique statique (reports/app.html)")
+    s.set_defaults(f=cmd_app)
+    s = sp.add_parser("serve", help="ouvrir l'interface unique avec la recherche neuronale")
+    s.add_argument("--port", type=int, default=8765); s.add_argument("--no-open", action="store_true")
+    s.add_argument("--refresh", action="store_true", help="régénérer graphe, circuits et tableau de bord avant")
+    s.set_defaults(f=cmd_serve)
     s = sp.add_parser("stack", help="technologies détectées d'un projet")
     s.add_argument("--path"); s.add_argument("--project"); s.set_defaults(f=cmd_stack)
     s = sp.add_parser("explore", help="dépôts GitHub publics avec les mêmes technologies")
