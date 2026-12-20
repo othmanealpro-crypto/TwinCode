@@ -51,3 +51,7 @@ La galerie [boutons.md](boutons.md) décrit 27 boutons : types (primaire, fantô
 | [Memphis](memphis.md) | niche | Événements, produits pour enfants ou créatifs, pages de campagne. |
 | [Wabi-sabi numérique](wabi-sabi.md) | niche | Artisans, céramique, cafés, portfolios de designers produit. |
 | [Index d'archive / bibliothèque](archival-index.md) | niche | Portfolios avec beaucoup de projets, bases de connaissances, ce hub Nexus. |
+
+## Atelier (briques)
+
+Onglet Styles > Atelier : 68 briques en 12 catégories (palette, typo, mise en page, forme, densité, cartes, boutons, graphiques, tableaux, navigation, mouvement, effets), reprises de dépôts GitHub sous licence libre (Nord, Dracula, Catppuccin, Rosé Pine, Tokyo Night, Solarized, Radix Colors, Primer, Carbon, Tabler, Open Props, shadcn/ui, Tremor, daisyUI, neobrutalism-components, 98.css, NES.css…), chaque source citée. Glisse les briques dans ton combo, regarde l'aperçu, puis « Copier pour Claude ». Catalogue : `styles/bricks.json`, régénéré par `python tools/make_bricks.py`.
