@@ -68,7 +68,8 @@ technos, matrice « qui ressemble à qui »). Ouvre-les dans le navigateur (`ope
 Avant de styliser une interface : `nexus styles` (ou `nexus styles -q <mot>`), choisis un style
 avec l'utilisateur, lis sa fiche (`nexus styles <slug>`) et applique ses variables CSS, sa
 typographie et sa liste « À éviter ». Lis aussi `styles/README.md` (« Humaniser une interface »).
-Ces fiches complètent les skills UX installés (anti-slop, typography, spacing, motion...).
+Pour les boutons (types, formes, animations), lis `styles/boutons.md` (`nexus styles boutons`) et
+reprends la classe `b-<slug>` qui va avec le style choisi. Ces fiches complètent les skills UX installés (anti-slop, typography, spacing, motion...).
 
 ## Règles
 

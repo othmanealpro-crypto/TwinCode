@@ -278,7 +278,7 @@ def cmd_styles(a):
     root = _root(a)
     sd = root / "styles"
     files = sorted(sd.glob("*.md"))
-    files = [f for f in files if f.name not in ("README.md", "INDEX.md")]
+    files = [f for f in files if f.name not in ("README.md", "INDEX.md", "boutons.md")]
     if a.name:
         f = sd / f"{a.name}.md"
         if not f.exists():

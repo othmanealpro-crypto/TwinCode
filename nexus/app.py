@@ -22,7 +22,7 @@ from .index import Index
 def _styles(root: Path) -> list[dict]:
     out = []
     for f in sorted((root / "styles").glob("*.md")):
-        if f.name in ("README.md", "INDEX.md"):
+        if f.name in ("README.md", "INDEX.md", "boutons.md"):
             continue
         txt = f.read_text()
         parts = txt.split("---", 2)
@@ -39,6 +39,20 @@ def _styles(root: Path) -> list[dict]:
     return out
 
 
+# boutons conseillés pour chaque style du répertoire
+STYLE_BUTTONS = {
+    "swiss-international": ["square", "underline", "press"], "neo-brutalism": ["brutal", "brutal-press", "shake"],
+    "editorial-magazine": ["link", "underline", "arrow"], "bento-grid": ["primary", "lift", "icon"],
+    "japanese-ma": ["link", "underline", "ghost"], "terminal-cli": ["square", "loading", "ghost"],
+    "risograph": ["stamp", "brutal-press", "fill"], "dieter-rams": ["circle", "press", "toggle"],
+    "solarpunk": ["organic", "lift", "success"], "zellige-moroccan": ["bevel", "fill", "arrow"],
+    "broadsheet-newspaper": ["link", "square", "underline"], "blueprint-technical": ["bevel", "loading", "split"],
+    "zine-photocopy": ["stamp", "shake", "brutal"], "quiet-saas": ["primary", "secondary", "ghost", "split", "loading"],
+    "anti-design": ["link", "square"], "memphis": ["pill", "brutal-press", "glow"],
+    "wabi-sabi": ["organic", "underline", "lift"], "archival-index": ["square", "toggle", "link"],
+}
+
+
 def collect(root: Path, ix: Index) -> dict:
     syms = [{"i": i, "n": s["qualname"], "p": s["project"], "f": s["file"], "l": s["start"],
              "k": s["kind"], "g": s["signature"][:160], "d": s["doc"][:160],
@@ -50,10 +64,12 @@ def collect(root: Path, ix: Index) -> dict:
                     if S[a]["project"] != S[b]["project"] and not (S[a].get("reference") or S[b].get("reference")))
     circuits = sorted(p.stem for p in (root / "reports" / "circuits").glob("*.html"))
     report = (root / "reports" / "latest.md").read_text() if (root / "reports" / "latest.md").exists() else ""
+    bfile = root / "styles" / "buttons.json"
+    buttons = json.loads(bfile.read_text()) if bfile.exists() else []
     guide = (root / "styles" / "README.md").read_text() if (root / "styles" / "README.md").exists() else ""
     from .report import candidates
     return {"improvements": candidates(ix), "pairs": [[a, b, n] for (a, b), n in pairs.most_common(15)], "symbols": syms, "circuits": circuits, "report": report, "styles": _styles(root),
-            "styleGuide": guide, "meta": ix.meta}
+            "styleGuide": guide, "buttons": buttons, "styleButtons": STYLE_BUTTONS, "meta": ix.meta}
 
 
 TEMPLATE = r"""<!DOCTYPE html>
@@ -106,6 +122,13 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline
 .acts{display:flex;gap:8px;grid-row:span 2}.acts button{font:12px ui-monospace,Menlo,monospace;padding:6px 10px;border-radius:5px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .acts button.go{background:var(--accent);border-color:var(--accent);color:var(--card)}.acts button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .acts button:disabled{opacity:.5;cursor:default}
+.subtabs{display:flex;gap:6px;margin-bottom:18px}.subtabs button{font:13px ui-monospace,Menlo,monospace;padding:7px 12px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink);cursor:pointer}
+.subtabs button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}.subtabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btns{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.bc{background:var(--card);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column}
+.stage{min-height:110px;display:grid;place-items:center;background:#f6f4ef;border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;padding:18px}
+.bc .body{padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:1}.bc h3{margin:0;font-size:16px}.bc p{margin:0;font-size:13px}.bc .avoid{color:#9b2c2c;font-size:12px}
+.bc .row2{display:flex;gap:10px;margin-top:auto;padding-top:6px}
 .empty{color:var(--mute);font-size:14px;padding:24px 0}
 @media (max-width:760px){body{grid-template-columns:1fr;grid-template-rows:auto 1fr}aside{flex-direction:row;overflow-x:auto;padding:10px;gap:10px}nav{flex-direction:row}.foot,.brand small{display:none}main{height:auto;min-height:80vh}}
 </style></head><body>
@@ -169,10 +192,19 @@ function md(src){const L=src.split('\n');let h='',i=0;while(i<L.length){const l=
  if(l.trim()){let p=[];while(i<L.length&&L[i].trim()&&!/^(#|```|\||\s*[-*] |\d+\. |>)/.test(L[i]))p.push(L[i++]);if(!p.length)p.push(L[i++]);h+='<p>'+inline(p.join(' '))+'</p>';continue}i++}return h}
 $('report').innerHTML=md(D.report||'# Pas encore de rapport\n\nLance `nexus report`.');
 // --- styles
-function styleList(){const w=$('styles');w.replaceChildren();const g=el('div','md');g.innerHTML=md(D.styleGuide.split('## Les styles')[0]);w.append(g);
+let sub='styles';
+function subtabs(){const t=el('div','subtabs');[['styles','Styles ('+D.styles.length+')'],['boutons','Boutons ('+D.buttons.length+')']].forEach(([k,l])=>{const b=el('button',null,l);b.setAttribute('aria-pressed',k===sub);b.addEventListener('click',()=>{sub=k;k==='styles'?styleList():buttonList()});t.append(b)});return t}
+function buttonCard(x){const c=el('div','bc');const st=el('div','stage');const host=el('div');const sh=host.attachShadow({mode:'open'});sh.innerHTML='<style>'+x.css+'</style>'+x.html;st.append(host);
+ const b=el('div','body');b.append(el('span','tag',x.cat+' · b-'+x.slug),el('h3',null,x.name),el('p',null,x.desc));if(x.avoid)b.append(el('p','avoid','À éviter : '+x.avoid));
+ const r=el('div','row2');[['Copier le CSS',x.css],['Copier le HTML',x.html]].forEach(([l,v])=>{const k=el('button','tbtn',l);k.addEventListener('click',async()=>{await navigator.clipboard.writeText(v);k.textContent='Copié'});r.append(k)});b.append(r);c.append(st,b);return c}
+function buttonList(){const w=$('styles');w.replaceChildren(subtabs());const g=el('div','md');g.innerHTML=md('Types, formes et animations de boutons. Chaque aperçu est cliquable. Le CSS copié est autonome, accessible (focus visible) et respecte `prefers-reduced-motion`. Règle d\'or : un seul bouton primaire par zone, un libellé qui commence par un verbe, une animation qui explique un changement.');w.append(g);
+ [['type','Types'],['forme','Formes'],['animation','Animations']].forEach(([k,t])=>{w.append(el('h2',null,t));const grid=el('div','btns');D.buttons.filter(x=>x.cat===k).forEach(x=>grid.append(buttonCard(x)));w.append(grid)})}
+function styleList(){const w=$('styles');w.replaceChildren(subtabs());const g=el('div','md');g.innerHTML=md(D.styleGuide.split('## Les styles')[0]);w.append(g);
  const grid=el('div','styles');D.styles.forEach(s=>{const b=el('button','st');const sw=el('div','sw');s.colors.forEach(c=>{const i=el('i');i.style.background=c;sw.append(i)});
   b.append(sw,el('h3',null,s.name),el('span','tag',s.niche+' · '+s.keywords),el('p',null,s.summary));b.addEventListener('click',()=>styleOne(s));grid.append(b)});w.append(grid)}
-function styleOne(s){const w=$('styles');w.replaceChildren();const back=el('button','back','← Tous les styles');back.addEventListener('click',styleList);const d=el('div','md');d.innerHTML=md(s.md);w.append(back,d);w.scrollTop=0;back.focus()}
+function styleOne(s){const w=$('styles');w.replaceChildren();const back=el('button','back','← Tous les styles');back.addEventListener('click',styleList);const d=el('div','md');d.innerHTML=md(s.md);w.append(back,d);
+ const rec=(D.styleButtons[s.slug]||[]).map(k=>D.buttons.find(x=>x.slug===k)).filter(Boolean);if(rec.length){w.append(el('h2',null,'Boutons conseillés pour ce style'));const grid=el('div','btns');rec.forEach(x=>grid.append(buttonCard(x)));w.append(grid)}
+ w.scrollTop=0;back.focus()}
 styleList();
 // --- statistiques (barres horizontales, une seule série : pas de légende)
 const tip=$('tip');function tipOn(e,t){tip.textContent=t;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-330)+'px';tip.style.top=(e.clientY+14)+'px'}function tipOff(){tip.style.display='none'}
@@ -220,7 +252,7 @@ $('ianalyse').addEventListener('click',async()=>{if(!api){alert('Lance « nexus 
  try{const r=await fetch('/api/analyse',{method:'POST',headers:{'X-Nexus':'1'}});const j=await r.json();if(j.ok){location.hash='ameliorations';location.reload()}else b.textContent='Échec'}catch(e){b.textContent='Échec'}});
 // --- démarrage
 fetch('/api/ping').then(r=>{if(r.ok){api=true;$('mode').textContent='Serveur local · recherche neuronale ('+(D.meta.embedder.model||D.meta.embedder.backend)+')'}}).catch(()=>{}).finally(()=>{if(!api)$('mode').textContent='Fichier statique · recherche par mots';imps()});
-show(views.includes(location.hash.slice(1))?location.hash.slice(1):'projets');
+if(location.hash==='#boutons'){show('styles');sub='boutons';buttonList()}else show(views.includes(location.hash.slice(1))?location.hash.slice(1):'projets');
 </script></body></html>"""
 
 

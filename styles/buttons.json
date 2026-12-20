@@ -1,0 +1,245 @@
+[
+ {
+  "slug": "primary",
+  "name": "Primaire",
+  "cat": "type",
+  "desc": "L'action principale de l'écran. Un seul par zone.",
+  "avoid": "",
+  "css": ".b-primary { font: 500 14px/1 system-ui, sans-serif; padding: 10px 16px; cursor: pointer; border: 0; border-radius: 6px; background: #2f5d50; color: #fff; }\n.b-primary:hover { background: #264c41; }\n.b-primary:focus-visible { outline: 2px solid #2f5d50; outline-offset: 2px; }\n.b-primary:disabled { opacity: .5; cursor: default; }",
+  "html": "<button class=\"b-primary\">Enregistrer</button>"
+ },
+ {
+  "slug": "secondary",
+  "name": "Secondaire",
+  "cat": "type",
+  "desc": "Action alternative à côté du primaire. Bordure, fond neutre.",
+  "avoid": "",
+  "css": ".b-secondary { font: 500 14px/1 system-ui, sans-serif; padding: 10px 16px; cursor: pointer; border: 1px solid #cfc8b8; border-radius: 6px; background: #fbf9f4; color: #1c1b19; }\n.b-secondary:hover { border-color: #1c1b19; }\n.b-secondary:focus-visible { outline: 2px solid #2f5d50; outline-offset: 2px; }",
+  "html": "<button class=\"b-secondary\">Annuler</button>"
+ },
+ {
+  "slug": "ghost",
+  "name": "Fantôme",
+  "cat": "type",
+  "desc": "Action discrète dans une barre d'outils ou une liste. Fond seulement au survol.",
+  "avoid": "",
+  "css": ".b-ghost { font: 500 14px/1 system-ui, sans-serif; padding: 10px 16px; cursor: pointer; border: 0; border-radius: 6px; background: transparent; color: #1c1b19; }\n.b-ghost:hover { background: rgba(0,0,0,.06); }\n.b-ghost:focus-visible { outline: 2px solid #2f5d50; outline-offset: 2px; }",
+  "html": "<button class=\"b-ghost\">Filtrer</button>"
+ },
+ {
+  "slug": "link",
+  "name": "Texte / lien",
+  "cat": "type",
+  "desc": "Action tertiaire dans un paragraphe. Soulignée, jamais seulement colorée.",
+  "avoid": "",
+  "css": ".b-link { font: inherit; padding: 0; border: 0; background: none; color: #2f5d50; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }\n.b-link:hover { text-decoration-thickness: 2px; }\n.b-link:focus-visible { outline: 2px solid #2f5d50; outline-offset: 2px; border-radius: 2px; }",
+  "html": "<button class=\"b-link\">Voir le détail</button>"
+ },
+ {
+  "slug": "danger",
+  "name": "Destructif",
+  "cat": "type",
+  "desc": "Supprimer, révoquer. Rouge, et nomme l'objet : « Supprimer le projet ».",
+  "avoid": "",
+  "css": ".b-danger { font: 500 14px/1 system-ui, sans-serif; padding: 10px 16px; cursor: pointer; border: 0; border-radius: 6px; background: #b42318; color: #fff; }\n.b-danger:hover { background: #912018; }\n.b-danger:focus-visible { outline: 2px solid #b42318; outline-offset: 2px; }",
+  "html": "<button class=\"b-danger\">Supprimer le projet</button>"
+ },
+ {
+  "slug": "icon",
+  "name": "Icône seule",
+  "cat": "type",
+  "desc": "Action compacte. Toujours un aria-label et une infobulle.",
+  "avoid": "",
+  "css": ".b-icon { width: 36px; height: 36px; display: inline-grid; place-items: center; border: 1px solid #cfc8b8; border-radius: 6px; background: #fbf9f4; color: #1c1b19; cursor: pointer; }\n.b-icon:hover { border-color: #1c1b19; }\n.b-icon:focus-visible { outline: 2px solid #2f5d50; outline-offset: 2px; }",
+  "html": "<button class=\"b-icon\" aria-label=\"Rechercher\" title=\"Rechercher\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg></button>"
+ },
+ {
+  "slug": "split",
+  "name": "Bouton scindé",
+  "cat": "type",
+  "desc": "Action principale + menu de variantes (« Exporter » / format).",
+  "avoid": "",
+  "css": ".b-split { display: inline-flex; border-radius: 6px; overflow: hidden; }\n.b-split button { font: 500 14px/1 system-ui, sans-serif; padding: 10px 14px; border: 0; background: #2f5d50; color: #fff; cursor: pointer; }\n.b-split button + button { border-left: 1px solid rgba(255,255,255,.35); padding: 10px 10px; }\n.b-split button:hover { background: #264c41; }\n.b-split button:focus-visible { outline: 2px solid #1c1b19; outline-offset: -2px; }",
+  "html": "<div class=\"b-split\"><button>Exporter</button><button aria-label=\"Choisir le format\">▾</button></div>"
+ },
+ {
+  "slug": "toggle",
+  "name": "Bascule",
+  "cat": "type",
+  "desc": "Un état on/off visible (gras, favori). aria-pressed obligatoire.",
+  "avoid": "",
+  "css": ".b-toggle { font: 500 14px/1 system-ui, sans-serif; padding: 9px 14px; border: 1px solid #cfc8b8; border-radius: 6px; background: #fbf9f4; color: #1c1b19; cursor: pointer; transition: background .15s, color .15s; }\n.b-toggle[aria-pressed=\"true\"] { background: #1c1b19; color: #fbf9f4; border-color: #1c1b19; }\n.b-toggle:focus-visible { outline: 2px solid #2f5d50; outline-offset: 2px; }\n@media (prefers-reduced-motion: reduce) { .b-toggle, .b-toggle * { transition: none !important; animation: none !important; } }",
+  "html": "<button class=\"b-toggle\" aria-pressed=\"false\" onclick=\"this.setAttribute('aria-pressed', this.getAttribute('aria-pressed')!=='true')\">Favori</button>"
+ },
+ {
+  "slug": "fab",
+  "name": "Bouton flottant (FAB)",
+  "cat": "type",
+  "desc": "Action principale d'une app mobile, en bas à droite. Une seule par écran.",
+  "avoid": "",
+  "css": ".b-fab { width: 56px; height: 56px; border-radius: 16px; border: 0; background: #2f5d50; color: #fff; font-size: 24px; box-shadow: 0 6px 16px rgba(0,0,0,.18); cursor: pointer; transition: transform .15s ease-out, box-shadow .15s; }\n.b-fab:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(0,0,0,.22); }\n.b-fab:focus-visible { outline: 2px solid #1c1b19; outline-offset: 3px; }\n@media (prefers-reduced-motion: reduce) { .b-fab, .b-fab * { transition: none !important; animation: none !important; } }",
+  "html": "<button class=\"b-fab\" aria-label=\"Nouveau message\">+</button>"
+ },
+ {
+  "slug": "pill",
+  "name": "Pilule",
+  "cat": "forme",
+  "desc": "Coins entièrement arrondis. Doux, grand public, apps mobiles.",
+  "avoid": "",
+  "css": ".b-pill { font: 500 14px/1 system-ui, sans-serif; padding: 10px 16px; cursor: pointer; padding: 10px 20px; border: 0; border-radius: 999px; background: #2f5d50; color: #fff; }\n.b-pill:focus-visible { outline: 2px solid #2f5d50; outline-offset: 2px; }",
+  "html": "<button class=\"b-pill\">Suivre</button>"
+ },
+ {
+  "slug": "square",
+  "name": "Carré net",
+  "cat": "forme",
+  "desc": "Coins à 0. Style suisse, éditorial, outils sérieux.",
+  "avoid": "",
+  "css": ".b-square { font: 500 14px/1 system-ui, sans-serif; padding: 10px 16px; cursor: pointer; border: 1.5px solid #111; border-radius: 0; background: #111; color: #fff; letter-spacing: .02em; }\n.b-square:hover { background: #fff; color: #111; }\n.b-square:focus-visible { outline: 2px solid #e30613; outline-offset: 2px; }",
+  "html": "<button class=\"b-square\">Envoyer</button>"
+ },
+ {
+  "slug": "brutal",
+  "name": "Néo-brutal",
+  "cat": "forme",
+  "desc": "Bordure épaisse et ombre dure décalée. Indé, ludique, assumé.",
+  "avoid": "",
+  "css": ".b-brutal { font: 700 14px/1 system-ui, sans-serif; padding: 11px 18px; border: 2.5px solid #000; border-radius: 6px; background: #ffd23f; color: #000; box-shadow: 4px 4px 0 #000; cursor: pointer; }\n.b-brutal:focus-visible { outline: 2px solid #000; outline-offset: 4px; }",
+  "html": "<button class=\"b-brutal\">Commencer</button>"
+ },
+ {
+  "slug": "bevel",
+  "name": "Coin coupé",
+  "cat": "forme",
+  "desc": "Angle biseauté en clip-path. Technique, jeu, blueprint.",
+  "avoid": "",
+  "css": ".b-bevel { font: 500 14px/1 system-ui, sans-serif; padding: 10px 16px; cursor: pointer; border: 0; background: #0f3460; color: #e6f0ff; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); font-family: ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }\n.b-bevel:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }",
+  "html": "<button class=\"b-bevel\">Déployer</button>"
+ },
+ {
+  "slug": "circle",
+  "name": "Cercle",
+  "cat": "forme",
+  "desc": "Icône seule ronde : lecture, micro, ajout.",
+  "avoid": "",
+  "css": ".b-circle { width: 44px; height: 44px; border-radius: 50%; border: 0; background: #1c1b19; color: #fff; display: inline-grid; place-items: center; cursor: pointer; }\n.b-circle:focus-visible { outline: 2px solid #2f5d50; outline-offset: 3px; }",
+  "html": "<button class=\"b-circle\" aria-label=\"Lire\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M8 5v14l11-7z\"/></svg></button>"
+ },
+ {
+  "slug": "organic",
+  "name": "Organique",
+  "cat": "forme",
+  "desc": "Coins irréguliers (border-radius à 8 valeurs). Solarpunk, wabi-sabi, artisanal.",
+  "avoid": "",
+  "css": ".b-organic { font: 500 14px/1 system-ui, sans-serif; padding: 10px 16px; cursor: pointer; padding: 11px 20px; border: 0; border-radius: 18px 8px 16px 10px / 10px 16px 8px 18px; background: #4f7942; color: #fff; }\n.b-organic:focus-visible { outline: 2px solid #4f7942; outline-offset: 3px; }",
+  "html": "<button class=\"b-organic\">Planter</button>"
+ },
+ {
+  "slug": "stamp",
+  "name": "Tampon",
+  "cat": "forme",
+  "desc": "Bordure double, petites capitales. Zine, archive, risographie.",
+  "avoid": "",
+  "css": ".b-stamp { font: 600 12px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; padding: 10px 14px; border: 3px double #9b2c2c; border-radius: 3px; background: transparent; color: #9b2c2c; transform: rotate(-1.5deg); cursor: pointer; }\n.b-stamp:focus-visible { outline: 2px solid #9b2c2c; outline-offset: 3px; }",
+  "html": "<button class=\"b-stamp\">Approuvé</button>"
+ },
+ {
+  "slug": "press",
+  "name": "Pression",
+  "cat": "animation",
+  "desc": "Le bouton s'enfonce légèrement au clic. La base, à mettre partout.",
+  "avoid": "",
+  "css": ".b-press { font: 500 14px/1 system-ui, sans-serif; padding: 10px 16px; cursor: pointer; border: 0; border-radius: 6px; background: #2f5d50; color: #fff; transition: transform .08s ease-out; }\n.b-press:active { transform: scale(.97); }\n.b-press:focus-visible { outline: 2px solid #2f5d50; outline-offset: 2px; }\n@media (prefers-reduced-motion: reduce) { .b-press, .b-press * { transition: none !important; animation: none !important; } }",
+  "html": "<button class=\"b-press\">Clique-moi</button>"
+ },
+ {
+  "slug": "lift",
+  "name": "Soulèvement",
+  "cat": "animation",
+  "desc": "Monte de 2px et l'ombre grandit au survol. Cartes, CTA de landing.",
+  "avoid": "",
+  "css": ".b-lift { font: 500 14px/1 system-ui, sans-serif; padding: 10px 16px; cursor: pointer; border: 1px solid #cfc8b8; border-radius: 8px; background: #fbf9f4; color: #1c1b19; box-shadow: 0 1px 2px rgba(0,0,0,.06); transition: transform .15s ease-out, box-shadow .15s ease-out; }\n.b-lift:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,.1); }\n.b-lift:active { transform: translateY(0); }\n.b-lift:focus-visible { outline: 2px solid #2f5d50; outline-offset: 2px; }\n@media (prefers-reduced-motion: reduce) { .b-lift, .b-lift * { transition: none !important; animation: none !important; } }",
+  "html": "<button class=\"b-lift\">Découvrir</button>"
+ },
+ {
+  "slug": "brutal-press",
+  "name": "Ombre qui s'écrase",
+  "cat": "animation",
+  "desc": "Néo-brutal : au clic, le bouton rejoint son ombre.",
+  "avoid": "",
+  "css": ".b-brutal-press { font: 700 14px/1 system-ui, sans-serif; padding: 11px 18px; border: 2.5px solid #000; border-radius: 6px; background: #7df9ff; color: #000; box-shadow: 4px 4px 0 #000; cursor: pointer; transition: transform .08s, box-shadow .08s; }\n.b-brutal-press:hover { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 #000; }\n.b-brutal-press:active { transform: translate(4px,4px); box-shadow: 0 0 0 #000; }\n.b-brutal-press:focus-visible { outline: 2px solid #000; outline-offset: 4px; }\n@media (prefers-reduced-motion: reduce) { .b-brutal-press, .b-brutal-press * { transition: none !important; animation: none !important; } }",
+  "html": "<button class=\"b-brutal-press\">Appuie</button>"
+ },
+ {
+  "slug": "fill",
+  "name": "Remplissage glissant",
+  "cat": "animation",
+  "desc": "La couleur remplit le bouton de gauche à droite au survol.",
+  "avoid": "",
+  "css": ".b-fill { font: 500 14px/1 system-ui, sans-serif; padding: 10px 16px; cursor: pointer; border: 1.5px solid #1c1b19; border-radius: 6px; color: #1c1b19; background: linear-gradient(#1c1b19 0 0) no-repeat left / 0% 100%; transition: background-size .25s ease-out, color .25s; }\n.b-fill:hover { background-size: 100% 100%; color: #fbf9f4; }\n.b-fill:focus-visible { outline: 2px solid #2f5d50; outline-offset: 2px; }\n@media (prefers-reduced-motion: reduce) { .b-fill, .b-fill * { transition: none !important; animation: none !important; } }",
+  "html": "<button class=\"b-fill\">Voir le projet</button>"
+ },
+ {
+  "slug": "underline",
+  "name": "Soulignement qui pousse",
+  "cat": "animation",
+  "desc": "Un trait se dessine sous le texte. Liens de navigation, éditorial.",
+  "avoid": "",
+  "css": ".b-underline { font: 500 15px/1.4 system-ui, sans-serif; padding: 4px 0; border: 0; color: #1c1b19; cursor: pointer; background: linear-gradient(currentColor 0 0) no-repeat left bottom / 0% 2px; transition: background-size .25s ease-out; }\n.b-underline:hover, .b-underline:focus-visible { background-size: 100% 2px; outline: none; }\n@media (prefers-reduced-motion: reduce) { .b-underline, .b-underline * { transition: none !important; animation: none !important; } }",
+  "html": "<button class=\"b-underline\">Lire l'article</button>"
+ },
+ {
+  "slug": "arrow",
+  "name": "Flèche qui avance",
+  "cat": "animation",
+  "desc": "La flèche glisse de quelques pixels : « suivant », « en savoir plus ».",
+  "avoid": "",
+  "css": ".b-arrow { font: 500 14px/1 system-ui, sans-serif; padding: 10px 16px; cursor: pointer; border: 0; border-radius: 6px; background: #2f5d50; color: #fff; display: inline-flex; gap: 8px; align-items: center; }\n.b-arrow span { transition: transform .18s ease-out; }\n.b-arrow:hover span { transform: translateX(4px); }\n.b-arrow:focus-visible { outline: 2px solid #2f5d50; outline-offset: 2px; }\n@media (prefers-reduced-motion: reduce) { .b-arrow, .b-arrow * { transition: none !important; animation: none !important; } }",
+  "html": "<button class=\"b-arrow\">Continuer <span aria-hidden=\"true\">→</span></button>"
+ },
+ {
+  "slug": "loading",
+  "name": "Chargement intégré",
+  "cat": "animation",
+  "desc": "Le libellé laisse place à un spinner pendant la requête ; la largeur ne bouge pas.",
+  "avoid": "",
+  "css": ".b-loading { font: 500 14px/1 system-ui, sans-serif; padding: 10px 16px; cursor: pointer; border: 0; border-radius: 6px; background: #2f5d50; color: #fff; position: relative; }\n.b-loading[aria-busy=\"true\"] { color: transparent; pointer-events: none; }\n.b-loading[aria-busy=\"true\"]::after { content: \"\"; position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; border: 2px solid #fff; border-right-color: transparent; border-radius: 50%; animation: b-loading-spin .7s linear infinite; }\n@keyframes b-loading-spin { to { transform: rotate(360deg); } }\n.b-loading:focus-visible { outline: 2px solid #2f5d50; outline-offset: 2px; }\n@media (prefers-reduced-motion: reduce) { .b-loading, .b-loading * { transition: none !important; animation: none !important; } }",
+  "html": "<button class=\"b-loading\" onclick=\"this.setAttribute('aria-busy','true');setTimeout(()=>this.removeAttribute('aria-busy'),1500)\">Publier</button>"
+ },
+ {
+  "slug": "success",
+  "name": "Succès",
+  "cat": "animation",
+  "desc": "Après l'action, le bouton confirme (« Enregistré ✓ ») puis revient.",
+  "avoid": "",
+  "css": ".b-success { font: 500 14px/1 system-ui, sans-serif; padding: 10px 16px; cursor: pointer; border: 0; border-radius: 6px; background: #2f5d50; color: #fff; transition: background .2s; }\n.b-success.ok { background: #15803d; }\n.b-success:focus-visible { outline: 2px solid #2f5d50; outline-offset: 2px; }\n@media (prefers-reduced-motion: reduce) { .b-success, .b-success * { transition: none !important; animation: none !important; } }",
+  "html": "<button class=\"b-success\" onclick=\"const t=this.textContent;this.classList.add('ok');this.textContent='Enregistré ✓';setTimeout(()=>{{this.classList.remove('ok');this.textContent=t}},1400)\">Enregistrer</button>"
+ },
+ {
+  "slug": "ripple",
+  "name": "Onde (Material)",
+  "cat": "animation",
+  "desc": "Une onde part du point de clic. Android, Material. À doser.",
+  "avoid": "Pas sur un site éditorial ou suisse : c'est une signature Android.",
+  "css": ".b-ripple { font: 500 14px/1 system-ui, sans-serif; padding: 10px 16px; cursor: pointer; border: 0; border-radius: 6px; background: #30638e; color: #fff; position: relative; overflow: hidden; }\n.b-ripple .wave { position: absolute; border-radius: 50%; background: rgba(255,255,255,.45); transform: scale(0); animation: b-ripple-w .5s ease-out forwards; pointer-events: none; }\n@keyframes b-ripple-w { to { transform: scale(4); opacity: 0; } }\n.b-ripple:focus-visible { outline: 2px solid #30638e; outline-offset: 2px; }\n@media (prefers-reduced-motion: reduce) { .b-ripple, .b-ripple * { transition: none !important; animation: none !important; } }",
+  "html": "<button class=\"b-ripple\" onclick=\"const r=this.getBoundingClientRect(),s=Math.max(r.width,r.height),w=document.createElement('span');w.className='wave';w.style.cssText=`width:${{s}}px;height:${{s}}px;left:${{event.clientX-r.left-s/2}}px;top:${{event.clientY-r.top-s/2}}px`;this.append(w);setTimeout(()=>w.remove(),500)\">Valider</button>"
+ },
+ {
+  "slug": "shake",
+  "name": "Secousse d'erreur",
+  "cat": "animation",
+  "desc": "Le bouton tremble quand l'action échoue. Toujours avec un message d'erreur à côté.",
+  "avoid": "",
+  "css": ".b-shake { font: 500 14px/1 system-ui, sans-serif; padding: 10px 16px; cursor: pointer; border: 1px solid #cfc8b8; border-radius: 6px; background: #fbf9f4; color: #1c1b19; }\n.b-shake.err { animation: b-shake-s .35s; border-color: #b42318; color: #b42318; }\n@keyframes b-shake-s { 20%,60% { transform: translateX(-4px); } 40%,80% { transform: translateX(4px); } }\n.b-shake:focus-visible { outline: 2px solid #2f5d50; outline-offset: 2px; }\n@media (prefers-reduced-motion: reduce) { .b-shake, .b-shake * { transition: none !important; animation: none !important; } }",
+  "html": "<button class=\"b-shake\" onclick=\"this.classList.remove('err');void this.offsetWidth;this.classList.add('err')\">Se connecter</button>"
+ },
+ {
+  "slug": "glow",
+  "name": "Halo pulsé",
+  "cat": "animation",
+  "desc": "Un halo respire autour du bouton. Seulement pour attirer vers UNE action rare (première utilisation).",
+  "avoid": "Jamais plusieurs à l'écran, jamais en permanence dans une app : ça fatigue.",
+  "css": ".b-glow { font: 500 14px/1 system-ui, sans-serif; padding: 10px 16px; cursor: pointer; border: 0; border-radius: 999px; background: #e76f51; color: #fff; animation: b-glow-p 2.4s ease-in-out infinite; }\n@keyframes b-glow-p { 0%,100% { box-shadow: 0 0 0 0 rgba(231,111,81,.45); } 50% { box-shadow: 0 0 0 8px rgba(231,111,81,0); } }\n.b-glow:focus-visible { outline: 2px solid #e76f51; outline-offset: 3px; }\n@media (prefers-reduced-motion: reduce) { .b-glow, .b-glow * { transition: none !important; animation: none !important; } }",
+  "html": "<button class=\"b-glow\">Essayer</button>"
+ }
+]
