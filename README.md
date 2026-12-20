@@ -62,6 +62,12 @@ Claude :
 
 ## Amélioration continue
 
+Les améliorations ne partent jamais toutes seules : l'onglet **Améliorations** de `nexus serve`
+liste les pistes (doublons, jumeaux entre projets, fonctions à découper, à documenter). Le bouton
+« Lancer » ouvre Claude Code dans le dossier du projet avec la consigne, et il montre le diff avant
+tout commit. « Copier la consigne » marche aussi sans serveur.
+
+
 `.github/workflows/nexus.yml` tourne chaque lundi : il réindexe tous les projets avec fastembed,
 régénère le rapport et les graphes, et les enregistre dans ce dépôt. Pour les dépôts privés
 ajoute un secret `NEXUS_TOKEN` (un token GitHub en lecture seule sur tes dépôts).
@@ -80,9 +86,9 @@ vis-network (Apache-2.0 / MIT) est inclus dans `nexus/vendor/` pour que les grap
 ## L'interface unique
 
 ```bash
-nexus serve            # ouvre http://127.0.0.1:8765 : projets, graphe, circuits, recherche, statistiques, rapport, styles
+nexus serve            # ouvre http://127.0.0.1:8765 : projets, graphe, circuits, recherche, statistiques, améliorations, rapport, styles
 nexus serve --refresh  # régénère d'abord graphe, circuits et tableau de bord
 ```
 
-Raccourcis : `1` à `7` pour changer de section, `/` pour chercher. Sans serveur,
+Raccourcis : `1` à `8` pour changer de section, `/` pour chercher. Sans serveur,
 `reports/app.html` s'ouvre aussi en fichier, avec une recherche par mots.

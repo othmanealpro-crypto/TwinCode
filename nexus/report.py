@@ -98,3 +98,72 @@ def build_report(ix: Index, long_lines=50, dup_thr=None, top=12) -> str:
           "Dans Claude Code : « utilise le skill project-nexus et traite la première ligne du rapport ».",
           "Ou en ligne de commande : `nexus similar <nom>` puis `nexus show <nom>`.", ""]
     return "\n".join(L)
+
+
+def candidates(ix: Index, long_lines=50, dup_thr=None, limit=300) -> list[dict]:
+    """Améliorations possibles, sous forme de fiches lançables une par une."""
+    S = ix.symbols
+    backend = ix.meta["embedder"]["backend"]
+    dup_thr = dup_thr or (0.80 if backend == "lsa" else 0.90)
+    own = {i for i, s in enumerate(S) if not s.get("reference")}
+    funcs = [i for i in own if S[i]["kind"] != "class"]
+    out = []
+
+    def add(kind, project, i, title, detail, prompt, score):
+        s = S[i]
+        out.append({"id": f"{kind}:{s['id']}", "kind": kind, "project": project, "file": s["file"],
+                    "line": s["start"], "title": title, "detail": detail, "score": round(score, 3),
+                    "prompt": prompt + "\n\nFais le plus petit changement qui règle le problème, sans changer "
+                    "le comportement. Travaille sur une branche `nexus/<sujet-court>`, lance les tests ou la "
+                    "compilation s'il y en a, montre-moi le diff et attends mon accord avant tout commit ou push."})
+
+    # projets miroirs à ignorer pour les jumeaux entre projets
+    size = Counter(S[i]["project"] for i in funcs)
+    twin = Counter(tuple(sorted((S[a]["project"], S[b]["project"]))) for a, b, w in ix.edges["semantic"]
+                   if w >= 0.99 and S[a]["project"] != S[b]["project"])
+    mirrors = {pp for pp, n in twin.items() if n >= 0.5 * min(size[pp[0]], size[pp[1]])}
+
+    for a, b, w in ix.edges["semantic"]:
+        if a not in own or b not in own or w < dup_thr:
+            continue
+        sa, sb = S[a], S[b]
+        if sa["name"] in ("build", "main", "dispose", "initState", "createState", "toString"):
+            continue
+        if sa["project"] == sb["project"]:
+            add("doublon", sa["project"], a, f"Factoriser {sa['qualname']} et {sb['qualname']}",
+                f"Similarité {w:.2f} avec {sb['file']}:{sb['start']}",
+                f"Dans ce projet, `{sa['qualname']}` ({sa['file']}:{sa['start']}) et `{sb['qualname']}` "
+                f"({sb['file']}:{sb['start']}) font presque la même chose (similarité {w:.2f}). "
+                "Vérifie-le en lisant les deux, puis factorise-les en une seule fonction réutilisée aux deux endroits.", w)
+        elif tuple(sorted((sa["project"], sb["project"]))) not in mirrors:
+            add("jumeau", sa["project"], a, f"Comparer {sa['qualname']} avec {sb['project']}",
+                f"Jumeau dans {sb['project']} : {sb['qualname']} ({w:.2f})",
+                f"`{sa['qualname']}` ({sa['file']}:{sa['start']}) ressemble à `{sb['qualname']}` du projet "
+                f"{sb['project']} ({sb['file']}:{sb['start']}, similarité {w:.2f}). Lance `nexus show \"{sb['id']}\"` "
+                "pour lire l'autre version, compare les deux et reprends dans ce projet ce que l'autre fait mieux "
+                "(gestion d'erreurs, clarté, performance). S'il n'y a rien à reprendre, dis-le et arrête-toi.", w * 0.9)
+
+    for i in funcs:
+        s = S[i]
+        if s["lines"] > long_lines:
+            add("découper", s["project"], i, f"Découper {s['qualname']}", f"{s['lines']} lignes",
+                f"`{s['qualname']}` ({s['file']}:{s['start']}) fait {s['lines']} lignes. Découpe-la en fonctions "
+                "ou widgets plus petits et bien nommés.", min(1.0, s["lines"] / 200))
+
+    fan_in = Counter(b for a, b in ix.edges["calls"])
+    for i, n in fan_in.items():
+        if i in own and n >= 3 and not S[i]["doc"] and S[i]["kind"] != "class":
+            s = S[i]
+            add("documenter", s["project"], i, f"Documenter {s['qualname']}", f"Appelée {n} fois, sans documentation",
+                f"`{s['qualname']}` ({s['file']}:{s['start']}) est appelée {n} fois mais n'a ni commentaire ni "
+                "docstring. Ajoute une documentation courte : ce qu'elle fait, ses paramètres, ce qu'elle renvoie "
+                "et ses cas limites.", min(1.0, n / 10))
+
+    seen, uniq = set(), []
+    for c in sorted(out, key=lambda c: -c["score"]):
+        key = (c["kind"], frozenset((c["file"], c["title"])))
+        if c["id"] in seen:
+            continue
+        seen.add(c["id"])
+        uniq.append(c)
+    return uniq[:limit]

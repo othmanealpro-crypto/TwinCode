@@ -4,7 +4,11 @@ avec la recherche neuronale (/api/search)."""
 from __future__ import annotations
 
 import json
+import platform
 import re
+import shlex
+import shutil
+import subprocess
 import threading
 import webbrowser
 from functools import partial
@@ -47,7 +51,8 @@ def collect(root: Path, ix: Index) -> dict:
     circuits = sorted(p.stem for p in (root / "reports" / "circuits").glob("*.html"))
     report = (root / "reports" / "latest.md").read_text() if (root / "reports" / "latest.md").exists() else ""
     guide = (root / "styles" / "README.md").read_text() if (root / "styles" / "README.md").exists() else ""
-    return {"pairs": [[a, b, n] for (a, b), n in pairs.most_common(15)], "symbols": syms, "circuits": circuits, "report": report, "styles": _styles(root),
+    from .report import candidates
+    return {"improvements": candidates(ix), "pairs": [[a, b, n] for (a, b), n in pairs.most_common(15)], "symbols": syms, "circuits": circuits, "report": report, "styles": _styles(root),
             "styleGuide": guide, "meta": ix.meta}
 
 
@@ -95,6 +100,12 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline
 .chart table{border-collapse:collapse;font-size:12px;margin-top:8px;width:100%}.chart td,.chart th{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left}.chart td.n{text-align:right;font-variant-numeric:tabular-nums}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--card);font:12px ui-monospace,Menlo,monospace;padding:6px 8px;border-radius:4px;display:none;z-index:9;max-width:320px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}.tiles div{border-top:1px solid var(--ink);padding-top:8px}.tiles b{display:block;font:600 26px/1.1 ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}.tiles span{font:12px ui-monospace,Menlo,monospace;color:var(--mute)}
+.imp{border-bottom:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:start}
+.imp b{font-weight:600}.imp .meta{font-size:12px;color:var(--mute)}.imp.done{opacity:.5}
+.kind{font:11px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:3px;padding:0 5px;margin-right:6px;color:var(--mute)}
+.acts{display:flex;gap:8px;grid-row:span 2}.acts button{font:12px ui-monospace,Menlo,monospace;padding:6px 10px;border-radius:5px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.acts button.go{background:var(--accent);border-color:var(--accent);color:var(--card)}.acts button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.acts button:disabled{opacity:.5;cursor:default}
 .empty{color:var(--mute);font-size:14px;padding:24px 0}
 @media (max-width:760px){body{grid-template-columns:1fr;grid-template-rows:auto 1fr}aside{flex-direction:row;overflow-x:auto;padding:10px;gap:10px}nav{flex-direction:row}.foot,.brand small{display:none}main{height:auto;min-height:80vh}}
 </style></head><body>
@@ -102,7 +113,7 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline
 <nav aria-label="Sections">
 <button data-v="projets">Projets <kbd>1</kbd></button><button data-v="graphe">Graphe <kbd>2</kbd></button>
 <button data-v="circuits">Circuits <kbd>3</kbd></button><button data-v="recherche">Recherche <kbd>4</kbd></button>
-<button data-v="stats">Statistiques <kbd>5</kbd></button><button data-v="rapport">Rapport <kbd>6</kbd></button><button data-v="styles">Styles <kbd>7</kbd></button></nav>
+<button data-v="stats">Statistiques <kbd>5</kbd></button><button data-v="ameliorations">Améliorations <kbd>6</kbd></button><button data-v="rapport">Rapport <kbd>7</kbd></button><button data-v="styles">Styles <kbd>8</kbd></button></nav>
 <div class="foot" id="mode"></div></aside>
 <main>
 <section id="v-projets"><iframe title="Tableau de bord des projets" data-src="index.html"></iframe></section>
@@ -110,6 +121,7 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline
 <section id="v-circuits"><div class="bar"><label class="meta" for="circ">Projet</label><select id="circ"></select></div><iframe id="circframe" title="Circuit du projet"></iframe></section>
 <section id="v-recherche"><div class="bar"><input id="q" placeholder="Décris ce que tu cherches : « lire un pdf », « authentification jwt », « sauvegarder un patient »" aria-label="Recherche"><select id="qp" aria-label="Projet"><option value="">Tous les projets</option></select></div><div class="pad" id="results"></div></section>
 <section id="v-stats"><div class="pad"><div class="tiles" id="tiles"></div><div class="charts" id="charts"></div></div></section>
+<section id="v-ameliorations"><div class="bar"><select id="ip" aria-label="Projet"><option value="">Tous les projets</option></select><select id="ik" aria-label="Type"><option value="">Tous les types</option><option value="doublon">Doublons</option><option value="jumeau">Jumeaux entre projets</option><option value="découper">À découper</option><option value="documenter">À documenter</option></select><label class="meta"><input type="checkbox" id="idone"> afficher les faites</label><button class="tbtn" id="ianalyse">Relancer l'analyse</button></div><div class="pad" id="imp"></div></section>
 <section id="v-rapport"><div class="pad"><div class="md" id="report"></div></div></section>
 <section id="v-styles"><div class="pad" id="styles"></div></section>
 </main><div id="tip" role="tooltip"></div>
@@ -120,12 +132,12 @@ const projects=[...new Set(D.symbols.map(s=>s.p))].sort();
 $('sub').textContent=projects.length+' projets · '+D.symbols.length+' méthodes';
 let api=false;
 // --- navigation
-const views=['projets','graphe','circuits','recherche','stats','rapport','styles'];
+const views=['projets','graphe','circuits','recherche','stats','ameliorations','rapport','styles'];
 function show(v){views.forEach(x=>{$('v-'+x).classList.toggle('on',x===v);document.querySelector('nav [data-v='+x+']').setAttribute('aria-current',x===v?'page':'false')});
  const f=$('v-'+v).querySelector('iframe[data-src]');if(f&&!f.src)f.src=f.dataset.src;
  if(v==='circuits'&&!$('circframe').src)loadCircuit();if(v==='recherche')$('q').focus();history.replaceState(null,'','#'+v)}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
-document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;const n=+e.key;if(n>=1&&n<=7)show(views[n-1]);if(e.key==='/'){e.preventDefault();show('recherche')}});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;const n=+e.key;if(n>=1&&n<=8)show(views[n-1]);if(e.key==='/'){e.preventDefault();show('recherche')}});
 // --- circuits
 D.circuits.forEach(c=>{const o=el('option',null,c);o.value=c;$('circ').append(o)});
 function loadCircuit(){$('circframe').src='circuits/'+encodeURIComponent($('circ').value)+'.html'}
@@ -191,8 +203,23 @@ function stats(){const S=D.symbols,F=S.filter(s=>s.k!=='class');const by={};F.fo
  const bins=[['1 à 5 lignes',1,5],['6 à 10',6,10],['11 à 20',11,20],['21 à 50',21,50],['51 à 100',51,100],['plus de 100',101,1e9]];
  ch.append(hbar('Taille des fonctions','Nombre de méthodes par tranche de longueur',bins.map(([l,a,b])=>[l,F.filter(s=>s.ln>=a&&s.ln<=b).length])));}
 stats();
+// --- améliorations : c'est toi qui lances
+const DONE=new Set(JSON.parse(localStorage.getItem('nexus-done')||'[]'));const saveDone=()=>localStorage.setItem('nexus-done',JSON.stringify([...DONE]));
+[...new Set(D.improvements.map(c=>c.project))].sort().forEach(p=>{const o=el('option',null,p);o.value=p;$('ip').append(o)});
+function imps(){const p=$('ip').value,k=$('ik').value,sd=$('idone').checked,w=$('imp');w.replaceChildren();
+ const list=D.improvements.filter(c=>(!p||c.project===p)&&(!k||c.kind===k)&&(sd||!DONE.has(c.id)));
+ w.append(el('p','meta',list.length+' améliorations possibles. Rien ne se lance tout seul : tu choisis, Claude Code s\'ouvre dans le projet et te montre le diff avant tout commit.'));
+ list.slice(0,150).forEach(c=>{const d=el('div','imp'+(DONE.has(c.id)?' done':''));const h=el('div');h.append(el('span','kind',c.kind),el('b',null,c.title));
+  const acts=el('div','acts');const go=el('button','go','Lancer');go.title=api?'Ouvre Claude Code dans le dossier du projet':'Lance « nexus serve » pour activer ce bouton';go.disabled=!api;
+  go.addEventListener('click',async()=>{go.disabled=true;go.textContent='Ouverture…';try{const r=await fetch('/api/improve',{method:'POST',headers:{'Content-Type':'application/json','X-Nexus':'1'},body:JSON.stringify({id:c.id})});const j=await r.json();go.textContent=j.ok?'Ouvert dans le Terminal':'Échec';if(!j.ok)alert(j.error)}catch(e){go.textContent='Échec'}});
+  const cp=el('button',null,'Copier la consigne');cp.addEventListener('click',async()=>{await navigator.clipboard.writeText(c.prompt);cp.textContent='Copiée'});
+  const dn=el('button',null,DONE.has(c.id)?'Rouvrir':'Fait');dn.addEventListener('click',()=>{DONE.has(c.id)?DONE.delete(c.id):DONE.add(c.id);saveDone();imps()});
+  acts.append(go,cp,dn);d.append(h,acts,el('div','meta',c.project+' · '+c.file+':'+c.line+' · '+c.detail));w.append(d)})}
+['ip','ik','idone'].forEach(id=>$(id).addEventListener('change',imps));
+$('ianalyse').addEventListener('click',async()=>{if(!api){alert('Lance « nexus serve » pour relancer l\'analyse depuis ici, ou « nexus report » dans un terminal.');return}const b=$('ianalyse');b.textContent='Analyse…';
+ try{const r=await fetch('/api/analyse',{method:'POST',headers:{'X-Nexus':'1'}});const j=await r.json();if(j.ok){location.hash='ameliorations';location.reload()}else b.textContent='Échec'}catch(e){b.textContent='Échec'}});
 // --- démarrage
-fetch('/api/ping').then(r=>{if(r.ok){api=true;$('mode').textContent='Serveur local · recherche neuronale ('+(D.meta.embedder.model||D.meta.embedder.backend)+')'}}).catch(()=>{}).finally(()=>{if(!api)$('mode').textContent='Fichier statique · recherche par mots'});
+fetch('/api/ping').then(r=>{if(r.ok){api=true;$('mode').textContent='Serveur local · recherche neuronale ('+(D.meta.embedder.model||D.meta.embedder.backend)+')'}}).catch(()=>{}).finally(()=>{if(!api)$('mode').textContent='Fichier statique · recherche par mots';imps()});
 show(views.includes(location.hash.slice(1))?location.hash.slice(1):'projets');
 </script></body></html>"""
 
@@ -234,9 +261,51 @@ class _Handler(SimpleHTTPRequestHandler):
             return self._json([{"n": S[i]["qualname"], "p": S[i]["project"], "f": S[i]["file"], "l": S[i]["start"],
                                 "k": S[i]["kind"], "g": S[i]["signature"][:160], "d": S[i]["doc"][:160],
                                 "score": round(s, 3)} for i, s in res])
+        if u.path == "/api/improve":
+            return self._json({"ok": False, "error": "POST attendu"}, 405)
         if u.path in ("/", ""):
             self.path = "/app.html"
         return super().do_GET()
+
+
+    def do_POST(self):
+        route = urlparse(self.path).path
+        if route not in ("/api/improve", "/api/analyse"):
+            return self._json({"ok": False, "error": "inconnu"}, 404)
+        # En-tête personnalisé : un autre site ne peut pas l'envoyer sans pré-vérification CORS, que ce serveur refuse.
+        if self.headers.get("X-Nexus") != "1":
+            return self._json({"ok": False, "error": "requête refusée"}, 403)
+        if route == "/api/analyse":  # relance l'analyse sur l'index actuel (pas de réindexation)
+            from .report import build_report, candidates
+            with self.lock:
+                root = Path(self.directory).parent
+                (root / "reports" / "latest.md").write_text(build_report(self.ix))
+                type(self).cands = {c["id"]: c for c in candidates(self.ix)}
+                (root / "reports" / "app.html").write_text(render(root, self.ix))
+            return self._json({"ok": True, "count": len(self.cands)})
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0)) or 0) or b"{}")
+        except ValueError:
+            return self._json({"ok": False, "error": "JSON invalide"}, 400)
+        c = self.cands.get(body.get("id"))
+        if not c:
+            return self._json({"ok": False, "error": "amélioration inconnue"}, 404)
+        path = self.paths.get(c["project"])
+        if not path or not Path(path).exists():
+            return self._json({"ok": False, "error": f"dossier du projet introuvable : {path}"})
+        claude = shutil.which("claude")
+        if not claude:
+            return self._json({"ok": False, "error": "Claude Code (commande `claude`) introuvable. Copie la consigne à la place."})
+        cmd = f"cd {shlex.quote(str(path))} && {shlex.quote(claude)} {shlex.quote(c['prompt'])}"
+        if platform.system() == "Darwin":
+            script = 'tell application "Terminal" to do script ' + json.dumps(cmd) + '\ntell application "Terminal" to activate'
+            subprocess.Popen(["osascript", "-e", script])
+        else:
+            term = shutil.which("x-terminal-emulator") or shutil.which("gnome-terminal")
+            if not term:
+                return self._json({"ok": False, "error": "aucun terminal trouvé. Copie la consigne à la place."})
+            subprocess.Popen([term, "--", "bash", "-lc", cmd])
+        return self._json({"ok": True})
 
 
 def serve(root: Path, port: int = 8765, open_browser: bool = True):
@@ -244,7 +313,13 @@ def serve(root: Path, port: int = 8765, open_browser: bool = True):
     (root / "reports").mkdir(exist_ok=True)
     (root / "reports" / "app.html").write_text(render(root, ix))
     ix.embedder()  # charge le modèle une fois, avant la première requête
+    from . import config as cfgmod
+    from .index import project_root
+    from .report import candidates
     _Handler.ix = ix
+    _Handler.cands = {c["id"]: c for c in candidates(ix)}
+    _, projects = cfgmod.load(root)
+    _Handler.paths = {p.name: str(project_root(root, p)) for p in projects}
     httpd = ThreadingHTTPServer(("127.0.0.1", port), partial(_Handler, directory=str(root / "reports")))
     url = f"http://127.0.0.1:{port}/"
     print(f"Nexus est ouvert sur {url}  (Ctrl+C pour arrêter)")
