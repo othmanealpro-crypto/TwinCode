@@ -17,6 +17,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>__TITLE__</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>__VIS__</script>
+<script>if(/[?&]theme=glass/.test(location.search))document.documentElement.dataset.theme='glass'</script>
 <style>
 :root{--bg:#f6f4ef;--ink:#1d1c1a;--mute:#6b6860;--line:#dcd8ce;--card:#fffdf8;--accent:#c2410c}
 @media (prefers-color-scheme:dark){:root{--bg:#161514;--ink:#ece8df;--mute:#9a958a;--line:#2d2b28;--card:#1e1d1b;--accent:#f97316}}
@@ -36,6 +37,13 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:
 ul{padding-left:18px;margin:6px 0}li{margin:2px 0;cursor:pointer}li:hover{text-decoration:underline}
 #legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;margin-top:10px;max-height:90px;overflow:auto}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 #hint{font-size:12px;color:var(--mute);margin:8px 0 0}
+[data-theme=glass]{--bg:transparent;--card:rgba(255,255,255,.5);--line:rgba(20,22,40,.10);--accent:#3b5bdb}
+@media (prefers-color-scheme:dark){[data-theme=glass]{--card:rgba(28,31,44,.55);--line:rgba(255,255,255,.09);--accent:#8ea8ff}}
+[data-theme=glass] body{background:transparent}
+[data-theme=glass] aside{margin:10px;border:1px solid rgba(255,255,255,.6);border-radius:16px;height:calc(100vh - 20px);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);box-shadow:0 10px 30px -14px rgba(30,35,70,.3)}
+@media (prefers-color-scheme:dark){[data-theme=glass] aside{border-color:rgba(255,255,255,.1)}}
+[data-theme=glass] .tabs{background:rgba(127,127,160,.14);border:0;border-radius:11px}[data-theme=glass] .tabs button{border-radius:8px}
+[data-theme=glass] input,[data-theme=glass] select,[data-theme=glass] pre{background:rgba(127,127,160,.08);border-radius:10px}
 @media (max-width:800px){body{grid-template-columns:1fr;grid-template-rows:55vh 45vh}#net{height:55vh}aside{border-left:0;border-top:1px solid var(--line)}}
 </style></head><body>
 <div id="net" role="img" aria-label="Graphe des connexions entre méthodes"></div>

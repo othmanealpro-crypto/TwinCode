@@ -201,13 +201,14 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline
 #pal ul{list-style:none;margin:0;padding:4px 0 0;max-height:50vh;overflow:auto;border-top:1px solid var(--line)}#pal li{padding:9px 12px;border-radius:10px;cursor:pointer;font-size:13.5px;display:flex;justify-content:space-between;gap:12px}
 #pal li[aria-selected=true],#pal li:hover{background:rgba(127,127,160,.15)}#pal li small{color:var(--mute);font:11.5px ui-monospace,Menlo,monospace}
 .themebtn{all:unset;cursor:pointer;font:11px ui-monospace,Menlo,monospace;color:var(--mute);padding:0 8px}.themebtn:focus-visible{outline:2px solid var(--accent)}
-__LEGO_CSS__</style></head><body>
+__LEGO_CSS__
+__PROJ_CSS__</style></head><body>
 <aside><div class="brand">Nexus<small id="sub"></small></div>
 <nav aria-label="Sections"><button data-v="suivi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Suivi <kbd>1</kbd></button><button data-v="projets"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Projets <kbd>2</kbd></button><button data-v="graphe"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="18" r="2.5"/><path d="M8.3 7.2 15.6 8M7 8.4l1.4 7.2M10.9 16.4 16.6 10"/></svg>Graphe <kbd>3</kbd></button><button data-v="circuits"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h6v4h4V6h6M4 18h6v-4h4v4h6"/></svg>Circuits <kbd>4</kbd></button><button data-v="recherche"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Recherche <kbd>5</kbd></button><button data-v="stats"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Statistiques <kbd>6</kbd></button><button data-v="ameliorations"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>Améliorations <kbd>7</kbd></button><button data-v="rapport"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/></svg>Rapport <kbd>8</kbd></button><button data-v="styles"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><path d="M12 21a3 3 0 0 1 0-6h1.5"/></svg>Styles <kbd>9</kbd></button></nav>
 <div class="foot" id="mode"></div><button class="themebtn" id="theme">Thème : verre</button></aside><div id="pal" role="dialog" aria-modal="true" aria-label="Recherche rapide"><div class="box"><input id="palq" placeholder="Chercher une méthode, un projet, une section…" autocomplete="off"><ul id="pall" role="listbox"></ul></div></div>
 <main>
 <section id="v-suivi"><div class="pad" id="suivi"></div></section>
-<section id="v-projets"><iframe title="Tableau de bord des projets" data-src="index.html"></iframe></section>
+<section id="v-projets"><div class="pad" id="projets"></div></section>
 <section id="v-graphe"><iframe title="Graphe des connexions" data-src="graph.html"></iframe></section>
 <section id="v-circuits"><div class="bar"><label class="meta" for="circ">Projet</label><select id="circ"></select></div><iframe id="circframe" title="Circuit du projet"></iframe></section>
 <section id="v-recherche"><div class="bar"><input id="q" placeholder="Décris ce que tu cherches : « lire un pdf », « authentification jwt », « sauvegarder un patient »" aria-label="Recherche"><select id="qp" aria-label="Projet"><option value="">Tous les projets</option></select></div><div class="pad" id="results"></div></section>
@@ -225,13 +226,13 @@ let api=false;
 // --- navigation
 const views=['suivi','projets','graphe','circuits','recherche','stats','ameliorations','rapport','styles'];
 function show(v){views.forEach(x=>{$('v-'+x).classList.toggle('on',x===v);document.querySelector('nav [data-v='+x+']').setAttribute('aria-current',x===v?'page':'false')});
- const f=$('v-'+v).querySelector('iframe[data-src]');if(f&&!f.src)f.src=f.dataset.src;
+ const f=$('v-'+v).querySelector('iframe[data-src]');if(f&&!f.src)f.src=f.dataset.src+'?theme='+(document.documentElement.dataset.theme||'glass');if(v==='projets'&&!$('projets').children.length)projets();enter($('v-'+v));
  if(v==='circuits'&&!$('circframe').src)loadCircuit();if(v==='recherche')$('q').focus();history.replaceState(null,'','#'+v)}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;const n=+e.key;if(n>=1&&n<=9)show(views[n-1]);if(e.key==='/'){e.preventDefault();show('recherche')}});
 // --- circuits
 D.circuits.forEach(c=>{const o=el('option',null,c);o.value=c;$('circ').append(o)});
-function loadCircuit(){$('circframe').src='circuits/'+encodeURIComponent($('circ').value)+'.html'}
+function loadCircuit(){$('circframe').src='circuits/'+encodeURIComponent($('circ').value)+'.html?theme='+(document.documentElement.dataset.theme||'glass')}
 $('circ').addEventListener('change',loadCircuit);
 // --- recherche
 projects.forEach(p=>{const o=el('option',null,p);o.value=p;$('qp').append(o)});
@@ -318,7 +319,7 @@ function imps(){const p=$('ip').value,k=$('ik').value,sd=$('idone').checked,w=$(
 $('ianalyse').addEventListener('click',async()=>{if(!api){alert('Lance « nexus serve » pour relancer l\'analyse depuis ici, ou « nexus report » dans un terminal.');return}const b=$('ianalyse');b.textContent='Analyse…';
  try{const r=await fetch('/api/analyse',{method:'POST',headers:{'X-Nexus':'1'}});const j=await r.json();if(j.ok){location.hash='ameliorations';location.reload()}else b.textContent='Échec'}catch(e){b.textContent='Échec'}});
 // --- thème
-const tb=$('theme');function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('nexus-theme',t)}catch(e){}tb.textContent='Thème : '+(t==='glass'?'verre':'archive')}
+const tb=$('theme');function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('nexus-theme',t)}catch(e){}tb.textContent='Thème : '+(t==='glass'?'verre':'archive');document.querySelectorAll('main iframe').forEach(f=>{if(f.src)f.src=f.src.replace(/\?theme=\w+|$/,'?theme='+t)})}
 tb.addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='glass'?'archive':'glass'));setTheme(document.documentElement.dataset.theme||'glass');
 // --- suivi
 const LANGC={python:"#3572A5",java:"#b07219",dart:"#00B4AB",javascript:"#d4a72c",typescript:"#3178c6",kotlin:"#A97BFF"};
@@ -369,6 +370,7 @@ palq.addEventListener('input',palRender);palq.addEventListener('keydown',e=>{if(
 pal.addEventListener('click',e=>{if(e.target===pal)closePal()});
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal.classList.contains('on')?closePal():openPal()}});
 __LEGO_JS__
+__PROJ_JS__
 lego();
 // --- démarrage
 fetch('/api/ping').then(r=>{if(r.ok){api=true;$('mode').textContent='Serveur local · recherche neuronale ('+(D.meta.embedder.model||D.meta.embedder.backend)+')'}}).catch(()=>{}).finally(()=>{if(!api)$('mode').textContent='Fichier statique · recherche par mots';imps();suivi()});
@@ -381,6 +383,8 @@ def render(root: Path, ix: Index) -> str:
     assets = Path(__file__).parent / "assets"
     return (TEMPLATE.replace("__LEGO_CSS__", (assets / "lego.css").read_text())
             .replace("__LEGO_JS__", (assets / "lego.js").read_text())
+            .replace("__PROJ_CSS__", (assets / "projets.css").read_text())
+            .replace("__PROJ_JS__", (assets / "projets.js").read_text())
             .replace("__DATA__", data))
 
 
