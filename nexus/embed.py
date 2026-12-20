@@ -43,6 +43,10 @@ class Embedder:
     def encode(self, texts: list[str]) -> np.ndarray:
         raise NotImplementedError
 
+    def encode_query(self, texts: list[str]) -> np.ndarray:
+        """Encode une requête de recherche (certains modèles veulent un préfixe différent)."""
+        return self.encode(texts)
+
     def state(self) -> dict:
         return {"backend": self.name}
 
@@ -70,7 +74,21 @@ class OllamaEmbedder(Embedder):
         except Exception:
             return False
 
+    def _prefix(self, kind):
+        m = self.model.lower()
+        if "nomic" in m:
+            return "search_query: " if kind == "q" else "search_document: "
+        if "mxbai" in m and kind == "q":
+            return "Represent this sentence for searching relevant passages: "
+        return ""
+
+    def encode_query(self, texts):
+        return self._raw([self._prefix("q") + t for t in texts])
+
     def encode(self, texts):
+        return self._raw([self._prefix("d") + t for t in texts])
+
+    def _raw(self, texts):
         out = []
         for i in range(0, len(texts), 32):
             body = json.dumps({"model": self.model, "input": texts[i:i + 32]}).encode()
@@ -94,6 +112,11 @@ class FastEmbedder(Embedder):
 
     def encode(self, texts):
         return _norm(np.array(list(self._m.embed(texts))))
+
+    def encode_query(self, texts):
+        if hasattr(self._m, "query_embed"):
+            return _norm(np.array(list(self._m.query_embed(texts))))
+        return self.encode(texts)
 
     def state(self):
         return {"backend": self.name, "model": self.model}

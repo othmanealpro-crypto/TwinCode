@@ -222,7 +222,7 @@ class Index:
         return True
 
     def search(self, query: str, k=10, **flt):
-        qv = self.embedder().encode([query])[0]
+        qv = self.embedder().encode_query([query])[0]
         scores = self.vecs @ qv
         # petit bonus lexical si le nom contient un mot de la requête
         words = {w for w in query.lower().split() if len(w) > 2}
