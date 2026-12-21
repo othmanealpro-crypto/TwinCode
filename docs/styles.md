@@ -1,6 +1,6 @@
 # Styles : le répertoire et l'atelier
 
-Nexus aide à donner une vraie personnalité à une interface, au lieu du rendu générique qu'on
+Nox aide à donner une vraie personnalité à une interface, au lieu du rendu générique qu'on
 obtient par défaut. Trois outils, du plus simple au plus complet.
 
 ## 1. Le répertoire de fiches (`styles/*.md`)

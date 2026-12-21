@@ -18,7 +18,7 @@ def build_report(ix: Index, long_lines=50, dup_thr=None, top=12) -> str:
     backend = ix.meta["embedder"]["backend"]
     dup_thr = dup_thr or (0.80 if backend == "lsa" else 0.90)
     today = dt.date.today().isoformat()
-    L = [f"# Rapport Nexus du {today}", "",
+    L = [f"# Rapport Nox du {today}", "",
          f"Index : {len(own)} symboles dans {len({S[i]['project'] for i in own})} projets "
          f"(moteur d'embeddings : {backend}).", ""]
 

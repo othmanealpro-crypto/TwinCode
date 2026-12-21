@@ -10,7 +10,7 @@ keywords: journal, colonnes, densité, news
 
 Colonnes serrées, filets, manchettes, densité d'information assumée.
 
-**Pour :** Agrégateurs, newsletters, changelogs, pages de rapport (rapport Nexus !).
+**Pour :** Agrégateurs, newsletters, changelogs, pages de rapport (rapport Nox !).
 
 ## Typographie
 

@@ -1,6 +1,6 @@
 # Configuration
 
-Nexus lit deux fichiers à la racine du hub (`$NEXUS_HOME`). Les deux sont ignorés par git : ils
+Nox lit deux fichiers à la racine du hub (`$NEXUS_HOME`). Les deux sont ignorés par git : ils
 décrivent tes projets et restent sur ta machine.
 
 | Fichier | Rôle | Créé par |
@@ -8,17 +8,17 @@ décrivent tes projets et restent sur ta machine.
 | `nexus.toml` | Tes projets et les réglages | `install.sh` (copie de `nexus.example.toml`), puis `nexus add` |
 | `references.toml` | Dépôts publics indexés pour t'en inspirer | `nexus explore --add N` |
 
-Si `nexus.toml` n'existe pas, Nexus prend les réglages par défaut de `nexus.example.toml`, sans
+Si `nexus.toml` n'existe pas, Nox prend les réglages par défaut de `nexus.example.toml`, sans
 aucun projet.
 
 ## Où est le hub ?
 
-Nexus cherche son dossier dans cet ordre :
+Nox cherche son dossier dans cet ordre :
 
 1. l'option `--home <dossier>` de la commande ;
 2. la variable d'environnement `NEXUS_HOME` (ajoutée à ton shell par `install.sh`) ;
 3. le premier dossier parent qui contient un `nexus.toml` ;
-4. le dossier du code de Nexus.
+4. le dossier du code de Nox.
 
 ## Les projets : `[[project]]`
 

@@ -2,8 +2,8 @@
 
 [`skill/project-nexus/SKILL.md`](../skill/project-nexus/SKILL.md) est un
 [skill Claude Code](https://code.claude.com/docs/en/skills) : un fichier d'instructions que Claude
-charge quand la tâche s'y prête. Il apprend à Claude à se servir du hub Nexus dans **tous** tes
-projets, pas seulement dans le dépôt Nexus.
+charge quand la tâche s'y prête. Il apprend à Claude à se servir du hub Nox dans **tous** tes
+projets, pas seulement dans le dépôt Nox.
 
 ## Installation
 
@@ -37,7 +37,7 @@ directement : « regarde dans mon hub si… ».
 
 ```text
 Claude ─ nexus status ─▶ {"in_hub": false, "suggested_name": "mon-app", ...}
-Claude : « Ce projet (mon-app) n'est pas encore dans ton hub Nexus. Je l'ajoute pour le
+Claude : « Ce projet (mon-app) n'est pas encore dans ton hub Nox. Je l'ajoute pour le
           segmenter en méthodes et le relier à tes autres projets ? »
 Toi    : oui
 Claude ─ nexus add . --tags flutter,supabase
@@ -65,7 +65,7 @@ graphify path "login" "authenticate" --graph $NEXUS_HOME/data/nexus-graph.json
 graphify explain "PdfService" --graph $NEXUS_HOME/data/nexus-graph.json
 ```
 
-Les liens `semantically_similar_to` (INFERRED) viennent de Nexus, les autres de graphify
+Les liens `semantically_similar_to` (INFERRED) viennent de Nox, les autres de graphify
 (EXTRACTED).
 
 ### 4. Expliquer l'architecture

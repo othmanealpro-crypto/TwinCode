@@ -1,6 +1,6 @@
 # Contribuer
 
-Merci de ton intérêt. Nexus est petit et sans dépendance lourde : numpy et scikit-learn
+Merci de ton intérêt. Nox est petit et sans dépendance lourde : numpy et scikit-learn
 seulement, le reste est facultatif. Garde-le comme ça.
 
 ## Mettre en place

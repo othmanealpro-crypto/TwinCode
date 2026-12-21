@@ -3,7 +3,7 @@ name: project-nexus
 description: Hub de connaissance local qui relie tous les projets de l'utilisateur. Use in ANY coding project to check whether code already exists elsewhere before writing it, to find connections between methods across projects, to add the current project to the hub, to explore GitHub repos with the same stack, to pick a frontend style, to explain a project's architecture (interface, API, services, database), or to run a continuous-improvement pass.
 ---
 
-# Project Nexus
+# Nox
 
 Le hub vit dans un clone local du dépôt Nox (dossier `~/project-nexus` par défaut). Son index (`data/`), ses rapports
 (`reports/`) et sa liste de projets (`nexus.toml`) restent sur la machine : ils sont ignorés par git
@@ -16,7 +16,7 @@ depuis ce dossier). Si le hub est introuvable, dis-le à l'utilisateur et propos
 
 1. Lance `nexus status` depuis le dossier du projet. Il répond en JSON avec `in_hub`.
 2. Si `in_hub` est `false`, **demande confirmation** à l'utilisateur avant toute chose :
-   « Ce projet (`<suggested_name>`) n'est pas encore dans ton hub Nexus. Je l'ajoute pour le
+   « Ce projet (`<suggested_name>`) n'est pas encore dans ton hub Nox. Je l'ajoute pour le
    segmenter en méthodes et le relier à tes autres projets ? »
    - Oui : `nexus add . --tags <technos>` (segmente et indexe). Rien n'est envoyé en ligne.
      Si le projet n'a pas de remote GitHub, `nexus add . --local` garde le chemin local.
@@ -38,7 +38,7 @@ Le hub exporte un graphe au format graphify, enrichi des connexions sémantiques
 - `graphify path "A" "B" --graph $NEXUS_HOME/data/nexus-graph.json` : chemin entre deux méthodes, même dans deux projets différents.
 - `graphify query "<question>" --graph $NEXUS_HOME/data/nexus-graph.json`
 Donne le nom seul (`OwnerController`, `login`), pas `Projet::id` : les ids complets sont longs.
-Les liens `semantically_similar_to` (INFERRED) viennent de Nexus ; les autres de graphify (EXTRACTED).
+Les liens `semantically_similar_to` (INFERRED) viennent de Nox ; les autres de graphify (EXTRACTED).
 
 ## 4. Expliquer l'architecture d'un projet
 

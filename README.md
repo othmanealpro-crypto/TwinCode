@@ -10,8 +10,8 @@ avant d'écrire du code, Claude regarde si tu l'as déjà écrit ailleurs.
 
 Tout tourne sur ta machine. Aucun code n'est envoyé en ligne.
 
-> Nox est le nouveau nom de Project Nexus. La commande `nexus`, l'interface et le skill
-> `project-nexus` gardent pour l'instant ce nom.
+> Nox est le nouveau nom de Project Nexus. La commande `nexus` et le skill
+> `project-nexus` gardent ce nom.
 
 ![Recherche dans tous les projets](docs/screenshots/recherche.jpg)
 
@@ -19,7 +19,7 @@ Tout tourne sur ta machine. Aucun code n'est envoyé en ligne.
 
 ## Sommaire
 
-- [Pourquoi Nexus](#pourquoi-nexus)
+- [Pourquoi Nox](#pourquoi-nexus)
 - [Le skill Claude Code](#le-skill-claude-code)
 - [Aperçu de l'interface](#aperçu-de-linterface)
 - [Installation](#installation)
@@ -35,11 +35,11 @@ Tout tourne sur ta machine. Aucun code n'est envoyé en ligne.
 
 ---
 
-## Pourquoi Nexus
+## Pourquoi Nox
 
 Quand on a beaucoup de projets, on réécrit sans cesse les mêmes choses : une authentification JWT,
 un client Supabase, un parseur de PDF, une pagination. Le code existe déjà quelque part, mais on ne
-sait plus où. Nexus règle ça :
+sait plus où. Nox règle ça :
 
 - **Retrouver** une méthode dans tous tes projets en langage naturel (« lire un pdf et le découper »).
 - **Relier** les méthodes jumelles entre projets, pour réutiliser ou améliorer des deux côtés.
@@ -177,7 +177,7 @@ cd ~/project-nexus && ./install.sh
 `install.sh` :
 
 1. trouve un Python 3.11+ ;
-2. crée un environnement virtuel `.venv` et installe Nexus, fastembed et
+2. crée un environnement virtuel `.venv` et installe Nox, fastembed et
    [graphify](https://github.com/Graphify-Labs/graphify) ;
 3. rend les commandes `nexus` et `graphify` disponibles partout (`~/.local/bin`) ;
 4. crée ta configuration `nexus.toml` à partir de `nexus.example.toml` ;
@@ -196,7 +196,7 @@ ln -s "$PWD/skill/project-nexus" ~/.claude/skills/project-nexus
 export NEXUS_HOME="$PWD"
 ```
 
-Sans fastembed ni Ollama, Nexus fonctionne quand même avec LSA (hors ligne, sans modèle à
+Sans fastembed ni Ollama, Nox fonctionne quand même avec LSA (hors ligne, sans modèle à
 télécharger), mais relie surtout des méthodes au vocabulaire proche.
 
 ---

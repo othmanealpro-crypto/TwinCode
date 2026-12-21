@@ -1,6 +1,6 @@
 # Confidentialité
 
-Nexus a été pensé pour du code privé. Voici exactement ce qui est lu, stocké et envoyé.
+Nox a été pensé pour du code privé. Voici exactement ce qui est lu, stocké et envoyé.
 
 ## Ce qui est lu
 
@@ -61,6 +61,6 @@ ton navigateur ne puisse pas les déclencher.
 
 ## Publier ton propre fork
 
-Si tu forkes Nexus pour le partager, vérifie que `git ls-files` ne liste ni `data/`, ni `reports/`,
+Si tu forkes Nox pour le partager, vérifie que `git ls-files` ne liste ni `data/`, ni `reports/`,
 ni `nexus.toml`, ni `workspace/`. Si l'un d'eux a été commité un jour, il reste dans l'historique :
 il faut réécrire l'historique (par exemple avec `git filter-repo`) avant de rendre le dépôt public.

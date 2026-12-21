@@ -43,14 +43,14 @@ La galerie [boutons.md](boutons.md) décrit 27 boutons : types (primaire, fantô
 | [Fonctionnalisme Braun / Dieter Rams](dieter-rams.md) | niche | Outils, réglages, calculatrices, petites apps utilitaires. |
 | [Solarpunk](solarpunk.md) | niche | Projets agri/climat, associations, coopératives. |
 | [Géométrie zellige (Maroc)](zellige-moroccan.md) | niche | Projets ancrés au Maroc, culture, tourisme, marques locales, portfolio avec identité. |
-| [Journal grand format](broadsheet-newspaper.md) | niche | Agrégateurs, newsletters, changelogs, pages de rapport (rapport Nexus !). |
+| [Journal grand format](broadsheet-newspaper.md) | niche | Agrégateurs, newsletters, changelogs, pages de rapport (rapport Nox !). |
 | [Plan technique (blueprint)](blueprint-technical.md) | niche | Docs d'architecture, présentations de systèmes, portfolio d'ingénieur (microservices !). |
 | [Zine photocopié](zine-photocopy.md) | niche | Pages perso, projets étudiants, collectifs, pages « à propos ». |
 | [SaaS calme (à la Linear)](quiet-saas.md) | connu | Dashboards, outils internes (dashboard médical !), apps de productivité. |
 | [Anti-design / web brut](anti-design.md) | niche | Pages perso d'artistes, manifestes, expériences. |
 | [Memphis](memphis.md) | niche | Événements, produits pour enfants ou créatifs, pages de campagne. |
 | [Wabi-sabi numérique](wabi-sabi.md) | niche | Artisans, céramique, cafés, portfolios de designers produit. |
-| [Index d'archive / bibliothèque](archival-index.md) | niche | Portfolios avec beaucoup de projets, bases de connaissances, ce hub Nexus. |
+| [Index d'archive / bibliothèque](archival-index.md) | niche | Portfolios avec beaucoup de projets, bases de connaissances, ce hub Nox. |
 
 ## Atelier (briques et répertoire)
 

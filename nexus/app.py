@@ -21,7 +21,7 @@ from .index import Index
 
 
 def _styles_dir(root: Path) -> Path:
-    """Le répertoire de styles du hub, sinon celui livré avec Nexus."""
+    """Le répertoire de styles du hub, sinon celui livré avec Nox."""
     d = root / "styles"
     return d if d.exists() else Path(__file__).resolve().parent.parent / "styles"
 
@@ -99,7 +99,7 @@ def collect(root: Path, ix: Index) -> dict:
 
 
 TEMPLATE = r"""<!DOCTYPE html>
-<html lang="fr" data-theme="glass"><head><meta charset="utf-8"><title>Nexus</title><script>try{document.documentElement.dataset.theme=localStorage.getItem("nexus-theme")||"glass"}catch(e){}</script>
+<html lang="fr" data-theme="glass"><head><meta charset="utf-8"><title>Nox</title><script>try{document.documentElement.dataset.theme=localStorage.getItem("nexus-theme")||"glass"}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#f1eee6;--ink:#1c1b19;--card:#fbf9f4;--accent:#2f5d50;--line:#cfc8b8;--mute:#6f6a5e;--side:#e8e4d9;--series:#257de0;--series-h:#1b64be}
@@ -228,7 +228,7 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline
 __LEGO_CSS__
 __PROJ_CSS__
 __ARCHI_CSS__</style></head><body>
-<aside><div class="brand">Nexus<small id="sub"></small></div>
+<aside><div class="brand">Nox<small id="sub"></small></div>
 <nav aria-label="Sections"><button data-v="recherche"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Recherche <kbd>1</kbd></button><button data-v="suivi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Suivi <kbd>2</kbd></button><button data-v="projets"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Projets <kbd>3</kbd></button><button data-v="graphe"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="18" r="2.5"/><path d="M8.3 7.2 15.6 8M7 8.4l1.4 7.2M10.9 16.4 16.6 10"/></svg>Graphe <kbd>4</kbd></button><button data-v="circuits"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h6v4h4V6h6M4 18h6v-4h4v4h6"/></svg>Circuits <kbd>5</kbd></button><button data-v="stats"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Statistiques <kbd>6</kbd></button><button data-v="ameliorations"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>Améliorations <kbd>7</kbd></button><button data-v="rapport"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/></svg>Rapport <kbd>8</kbd></button><button data-v="styles"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><path d="M12 21a3 3 0 0 1 0-6h1.5"/></svg>Styles <kbd>9</kbd></button></nav>
 <div class="foot" id="mode"></div><button class="themebtn" id="theme">Thème : verre</button></aside><div id="pal" role="dialog" aria-modal="true" aria-label="Recherche rapide"><div class="box"><input id="palq" placeholder="Chercher une méthode, un projet, une section…" autocomplete="off"><ul id="pall" role="listbox"></ul></div></div>
 <main>
@@ -527,7 +527,7 @@ def serve(root: Path, port: int = 8765, open_browser: bool = True):
     _Handler.paths = {p.name: str(project_root(root, p)) for p in projects}
     httpd = ThreadingHTTPServer(("127.0.0.1", port), partial(_Handler, directory=str(root / "reports")))
     url = f"http://127.0.0.1:{port}/"
-    print(f"Nexus est ouvert sur {url}  (Ctrl+C pour arrêter)")
+    print(f"Nox est ouvert sur {url}  (Ctrl+C pour arrêter)")
     if open_browser:
         threading.Timer(0.5, lambda: webbrowser.open(url)).start()
     try:

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installe Nexus : la CLI `nexus` dans un environnement virtuel, graphify, et le skill Claude Code.
+# Installe Nox : la CLI `nexus` dans un environnement virtuel, graphify, et le skill Claude Code.
 set -euo pipefail
 cd "$(dirname "$0")"
 HERE="$(pwd)"
@@ -12,7 +12,7 @@ for c in python3.13 python3.12 python3.11 python3; do
   fi
 done
 if [ -z "$PY" ]; then
-  echo "Nexus demande Python 3.11 ou plus récent."
+  echo "Nox demande Python 3.11 ou plus récent."
   echo "macOS : brew install python@3.12   ·   Ubuntu : sudo apt install python3.12 python3.12-venv"
   exit 1
 fi
@@ -40,7 +40,7 @@ grep -q "NEXUS_HOME" "$SHELL_RC" 2>/dev/null || echo "export NEXUS_HOME=\"$HERE\
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$SHELL_RC" ;; esac
 
 echo
-echo "Nexus est installé."
+echo "Nox est installé."
 echo "Ouvre un nouveau terminal, puis :"
 echo "  cd ~/code/un-de-tes-projets && nexus add .     # ajoute un projet"
 echo "  nexus index && nexus graph --all && nexus serve"

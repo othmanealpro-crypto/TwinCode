@@ -4,14 +4,14 @@
 Ouvre un nouveau terminal après `install.sh`. Sinon, vérifie que `~/.local/bin` est dans ton
 `PATH` (`echo $PATH`) ou lance directement `~/project-nexus/.venv/bin/nexus`.
 
-### `Nexus demande Python 3.11 ou plus récent`
+### `Nox demande Python 3.11 ou plus récent`
 macOS : `brew install python@3.12`. Ubuntu : `sudo apt install python3.12 python3.12-venv`.
 Relance ensuite `./install.sh`.
 
 ### Le skill ne se déclenche pas
 - Vérifie le lien : `ls -l ~/.claude/skills/project-nexus` doit pointer vers `skill/project-nexus`.
 - Relance Claude Code après l'installation.
-- Demande-le explicitement : « utilise mon hub Nexus pour… ».
+- Demande-le explicitement : « utilise mon hub Nox pour… ».
 
 ### Peu ou pas de connexions entre projets
 Tu es probablement en LSA. `nexus index` affiche le backend utilisé. Installe fastembed

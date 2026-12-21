@@ -96,7 +96,7 @@ def collect(root: Path, ix: Index) -> dict:
 
 
 TEMPLATE = r"""<!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>Nexus · mes projets</title>
+<html lang="fr"><head><meta charset="utf-8"><title>Nox · mes projets</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#f1eee6;--ink:#1c1b19;--card:#fbf9f4;--accent:#2f5d50;--line:#cfc8b8;--mute:#6f6a5e;--warn:#9b2c2c}
