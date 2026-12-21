@@ -179,6 +179,20 @@ def cmd_stack(a):
     print(json.dumps(detect_stack(target or Path.cwd()), indent=2, ensure_ascii=False))
 
 
+def cmd_archi(a):
+    from .architecture import analyse_all, to_markdown
+    root = _root(a)
+    res = analyse_all(root)
+    if a.project:
+        if a.project not in res:
+            sys.exit(f"Projet inconnu ou introuvable : {a.project}")
+        print(to_markdown(res[a.project]))
+        return
+    for name, r in sorted(res.items(), key=lambda x: -x[1]["counts"]["links"]):
+        c = r["counts"]
+        print(f"{name:<28} {r['kind']:<24} interface {c['ui']:>3}  routes {c['routes']:>3}  tables {c['tables']:>3}  liaisons {c['links']:>4}")
+
+
 def cmd_explore(a):
     from .explore import detect_stack, search_similar, add_references
     from .index import project_root
@@ -340,6 +354,8 @@ def main(argv=None):
     s.set_defaults(f=cmd_serve)
     s = sp.add_parser("stack", help="technologies détectées d'un projet")
     s.add_argument("--path"); s.add_argument("--project"); s.set_defaults(f=cmd_stack)
+    s = sp.add_parser("archi", help="architecture d'un projet : interface, API, services, base (Markdown)")
+    s.add_argument("project", nargs="?"); s.set_defaults(f=cmd_archi)
     s = sp.add_parser("explore", help="dépôts GitHub publics avec les mêmes technologies")
     s.add_argument("--project"); s.add_argument("--keywords", help="mots-clés séparés par des virgules")
     s.add_argument("-k", type=int, default=5); s.add_argument("--min-stars", type=int, default=30)

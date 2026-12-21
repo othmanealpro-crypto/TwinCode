@@ -53,6 +53,18 @@ STYLE_BUTTONS = {
 }
 
 
+def _archi(root: Path) -> dict:
+    """Architecture de chaque projet (interface, API, services, base) pour l'onglet Rapport."""
+    from .architecture import analyse_all, to_markdown
+    try:
+        out = analyse_all(root, log=lambda *a: None)
+    except Exception:
+        return {}
+    for a in out.values():
+        a["md"] = to_markdown(a)
+    return out
+
+
 def collect(root: Path, ix: Index) -> dict:
     syms = [{"i": i, "n": s["qualname"], "p": s["project"], "f": s["file"], "l": s["start"],
              "k": s["kind"], "g": s["signature"][:160], "d": s["doc"][:160],
@@ -76,7 +88,8 @@ def collect(root: Path, ix: Index) -> dict:
     except Exception:
         cards = []
     return {"cards": cards, "improvements": candidates(ix), "pairs": [[a, b, n] for (a, b), n in pairs.most_common(15)], "symbols": syms, "circuits": circuits, "report": report, "styles": _styles(root),
-            "styleGuide": guide, "buttons": buttons, "bricks": bricks, "styleButtons": STYLE_BUTTONS, "meta": ix.meta}
+            "styleGuide": guide, "buttons": buttons, "bricks": bricks, "styleButtons": STYLE_BUTTONS, "meta": ix.meta,
+            "archi": _archi(root)}
 
 
 TEMPLATE = r"""<!DOCTYPE html>
@@ -207,7 +220,8 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline
 #pal li[aria-selected=true],#pal li:hover{background:rgba(127,127,160,.15)}#pal li small{color:var(--mute);font:11.5px ui-monospace,Menlo,monospace}
 .themebtn{all:unset;cursor:pointer;font:11px ui-monospace,Menlo,monospace;color:var(--mute);padding:0 8px}.themebtn:focus-visible{outline:2px solid var(--accent)}
 __LEGO_CSS__
-__PROJ_CSS__</style></head><body>
+__PROJ_CSS__
+__ARCHI_CSS__</style></head><body>
 <aside><div class="brand">Nexus<small id="sub"></small></div>
 <nav aria-label="Sections"><button data-v="recherche"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Recherche <kbd>1</kbd></button><button data-v="suivi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Suivi <kbd>2</kbd></button><button data-v="projets"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Projets <kbd>3</kbd></button><button data-v="graphe"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="18" r="2.5"/><path d="M8.3 7.2 15.6 8M7 8.4l1.4 7.2M10.9 16.4 16.6 10"/></svg>Graphe <kbd>4</kbd></button><button data-v="circuits"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h6v4h4V6h6M4 18h6v-4h4v4h6"/></svg>Circuits <kbd>5</kbd></button><button data-v="stats"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Statistiques <kbd>6</kbd></button><button data-v="ameliorations"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>Améliorations <kbd>7</kbd></button><button data-v="rapport"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/></svg>Rapport <kbd>8</kbd></button><button data-v="styles"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><path d="M12 21a3 3 0 0 1 0-6h1.5"/></svg>Styles <kbd>9</kbd></button></nav>
 <div class="foot" id="mode"></div><button class="themebtn" id="theme">Thème : verre</button></aside><div id="pal" role="dialog" aria-modal="true" aria-label="Recherche rapide"><div class="box"><input id="palq" placeholder="Chercher une méthode, un projet, une section…" autocomplete="off"><ul id="pall" role="listbox"></ul></div></div>
@@ -264,7 +278,7 @@ function md(src){const L=src.split('\n');let h='',i=0;while(i<L.length){const l=
  if(/^\d+\. /.test(l)){h+='<ol>';while(i<L.length&&/^\d+\. /.test(L[i]))h+='<li>'+inline(L[i++].replace(/^\d+\. /,''))+'</li>';h+='</ol>';continue}
  if(l.startsWith('>')){h+='<blockquote>'+inline(l.replace(/^>\s?/,''))+'</blockquote>';i++;continue}
  if(l.trim()){let p=[];while(i<L.length&&L[i].trim()&&!/^(#|```|\||\s*[-*] |\d+\. |>)/.test(L[i]))p.push(L[i++]);if(!p.length)p.push(L[i++]);h+='<p>'+inline(p.join(' '))+'</p>';continue}i++}return h}
-$('report').innerHTML=md(D.report||'# Pas encore de rapport\n\nLance `nexus report`.');
+
 // --- styles
 function buttonCard(x){const c=el('div','bc');const st=el('div','stage');const host=el('div');const sh=host.attachShadow({mode:'open'});sh.innerHTML='<style>'+x.css+'</style>'+x.html;st.append(host);
  const b=el('div','body');b.append(el('span','tag',x.cat+' · b-'+x.slug),el('h3',null,x.name),el('p',null,x.desc));if(x.avoid)b.append(el('p','avoid','À éviter : '+x.avoid));
@@ -394,6 +408,7 @@ pal.addEventListener('click',e=>{if(e.target===pal)closePal()});
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal.classList.contains('on')?closePal():openPal()}});
 __LEGO_JS__
 __PROJ_JS__
+__ARCHI_JS__
 lego();
 // --- démarrage
 fetch('/api/ping').then(r=>{if(r.ok){api=true;$('mode').textContent='Serveur local · recherche neuronale ('+(D.meta.embedder.model||D.meta.embedder.backend)+')'}}).catch(()=>{}).finally(()=>{if(!api)$('mode').textContent='Fichier statique · recherche par mots';imps();suivi()});
@@ -408,6 +423,8 @@ def render(root: Path, ix: Index) -> str:
             .replace("__LEGO_JS__", (assets / "lego.js").read_text())
             .replace("__PROJ_CSS__", (assets / "projets.css").read_text())
             .replace("__PROJ_JS__", (assets / "projets.js").read_text())
+            .replace("__ARCHI_CSS__", (assets / "archi.css").read_text())
+            .replace("__ARCHI_JS__", (assets / "archi.js").read_text())
             .replace("__DATA__", data))
 
 
