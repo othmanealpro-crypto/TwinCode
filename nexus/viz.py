@@ -106,14 +106,17 @@ function render(){
 }
 // Les neurones se placent une fois (calcul hors écran), puis la physique s'arrête : plus rien ne bouge tout seul.
 // Tu peux déplacer un neurone à la main ; « Réorganiser » relance le placement.
+let HUGE=false;
 function settle(){const n=nodes.length,big=n>300,huge=n>900;
- if(huge){// gros circuit : on pré-place chaque sous-système sur une spirale, puis quelques itérations suffisent
+ if(huge){// gros graphe : paquets par sous-système (ou projet) rangés en phyllotaxie, liens cachés sauf autour du neurone choisi
   const byI={};D.nodes.forEach(m=>byI[m.i]=m);const grp={};nodes.forEach(x=>{const m=byI[x.id];const k=m?(mode==='circuit'?(m.g||m.f):m.p):'';(grp[k]=grp[k]||[]).push(x.id)});
-  // les liens sémantiques deviennent discrets pour ne pas noyer le dessin
-  edges.update(edges.get({filter:e=>e.dashes}).map(e=>({id:e.id,color:{color:'#a8a296',opacity:.12},width:1})));const G=Object.values(grp).sort((a,b)=>b.length-a.length);let ang=0,rad=0;const upd=[];
-  G.forEach((ids,gi)=>{const r=18*Math.sqrt(ids.length)+30;rad+=gi?r*1.1:0;ang+=gi?(r*2.2)/Math.max(rad,1):0;const cx=Math.cos(ang)*rad,cy=Math.sin(ang)*rad;
-   ids.forEach((id,j)=>{const a=j*2.399963,d=12*Math.sqrt(j);upd.push({id,x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d})})});nodes.update(upd);
+  const G=Object.entries(grp).sort((a,b)=>b[1].length-a[1].length);let area=0;const upd=[],labels=[];
+  G.forEach(([name,ids],gi)=>{const r=11*Math.sqrt(ids.length)+18;const R=gi?Math.sqrt(area/Math.PI)*1.15+r:0;area+=Math.PI*(r*1.35)**2;const a=gi*2.399963;const cx=Math.cos(a)*R,cy=Math.sin(a)*R;
+   ids.forEach((id,j)=>{const t=j*2.399963,d=11*Math.sqrt(j);upd.push({id,x:cx+Math.cos(t)*d,y:cy+Math.sin(t)*d,label:''})});
+   if(ids.length>=8)labels.push({id:'G:'+gi,label:String(name).split('/').pop().slice(0,28),shape:'text',x:cx,y:cy-r-14,font:{size:Math.min(34,12+Math.sqrt(ids.length)),color:ink,strokeWidth:4,strokeColor:'rgba(255,255,255,.85)'},physics:false,chosen:false})});
+  nodes.update(upd);$('hint').textContent+=' Gros graphe : les liens sont cachés, clique sur un neurone pour voir les siens.';nodes.add(labels);edges.update(edges.get().map(e=>({id:e.id,hidden:true})));HUGE=true;
   net.setOptions({physics:{enabled:false}});setTimeout(()=>net.fit({animation:false}),30);return}
+ HUGE=false;
  net.setOptions({physics:{enabled:true,solver:'forceAtlas2Based',forceAtlas2Based:{gravitationalConstant:mode==='overview'?-140:-45,centralGravity:mode==='overview'?.02:.012,springLength:mode==='overview'?220:80,springConstant:.06,damping:.7,avoidOverlap:.6},
   stabilization:{enabled:true,iterations:big?160:500,updateInterval:50,fit:true},minVelocity:1.2,maxVelocity:40}});
  net.once('stabilizationIterationsDone',()=>{net.setOptions({physics:{enabled:false}});net.fit({animation:{duration:350,easingFunction:'easeOutQuad'}})});
@@ -136,7 +139,9 @@ function show(i){const n=D.nodes[i];det.replaceChildren();const h=document.creat
  const sem=D.sem.filter(e=>e[0]===i||e[1]===i).sort((a,b)=>b[2]-a[2]).map(e=>[e[0]===i?e[1]:e[0],e[2]]);
  section('Jumeaux dans tes autres projets',sem.filter(([x])=>D.nodes[x].p!==n.p),([x,w])=>li(x,' · '+w.toFixed(2)));
  section('Proches dans ce projet',sem.filter(([x])=>D.nodes[x].p===n.p),([x,w])=>li(x,' · '+w.toFixed(2)));}
-net.on('click',e=>{if(e.nodes.length){const id=e.nodes[0];if(typeof id==='string'&&id.startsWith('P:')){mode='circuit';sel.value=id.slice(2);render()}else show(id)}
+net.on('click',e=>{if(HUGE){const show2=new Set(e.nodes.length?net.getConnectedEdges(e.nodes[0]):[]);edges.update(edges.get().map(x=>({id:x.id,hidden:!show2.has(x.id)})))}
+ if(e.nodes.length&&String(e.nodes[0]).startsWith('G:'))return;
+ if(e.nodes.length){const id=e.nodes[0];if(typeof id==='string'&&id.startsWith('P:')){mode='circuit';sel.value=id.slice(2);render()}else show(id)}
  else if(e.edges.length&&mode==='overview'){const ed=edges.get(e.edges[0]);if(ed&&ed.pairs)showPairs(ed.id.slice(2),ed.pairs)}});
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;render()}));
 ['sem','call','proj'].forEach(id=>$(id).addEventListener('change',render));
