@@ -114,9 +114,33 @@ def _blank(m):
 
 
 def _strip_py(txt: str) -> str:
-    # docstrings seulement (chaîne en début de ligne) : une requête SQL en triple guillemets reste lisible
-    txt = re.sub(r'^[ \t]*[rbuRBU]?("""|\'\'\')(.*?)\1', _blank, txt, flags=re.S | re.M)
-    return re.sub(r"(?m)^\s*#[^\n]*", _blank, txt)
+    """Efface les vraies docstrings et les commentaires (lignes conservées).
+
+    On passe par `ast` : une requête SQL en triple guillemets ou un f\"\"\" fermé en début de
+    ligne ne doivent pas être pris pour une docstring. Si le fichier ne se lit pas, on le garde tel quel.
+    """
+    import ast
+    try:
+        tree = ast.parse(txt)
+    except (SyntaxError, ValueError):
+        return txt
+    lines = txt.split("\n")
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and node.body:
+            d = node.body[0]
+            if isinstance(d, ast.Expr) and isinstance(getattr(d, "value", None), ast.Constant) and isinstance(d.value.value, str):
+                for k in range(d.lineno - 1, d.end_lineno):
+                    lines[k] = ""
+    import io
+    import tokenize
+    try:
+        for tok in tokenize.generate_tokens(io.StringIO("\n".join(lines)).readline):
+            if tok.type == tokenize.COMMENT:
+                r, c = tok.start
+                lines[r - 1] = lines[r - 1][:c]
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+        pass
+    return "\n".join(lines)
 
 
 def _strip_c(txt: str) -> str:
