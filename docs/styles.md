@@ -44,9 +44,11 @@ L'atelier compose un style **brique par brique**, avec un aperçu vivant.
 
 ### Le studio
 
-- **Au centre**, l'aperçu de la partie choisie, avec de vraies données.
-- **À gauche**, les catégories de briques. Une brique par catégorie, sauf les effets qui se
-  cumulent :
+- **Au centre**, l'aperçu de la partie choisie, avec de vraies données. Clique sur une zone de
+  l'aperçu pour aller droit à ses réglages. Les boutons Ordinateur, Tablette et Mobile changent
+  sa largeur.
+- **À droite**, le panneau **Réglages** : un menu « Partir d'un style complet » puis les
+  catégories de briques. Une brique par catégorie, sauf les effets qui se cumulent :
 
 | Catégorie | Ce qu'elle règle |
 |---|---|
@@ -63,15 +65,14 @@ L'atelier compose un style **brique par brique**, avec un aperçu vivant.
 | Mouvement | Durées, courbes, entrée des éléments |
 | Effets | Touches d'ambiance : grain, grille de fond, aurore, lignes CRT, lueur |
 
-- **À droite**, le panneau **Réglages** : les briques choisies, leurs variables, leur source.
-- Les onglets en haut du studio passent d'une partie à l'autre sans perdre le style.
-- Sous 1150 px de large, le panneau Réglages devient un tiroir.
+- Les onglets au-dessus de l'aperçu passent d'une partie à l'autre sans perdre le style.
+- Le bouton Réglages masque ou affiche le panneau. Sous 1150 px de large, il devient un tiroir.
 
 ![Studio de l'atelier](screenshots/atelier-studio.jpg)
 
 ### Copier pour Claude
 
-Le bouton **Copier pour Claude** produit une consigne complète : la portée (quelle partie du
+En bas du panneau, **Copier pour Claude** produit une consigne complète : la portée (quelle partie du
 projet changer), les variables CSS, les polices, les règles de chaque brique et la liste « À
 éviter ». Colle-la dans Claude Code, dans le projet que tu veux styliser.
 

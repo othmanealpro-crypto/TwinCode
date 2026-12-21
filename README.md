@@ -142,8 +142,9 @@ Claude Code dans le dossier du projet avec la consigne, et « Copier la consigne
 
 ### Styles : l'atelier
 Trois étapes (la partie à styliser, l'ambiance, un style de départ parmi 43), puis un studio :
-l'aperçu au centre, les briques à gauche (palette, typo, mise en page, cartes, boutons, graphiques,
-mouvement, effets…), et un bouton pour copier le résultat en consigne prête pour Claude.
+l'aperçu au centre, les parties à styliser en onglets au-dessus, et à droite le panneau Réglages
+avec les briques (palette, typo, mise en page, cartes, boutons, graphiques, mouvement, effets…) et
+un bouton pour copier le résultat en consigne prête pour Claude.
 
 ![Atelier : étapes](docs/screenshots/atelier-etapes.jpg)
 

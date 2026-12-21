@@ -92,7 +92,15 @@ def export(root: Path, graphs: dict[str, Path], symbols: list[dict],
            nodemaps: dict[str, dict[str, int]], semantic: list, log=print) -> Path | None:
     """Fusionne les graphes graphify et y injecte les connexions sémantiques de Nexus."""
     out = root / "data" / "nexus-graph.json"
-    if graphs:
+    if len(graphs) == 1:
+        # merge-graphs demande au moins deux graphes : on préfixe nous-mêmes, au même format
+        (proj, path), = graphs.items()
+        g = json.loads(path.read_text())
+        for n in g["nodes"]:
+            n["repo"], n["local_id"], n["id"] = proj, n["id"], f"{proj}::{n['id']}"
+        for e in g.get("links", []):
+            e["source"], e["target"] = f"{proj}::{e['source']}", f"{proj}::{e['target']}"
+    elif graphs:
         merged = root / "data" / "graphify-merged.json"
         r = subprocess.run(["graphify", "merge-graphs", *map(str, graphs.values()), "--out", str(merged)],
                            capture_output=True, text=True)

@@ -183,6 +183,9 @@ def cmd_archi(a):
     from .architecture import analyse_all, to_markdown
     root = _root(a)
     res = analyse_all(root)
+    if not res:
+        sys.exit("Aucun projet à analyser. Ajoute-en un avec `nexus add <dossier|owner/repo>`, "
+                 "ou lance `nexus sync` si tes dépôts ne sont pas encore clonés.")
     if a.project:
         if a.project not in res:
             sys.exit(f"Projet inconnu ou introuvable : {a.project}")
