@@ -31,7 +31,7 @@ header{padding:16px;border-bottom:1px solid var(--line)}h1{font-size:15px;margin
 label{display:block;font-size:12px;color:var(--mute);margin:10px 0 4px}
 input,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
 .row{display:flex;gap:12px;margin-top:10px;font-size:13px;flex-wrap:wrap}.row label{display:flex;gap:6px;align-items:center;margin:0;color:var(--ink)}
-.row input{width:auto}#detail{padding:16px;overflow:auto;flex:1}
+.row input{width:auto}.row button{flex:1;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}.row button:hover{border-color:var(--accent)}.row button:focus-visible{outline:2px solid var(--accent)}#detail{padding:16px;overflow:auto;flex:1}
 #detail h2{font-size:14px;margin:0 0 4px;word-break:break-all}#detail h3{font-size:13px;margin:14px 0 4px}.meta{color:var(--mute);font-size:12px;margin-bottom:10px}
 pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;font-size:12px;max-height:40vh}
 ul{padding-left:18px;margin:6px 0}li{margin:2px 0;cursor:pointer}li:hover{text-decoration:underline}
@@ -55,6 +55,7 @@ ul{padding-left:18px;margin:6px 0}li{margin:2px 0;cursor:pointer}li:hover{text-d
 <label for="q">Chercher une méthode</label><input id="q" placeholder="ex. embed, patient, login">
 <div class="row" id="toggles"><label><input type="checkbox" id="sem" checked>Liens sémantiques</label><label><input type="checkbox" id="call" checked>Appels</label></div>
 <label for="thr">Similarité minimale : <span id="thrv"></span></label><input type="range" id="thr" min="0.5" max="1" step="0.01">
+<div class="row"><button id="relayout" type="button">Réorganiser</button><button id="refit" type="button">Recentrer</button></div>
 <div id="legend"></div></header>
 <div id="detail"></div></aside>
 <script>
@@ -67,7 +68,7 @@ projects.forEach(p=>{const o=document.createElement('option');o.value=p;o.textCo
 const minW=Math.min(...D.sem.map(e=>e[2]),0.75);thr.value=Math.max(0.5,Math.floor(minW*100)/100);$('thrv').textContent=thr.value;
 let mode=START.mode||'overview';if(START.project)sel.value=START.project;
 const nodes=new vis.DataSet(),edges=new vis.DataSet();
-const net=new vis.Network($('net'),{nodes,edges},{physics:{solver:'forceAtlas2Based',stabilization:{iterations:250}},interaction:{hover:true,keyboard:true}});
+const net=new vis.Network($('net'),{nodes,edges},{layout:{randomSeed:7,improvedLayout:false},physics:{enabled:false},edges:{smooth:{type:'continuous'}},interaction:{hover:true,keyboard:true,tooltipDelay:120}});
 function legend(items){leg.replaceChildren();items.forEach(([label,c])=>{const s=document.createElement('span');const d=document.createElement('i');d.className='dot';d.style.background=c;s.append(d,document.createTextNode(label));leg.append(s)})}
 function neuron(n,c){return{id:n.i,label:n.n,title:n.q+' · '+n.p+(n.g?' · '+n.g:''),color:{background:c,border:c,highlight:{background:c,border:ink}},shape:n.k==='class'?'box':'dot',size:6+Math.min(14,Math.sqrt(n.l)),font:{color:ink,size:11}}}
 function render(){
@@ -101,9 +102,17 @@ function render(){
   legend(groups.slice(0,24).map(g=>[g,gcol(g)]));
   intro(mine.length+" méthodes dans "+groups.length+" sous-systèmes. Clique sur un neurone pour voir son code, ses appels et ses connexions vers tes autres projets.");
  }
- net.setOptions({physics:mode==='overview'?{solver:'barnesHut',barnesHut:{springLength:260,avoidOverlap:1}}:{solver:'forceAtlas2Based',forceAtlas2Based:{springLength:90}}});
- net.once('stabilizationIterationsDone',()=>net.fit({animation:false}));net.stabilize(250);
+ settle();
 }
+// Les neurones se placent une fois (calcul hors écran), puis la physique s'arrête : plus rien ne bouge tout seul.
+// Tu peux déplacer un neurone à la main ; « Réorganiser » relance le placement.
+function settle(){const big=nodes.length>300;
+ net.setOptions({physics:{enabled:true,solver:'forceAtlas2Based',forceAtlas2Based:{gravitationalConstant:mode==='overview'?-140:-45,centralGravity:mode==='overview'?.02:.012,springLength:mode==='overview'?220:80,springConstant:.06,damping:.7,avoidOverlap:.6},
+  stabilization:{enabled:true,iterations:big?220:500,updateInterval:50,fit:true},minVelocity:1.2,maxVelocity:40}});
+ net.once('stabilizationIterationsDone',()=>{net.setOptions({physics:{enabled:false}});net.fit({animation:{duration:350,easingFunction:'easeOutQuad'}})});
+ net.stabilize(big?220:500);
+}
+$('relayout').addEventListener('click',settle);$('refit').addEventListener('click',()=>net.fit({animation:{duration:350}}));
 function intro(t){det.replaceChildren();const p=document.createElement('p');p.className='meta';p.textContent=t;det.append(p)}
 function overviewDetail(pairs){det.replaceChildren();const h=document.createElement('h2');h.textContent='Projets les plus connectés';det.append(h);
  const u=document.createElement('ul');Object.entries(pairs).sort((a,b)=>b[1].length-a[1].length).forEach(([k,l])=>{const x=document.createElement('li');x.textContent=k.replace('|',' ↔ ')+' : '+l.length+' connexions';x.addEventListener('click',()=>showPairs(k,l));u.append(x)});det.append(u);
