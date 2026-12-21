@@ -234,7 +234,7 @@ function show(v){views.forEach(x=>{$('v-'+x).classList.toggle('on',x===v);docume
  const f=$('v-'+v).querySelector('iframe[data-src]');if(f&&!f.src)f.src=f.dataset.src+'?theme='+(document.documentElement.dataset.theme||'glass');if(v==='projets'&&!$('projets').children.length)projets();enter($('v-'+v));
  if(v==='circuits'&&!$('circframe').src)loadCircuit();if(v==='recherche')$('q').focus();history.replaceState(null,'','#'+v)}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
-document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;const n=+e.key;if(n>=1&&n<=9)show(views[n-1]);if(e.key==='/'){e.preventDefault();show('recherche')}});
+document.addEventListener('keydown',e=>{if((e.target.matches&&e.target.matches('input,select,textarea'))||e.metaKey||e.ctrlKey||e.altKey)return;const n=+e.key;if(n>=1&&n<=9)show(views[n-1]);if(e.key==='/'){e.preventDefault();show('recherche')}});
 // --- circuits
 D.circuits.forEach(c=>{const o=el('option',null,c);o.value=c;$('circ').append(o)});
 function loadCircuit(){$('circframe').src='circuits/'+encodeURIComponent($('circ').value)+'.html?theme='+(document.documentElement.dataset.theme||'glass')}
