@@ -114,7 +114,32 @@ function dragStart(e,k,b){if(e.button!==0)return;const sx=e.clientX,sy=e.clientY
  addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up)}
 // vue
 let lgFilter='';
-function lego(play){const w=$('styles');const keep=w.querySelector('.lg-lib');const st=keep?keep.scrollTop:0;w.replaceChildren(subtabs());
+let lgMode=(()=>{try{return localStorage.getItem('nexus-lgmode')||'repertoire'}catch(e){return 'repertoire'}})(),repFam='',repTone='',repQ='';
+function lgSwitch(){const t=el('div','lg-mode');t.setAttribute('role','tablist');[['repertoire','Répertoire ('+LG.presets.length+' styles)'],['composer','Composer']].forEach(([k,l])=>{const b=el('button',null,l);b.setAttribute('role','tab');b.setAttribute('aria-selected',lgMode===k);b.addEventListener('click',()=>{lgMode=k;try{localStorage.setItem('nexus-lgmode',k)}catch(e){}lego(true)});t.append(b)});return t}
+function styleVars(ids){const v={},attr={};ids.map(id=>BK[id]).filter(Boolean).forEach(b=>{Object.assign(v,b.vars||{});if(b.attr&&b.cat!=='effets')attr[b.cat]=b.attr});return {v,attr}}
+function contrastOK(ids){const {v}=styleVars(ids);return !v['--ink']||ratio(v['--ink'],v['--surface']||v['--bg'])>=4.5}
+function thumb(p){const {v,attr}=styleVars(p.bricks);const m=el('div','pv pvm');for(const k in v)m.style.setProperty(k,v[k]);for(const k in attr)m.dataset[k]=attr[k];
+ p.bricks.filter(id=>BK[id]&&BK[id].cat==='effets').forEach(id=>m.classList.add('fx-'+BK[id].attr));
+ const c=el('div','pv-card');c.append(el('b','pvm-aa','Aa'),el('span','pvm-t',p.name));const sw=el('div','pvm-sw');['--c1','--c2','--c3','--c4'].forEach(k=>{const i=el('i');i.style.background='var('+k+')';sw.append(i)});
+ const r=el('div','pv-row');r.append(el('button','pb1','Valider'),el('button','pb2','Annuler'));r.querySelectorAll('button').forEach(b=>{b.tabIndex=-1;b.setAttribute('aria-hidden','true')});c.append(sw,r);m.append(c);return m}
+function repertoire(w){const P=LG.presets;const bar=el('div','rep-bar');const q=el('input');q.type='search';q.placeholder='Chercher un style : sombre, papier, néon…';q.setAttribute('aria-label','Chercher un style');q.value=repQ;
+ const tone=el('div','seg');[['','Tous'],['clair','Clairs'],['sombre','Sombres']].forEach(([k,t])=>{const b=el('button',null,t);b.setAttribute('aria-pressed',repTone===k);b.addEventListener('click',()=>{repTone=k;lego()});tone.append(b)});bar.append(q,tone);
+ const fams=el('div','lchips');[''].concat(LG.families||[]).forEach(f=>{const n=f?P.filter(p=>p.family===f).length:P.length;const b=el('button',null,(f||'Toutes les familles')+' · '+n);b.setAttribute('aria-pressed',repFam===f);b.addEventListener('click',()=>{repFam=f;lego()});fams.append(b)});
+ const grid=el('div','rep-grid');const fill=()=>{grid.replaceChildren();const f=repQ.toLowerCase();let i=0;
+  P.forEach((p,pi)=>{const pal=p.bricks.map(id=>BK[id]).find(b=>b&&b.cat==='palette');const dark=pal&&(pal.tags||[]).includes('sombre');
+   if(repFam&&p.family!==repFam)return;if(repTone&&(repTone==='sombre')!==!!dark)return;
+   const hay=(p.name+' '+p.family+' '+p.desc+' '+p.bricks.map(id=>BK[id]?BK[id].name:'').join(' ')+(dark?' sombre':' clair')).toLowerCase();if(f&&!hay.includes(f))return;
+   const k=el('article','rep-card');k.style.setProperty('--i',Math.min(i++,18));k.append(thumb(p));const body=el('div','rep-body');const h=el('div','ptop');h.append(el('h3',null,p.name));const ok=contrastOK(p.bricks);const bd=el('span','hb '+(ok?'ok':'mid'),ok?'AA':'contraste');bd.title=ok?'Texte lisible : contraste ≥ 4,5:1':'Contraste du texte sous 4,5:1, à vérifier';h.append(bd);
+   body.append(h,el('p','pm',p.family+(dark?' · sombre':' · clair')),el('p','rep-desc',p.desc||''));
+   const srcs=[...new Set(p.bricks.map(id=>BK[id]).filter(b=>b&&b.src&&b.src.repo!=='nexus').map(b=>b.src.repo))];if(srcs.length)body.append(el('p','rep-src','Sources : '+srcs.join(', ')));
+   const a=el('div','pact');const use=el('button','go','Utiliser ce style');use.addEventListener('click',()=>{combo={name:p.name,bricks:[...p.bricks]};saveCur();lgMode='composer';try{localStorage.setItem('nexus-lgmode','composer')}catch(e){}lego(true);$('styles').scrollTop=0;toast('« '+p.name+' » chargé : change les briques que tu veux')});a.append(use);
+   const cp=el('button',null,'Copier pour Claude');cp.addEventListener('click',async()=>{const keep2=combo;combo={name:p.name,bricks:[...p.bricks]};const t=prompt();combo=keep2;try{await navigator.clipboard.writeText(t);toast('Consigne « '+p.name+' » copiée')}catch(e){toast('Copie impossible ici')}});a.append(cp);
+   if(p.slug){const st=D.styles.find(x=>x.slug===p.slug);if(st){const fi=el('button',null,'Fiche');fi.addEventListener('click',()=>{sub='styles';styleOne(st)});a.append(fi)}}
+   body.append(a);k.append(body);grid.append(k)});
+  if(!grid.children.length)grid.append(el('p','empty','Aucun style ne correspond. Change la famille ou efface la recherche.'));enter($('v-styles'))};
+ q.addEventListener('input',()=>{repQ=q.value;fill()});w.append(bar,fams,grid);fill()}
+function lego(play){const w=$('styles');const keep=w.querySelector('.lg-lib');const st=keep?keep.scrollTop:0;w.replaceChildren(subtabs(),lgSwitch());
+ if(lgMode==='repertoire'){const it=el('div','md');it.innerHTML=md('Des styles complets, prêts à l\'emploi. **Utiliser ce style** le charge dans le compositeur, où tu changes les briques que tu veux. **Copier pour Claude** donne directement la consigne. Chaque style passe un contrôle de contraste (badge AA).');w.append(it);repertoire(w);return}
  const intro=el('div','md');intro.innerHTML=md('Choisis le **format** à styler (dashboard, cartes, boutons, formulaires, textes ou page d\'accueil), puis compose ton style comme avec des briques : **glisse** une brique dans ton combo (ou clique dessus, ou Entrée au clavier). Une brique par catégorie, sauf les effets qui se cumulent. Quand ça te plaît, **Copier pour Claude** et colle la consigne dans le projet sur lequel tu travailles. Les sources viennent de dépôts GitHub sous licence libre, citées sur chaque brique.');w.append(intro);
  const root=el('div','lego');const lib=el('div','lg-lib');lib.setAttribute('aria-label','Briques');const q=el('input');q.type='search';q.placeholder='Filtrer : nord, verre, pixel…';q.setAttribute('aria-label','Filtrer les briques');q.value=lgFilter;lib.append(q);
  const fill=()=>{lib.querySelectorAll('.lg-cat,.lg-chips').forEach(e=>e.remove());const f=lgFilter.toLowerCase();LG.cats.forEach(c=>{const items=LG.bricks.filter(b=>b.cat===c.key&&(!f||(b.name+' '+b.desc+' '+(b.tags||[]).join(' ')+' '+b.src.repo).toLowerCase().includes(f)));if(!items.length)return;
@@ -125,7 +150,7 @@ function lego(play){const w=$('styles');const keep=w.querySelector('.lg-lib');co
    k.addEventListener('click',()=>{if(dragMoved){dragMoved=false;return}combo.bricks.includes(b.id)?removeBrick(b.id):addBrick(b.id)});chips.append(k)});lib.append(chips)})};
  q.addEventListener('input',()=>{lgFilter=q.value;fill()});fill();
  const main=el('div','lg-main');const top=el('div','lg-top');const nm=el('input');nm.value=combo.name;nm.setAttribute('aria-label','Nom du combo');nm.addEventListener('input',()=>{combo.name=nm.value;saveCur()});
- const ps=el('select');ps.setAttribute('aria-label','Partir d\'un combo prêt');ps.append(new Option('Partir d\'un combo prêt…',''));LG.presets.forEach((p,i)=>ps.append(new Option(p.name,i)));ps.addEventListener('change',()=>{const p=LG.presets[ps.value];if(p){combo={name:p.name,bricks:[...p.bricks]};saveCur();lego(true)}});
+ const ps=el('select');ps.setAttribute('aria-label','Partir d\'un combo prêt');ps.append(new Option('Partir d\'un style complet…',''));(LG.families||['']).forEach(f=>{const og=document.createElement('optgroup');og.label=f;LG.presets.forEach((p,i)=>{if((p.family||'')===f)og.append(new Option(p.name,i))});if(og.children.length)ps.append(og)});ps.addEventListener('change',()=>{const p=LG.presets[ps.value];if(p){combo={name:p.name,bricks:[...p.bricks]};saveCur();lego(true)}});
  const mk=(t,f,go)=>{const b=el('button','lg-btn'+(go?' go':''),t);b.addEventListener('click',f);return b};
  top.append(nm,ps,mk('Enregistrer',()=>{const S=savedCombos().filter(c=>c.name!==combo.name);S.unshift({name:combo.name,bricks:combo.bricks});try{localStorage.setItem('nexus-combos',JSON.stringify(S.slice(0,24)))}catch(e){}toast('« '+combo.name+' » enregistré');lego()}),
   mk('Vider',()=>{combo={name:'Mon style',bricks:[]};saveCur();lego()}),mk('Télécharger .md',download),mk('Copier pour Claude',copyPrompt,true));

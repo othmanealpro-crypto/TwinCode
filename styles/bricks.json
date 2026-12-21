@@ -1268,6 +1268,814 @@
     "license": "maison"
    },
    "rule": "Halo flou de la couleur accent autour du bouton principal et des valeurs clés uniquement."
+  },
+  {
+   "id": "p-anti",
+   "cat": "palette",
+   "name": "Anti-design",
+   "desc": "Blanc, noir et lien bleu d'origine.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#FFFFFF",
+    "--surface": "#FFFFFF",
+    "--ink": "#000000",
+    "--mute": "#444444",
+    "--line": "#000000",
+    "--accent": "#0000EE",
+    "--accent-ink": "#FFFFFF",
+    "--c1": "#0000EE",
+    "--c2": "#551A8B",
+    "--c3": "#FF0000",
+    "--c4": "#008000"
+   },
+   "tags": [
+    "clair"
+   ],
+   "rule": "Palette Anti-design (claire). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées.",
+   "slug": "anti-design"
+  },
+  {
+   "id": "p-archive",
+   "cat": "palette",
+   "name": "Archive",
+   "desc": "Papier crème et vert bibliothèque.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#F1EEE6",
+    "--surface": "#FBF9F4",
+    "--ink": "#1C1B19",
+    "--mute": "#6F6A5E",
+    "--line": "#CFC8B8",
+    "--accent": "#2F5D50",
+    "--accent-ink": "#FFFFFF",
+    "--c1": "#2F5D50",
+    "--c2": "#B5552B",
+    "--c3": "#C99A3B",
+    "--c4": "#4E6E8E"
+   },
+   "tags": [
+    "clair"
+   ],
+   "rule": "Palette Archive (claire). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées.",
+   "slug": "archival-index"
+  },
+  {
+   "id": "p-bento",
+   "cat": "palette",
+   "name": "Bento",
+   "desc": "Pierre claire, tuiles blanches, bleu vif.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#F5F5F4",
+    "--surface": "#FFFFFF",
+    "--ink": "#0C0A09",
+    "--mute": "#57534E",
+    "--line": "#E7E5E4",
+    "--accent": "#2563EB",
+    "--accent-ink": "#FFFFFF",
+    "--c1": "#2563EB",
+    "--c2": "#16A34A",
+    "--c3": "#F59E0B",
+    "--c4": "#DB2777"
+   },
+   "tags": [
+    "clair"
+   ],
+   "rule": "Palette Bento (claire). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées.",
+   "slug": "bento-grid"
+  },
+  {
+   "id": "p-blueprint",
+   "cat": "palette",
+   "name": "Blueprint",
+   "desc": "Bleu de plan, traits clairs, jaune repère.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#0F3460",
+    "--surface": "#123D6E",
+    "--ink": "#E6F0FF",
+    "--mute": "#B4C8E6",
+    "--line": "#2A5286",
+    "--accent": "#FFD166",
+    "--accent-ink": "#0F3460",
+    "--c1": "#FFD166",
+    "--c2": "#7FDBFF",
+    "--c3": "#FF8FA3",
+    "--c4": "#B5E48C"
+   },
+   "tags": [
+    "sombre"
+   ],
+   "rule": "Palette Blueprint (sombre). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées.",
+   "slug": "blueprint-technical"
+  },
+  {
+   "id": "p-broadsheet",
+   "cat": "palette",
+   "name": "Broadsheet",
+   "desc": "Papier journal, filets noirs, rouge sang.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#F2EFE8",
+    "--surface": "#F7F5EF",
+    "--ink": "#151515",
+    "--mute": "#555049",
+    "--line": "#151515",
+    "--accent": "#8B0000",
+    "--accent-ink": "#FFFFFF",
+    "--c1": "#151515",
+    "--c2": "#8B0000",
+    "--c3": "#6B6B6B",
+    "--c4": "#B08D57"
+   },
+   "tags": [
+    "clair"
+   ],
+   "rule": "Palette Broadsheet (claire). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées.",
+   "slug": "broadsheet-newspaper"
+  },
+  {
+   "id": "p-rams",
+   "cat": "palette",
+   "name": "Dieter Rams",
+   "desc": "Gris appareil, orange bouton.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#E9E7E2",
+    "--surface": "#F6F5F2",
+    "--ink": "#2A2A28",
+    "--mute": "#6B6A66",
+    "--line": "#C9C6BF",
+    "--accent": "#E5541B",
+    "--accent-ink": "#FFFFFF",
+    "--c1": "#E5541B",
+    "--c2": "#2A2A28",
+    "--c3": "#8C8A84",
+    "--c4": "#3F7F6E"
+   },
+   "tags": [
+    "clair"
+   ],
+   "rule": "Palette Dieter Rams (claire). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées.",
+   "slug": "dieter-rams"
+  },
+  {
+   "id": "p-magazine",
+   "cat": "palette",
+   "name": "Magazine",
+   "desc": "Crème éditorial, bordeaux.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#FBF8F3",
+    "--surface": "#FFFFFF",
+    "--ink": "#1B1A17",
+    "--mute": "#6F6A60",
+    "--line": "#E6E0D5",
+    "--accent": "#9B2C2C",
+    "--accent-ink": "#FFFFFF",
+    "--c1": "#9B2C2C",
+    "--c2": "#2C5282",
+    "--c3": "#B7791F",
+    "--c4": "#2F855A"
+   },
+   "tags": [
+    "clair"
+   ],
+   "rule": "Palette Magazine (claire). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées.",
+   "slug": "editorial-magazine"
+  },
+  {
+   "id": "p-ma",
+   "cat": "palette",
+   "name": "Ma japonais",
+   "desc": "Washi, encre, vermillon discret.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#F3EFE7",
+    "--surface": "#F8F5EF",
+    "--ink": "#2B2A27",
+    "--mute": "#8A8478",
+    "--line": "#DDD6C8",
+    "--accent": "#B7472A",
+    "--accent-ink": "#FFFFFF",
+    "--c1": "#B7472A",
+    "--c2": "#4A6B5D",
+    "--c3": "#B8973D",
+    "--c4": "#5D5A7A"
+   },
+   "tags": [
+    "clair"
+   ],
+   "rule": "Palette Ma japonais (claire). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées.",
+   "slug": "japanese-ma"
+  },
+  {
+   "id": "p-memphis",
+   "cat": "palette",
+   "name": "Memphis",
+   "desc": "Pastels pop et primaires.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#FFF6E9",
+    "--surface": "#FFFFFF",
+    "--ink": "#1A1A1A",
+    "--mute": "#4A4A4A",
+    "--line": "#1A1A1A",
+    "--accent": "#FF8FAB",
+    "--accent-ink": "#1A1A1A",
+    "--c1": "#3A86FF",
+    "--c2": "#FFD23F",
+    "--c3": "#3BCEAC",
+    "--c4": "#FF8FAB"
+   },
+   "tags": [
+    "clair"
+   ],
+   "rule": "Palette Memphis (claire). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées.",
+   "slug": "memphis"
+  },
+  {
+   "id": "p-neobrutal",
+   "cat": "palette",
+   "name": "Néo-brutal orange",
+   "desc": "Crème, noir, orange et cyan électriques.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#FFFBE8",
+    "--surface": "#FFFFFF",
+    "--ink": "#000000",
+    "--mute": "#333333",
+    "--line": "#000000",
+    "--accent": "#FF5C00",
+    "--accent-ink": "#000000",
+    "--c1": "#FF5C00",
+    "--c2": "#7DF9FF",
+    "--c3": "#FFD23F",
+    "--c4": "#A3E636"
+   },
+   "tags": [
+    "clair"
+   ],
+   "rule": "Palette Néo-brutal orange (claire). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées.",
+   "slug": "neo-brutalism"
+  },
+  {
+   "id": "p-quiet",
+   "cat": "palette",
+   "name": "Quiet SaaS",
+   "desc": "Noir profond, violet calme.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#0B0B0C",
+    "--surface": "#141416",
+    "--ink": "#E7E7EA",
+    "--mute": "#8A8A93",
+    "--line": "#232327",
+    "--accent": "#5E6AD2",
+    "--accent-ink": "#FFFFFF",
+    "--c1": "#7C85E0",
+    "--c2": "#4CB782",
+    "--c3": "#E2A83E",
+    "--c4": "#D16D9E"
+   },
+   "tags": [
+    "sombre"
+   ],
+   "rule": "Palette Quiet SaaS (sombre). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées.",
+   "slug": "quiet-saas"
+  },
+  {
+   "id": "p-riso",
+   "cat": "palette",
+   "name": "Risograph",
+   "desc": "Rose fluo, bleu et jaune d'imprimerie.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#F7F1E3",
+    "--surface": "#FBF7EC",
+    "--ink": "#1F1A17",
+    "--mute": "#5A524A",
+    "--line": "#E2D9C3",
+    "--accent": "#FF48B0",
+    "--accent-ink": "#1F1A17",
+    "--c1": "#0078BF",
+    "--c2": "#FF48B0",
+    "--c3": "#FFE800",
+    "--c4": "#00A95C"
+   },
+   "tags": [
+    "clair"
+   ],
+   "rule": "Palette Risograph (claire). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées.",
+   "slug": "risograph"
+  },
+  {
+   "id": "p-solar",
+   "cat": "palette",
+   "name": "Solarpunk",
+   "desc": "Feuille, soleil et ciel.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#F4F1E1",
+    "--surface": "#FBF9EE",
+    "--ink": "#23331F",
+    "--mute": "#5C6B55",
+    "--line": "#DCD6BC",
+    "--accent": "#4F7942",
+    "--accent-ink": "#FFFFFF",
+    "--c1": "#4F7942",
+    "--c2": "#F2B134",
+    "--c3": "#7FB7BE",
+    "--c4": "#C0603A"
+   },
+   "tags": [
+    "clair"
+   ],
+   "rule": "Palette Solarpunk (claire). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées.",
+   "slug": "solarpunk"
+  },
+  {
+   "id": "p-swiss",
+   "cat": "palette",
+   "name": "Suisse",
+   "desc": "Blanc cassé, noir, rouge drapeau.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#F4F2EE",
+    "--surface": "#FFFFFF",
+    "--ink": "#111111",
+    "--mute": "#555555",
+    "--line": "#111111",
+    "--accent": "#E30613",
+    "--accent-ink": "#FFFFFF",
+    "--c1": "#E30613",
+    "--c2": "#111111",
+    "--c3": "#7A7A7A",
+    "--c4": "#0057B8"
+   },
+   "tags": [
+    "clair"
+   ],
+   "rule": "Palette Suisse (claire). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées.",
+   "slug": "swiss-international"
+  },
+  {
+   "id": "p-terminal",
+   "cat": "palette",
+   "name": "Terminal",
+   "desc": "Phosphore vert sur noir.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#0D0F0C",
+    "--surface": "#141713",
+    "--ink": "#D8E1C8",
+    "--mute": "#8E9984",
+    "--line": "#252A22",
+    "--accent": "#9BE564",
+    "--accent-ink": "#0D0F0C",
+    "--c1": "#9BE564",
+    "--c2": "#F2C14E",
+    "--c3": "#5FB4E8",
+    "--c4": "#E56B6F"
+   },
+   "tags": [
+    "sombre"
+   ],
+   "rule": "Palette Terminal (sombre). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées.",
+   "slug": "terminal-cli"
+  },
+  {
+   "id": "p-wabi",
+   "cat": "palette",
+   "name": "Wabi-sabi",
+   "desc": "Argile, mousse, papier.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#ECE6DA",
+    "--surface": "#F5F0E6",
+    "--ink": "#3A332B",
+    "--mute": "#6E655A",
+    "--line": "#D6CCBA",
+    "--accent": "#A0674B",
+    "--accent-ink": "#FFFFFF",
+    "--c1": "#A0674B",
+    "--c2": "#6B705C",
+    "--c3": "#B89B5E",
+    "--c4": "#5E6B7A"
+   },
+   "tags": [
+    "clair"
+   ],
+   "rule": "Palette Wabi-sabi (claire). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées.",
+   "slug": "wabi-sabi"
+  },
+  {
+   "id": "p-zellige",
+   "cat": "palette",
+   "name": "Zellige",
+   "desc": "Émeraude, cobalt, ocre et terre cuite.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#F6EFE4",
+    "--surface": "#FFFBF4",
+    "--ink": "#1E2A2F",
+    "--mute": "#5B6468",
+    "--line": "#E3D7C3",
+    "--accent": "#0F6E5C",
+    "--accent-ink": "#FFFFFF",
+    "--c1": "#0F6E5C",
+    "--c2": "#1D4E89",
+    "--c3": "#C9822B",
+    "--c4": "#B5532E"
+   },
+   "tags": [
+    "clair"
+   ],
+   "rule": "Palette Zellige (claire). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées.",
+   "slug": "zellige-moroccan"
+  },
+  {
+   "id": "p-zine",
+   "cat": "palette",
+   "name": "Zine photocopie",
+   "desc": "Gris photocopie, rouge tampon.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#EFEDE8",
+    "--surface": "#F7F6F2",
+    "--ink": "#111111",
+    "--mute": "#4A4A4A",
+    "--line": "#111111",
+    "--accent": "#E4002B",
+    "--accent-ink": "#FFFFFF",
+    "--c1": "#111111",
+    "--c2": "#E4002B",
+    "--c3": "#7A7A7A",
+    "--c4": "#C9A227"
+   },
+   "tags": [
+    "clair"
+   ],
+   "rule": "Palette Zine photocopie (claire). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées.",
+   "slug": "zine-photocopy"
+  },
+  {
+   "id": "p-luxe",
+   "cat": "palette",
+   "name": "Luxe nuit",
+   "desc": "Noir velours et or brossé.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#0E0E10",
+    "--surface": "#17171A",
+    "--ink": "#EDE9E1",
+    "--mute": "#A39E93",
+    "--line": "#2A2A2E",
+    "--accent": "#C9A54A",
+    "--accent-ink": "#0E0E10",
+    "--c1": "#C9A54A",
+    "--c2": "#8FA3B8",
+    "--c3": "#B07A6B",
+    "--c4": "#7E9C82"
+   },
+   "tags": [
+    "sombre"
+   ],
+   "rule": "Palette Luxe nuit (sombre). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées."
+  },
+  {
+   "id": "p-sante",
+   "cat": "palette",
+   "name": "Santé douce",
+   "desc": "Blanc menthe, sarcelle rassurante.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#F4F8F7",
+    "--surface": "#FFFFFF",
+    "--ink": "#12302C",
+    "--mute": "#4D6461",
+    "--line": "#D9E5E2",
+    "--accent": "#0F766E",
+    "--accent-ink": "#FFFFFF",
+    "--c1": "#0F766E",
+    "--c2": "#3B82F6",
+    "--c3": "#F59E0B",
+    "--c4": "#E11D48"
+   },
+   "tags": [
+    "clair"
+   ],
+   "rule": "Palette Santé douce (claire). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées."
+  },
+  {
+   "id": "p-cyber",
+   "cat": "palette",
+   "name": "Cyberpunk",
+   "desc": "Nuit violette, magenta et cyan néon.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#0A0A12",
+    "--surface": "#12121E",
+    "--ink": "#D1F7FF",
+    "--mute": "#8FA8B8",
+    "--line": "#23233A",
+    "--accent": "#FF2A6D",
+    "--accent-ink": "#0A0A12",
+    "--c1": "#05D9E8",
+    "--c2": "#FF2A6D",
+    "--c3": "#F9C80E",
+    "--c4": "#7B61FF"
+   },
+   "tags": [
+    "sombre"
+   ],
+   "rule": "Palette Cyberpunk (sombre). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées."
+  },
+  {
+   "id": "p-mono",
+   "cat": "palette",
+   "name": "Monochrome",
+   "desc": "Noir et blanc stricts, un seul gris.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#FAFAFA",
+    "--surface": "#FFFFFF",
+    "--ink": "#111111",
+    "--mute": "#666666",
+    "--line": "#E5E5E5",
+    "--accent": "#111111",
+    "--accent-ink": "#FFFFFF",
+    "--c1": "#111111",
+    "--c2": "#555555",
+    "--c3": "#999999",
+    "--c4": "#CCCCCC"
+   },
+   "tags": [
+    "clair"
+   ],
+   "rule": "Palette Monochrome (claire). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées."
+  },
+  {
+   "id": "p-kawaii",
+   "cat": "palette",
+   "name": "Pastel kawaii",
+   "desc": "Barbe à papa, menthe, lavande.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#FFF7FB",
+    "--surface": "#FFFFFF",
+    "--ink": "#3D2C3E",
+    "--mute": "#7A6579",
+    "--line": "#F2DDEA",
+    "--accent": "#E85D9C",
+    "--accent-ink": "#FFFFFF",
+    "--c1": "#E85D9C",
+    "--c2": "#5BC0A8",
+    "--c3": "#9B8CF2",
+    "--c4": "#F7B267"
+   },
+   "tags": [
+    "clair"
+   ],
+   "rule": "Palette Pastel kawaii (claire). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées."
+  },
+  {
+   "id": "p-foret",
+   "cat": "palette",
+   "name": "Forêt nocturne",
+   "desc": "Vert sapin, mousse et ambre.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#0F1A14",
+    "--surface": "#16241C",
+    "--ink": "#E3EDE4",
+    "--mute": "#9DB3A3",
+    "--line": "#25382C",
+    "--accent": "#7BC47F",
+    "--accent-ink": "#0F1A14",
+    "--c1": "#7BC47F",
+    "--c2": "#E0B354",
+    "--c3": "#6FB1C9",
+    "--c4": "#D97B66"
+   },
+   "tags": [
+    "sombre"
+   ],
+   "rule": "Palette Forêt nocturne (sombre). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées."
+  },
+  {
+   "id": "p-sable",
+   "cat": "palette",
+   "name": "Désert",
+   "desc": "Sable, ocre et bleu de Fès.",
+   "src": {
+    "repo": "nexus",
+    "url": "",
+    "license": "maison"
+   },
+   "vars": {
+    "--bg": "#F5EBDC",
+    "--surface": "#FBF4E9",
+    "--ink": "#3B2A1E",
+    "--mute": "#7A6352",
+    "--line": "#E6D5BD",
+    "--accent": "#C2622D",
+    "--accent-ink": "#FFFFFF",
+    "--c1": "#C2622D",
+    "--c2": "#1F5F8B",
+    "--c3": "#D9A441",
+    "--c4": "#6E8B5E"
+   },
+   "tags": [
+    "clair"
+   ],
+   "rule": "Palette Désert (claire). Fond --bg, blocs --surface, texte --ink, texte secondaire --mute, traits --line, action principale --accent. Séries de graphiques dans l'ordre --c1 → --c4, jamais recyclées."
+  },
+  {
+   "id": "t-swiss",
+   "cat": "typo",
+   "name": "Grotesque suisse",
+   "desc": "Helvetica, serrée, alignée à gauche.",
+   "src": {
+    "repo": "nexus",
+    "license": "maison"
+   },
+   "vars": {
+    "--font": "'Helvetica Neue',Helvetica,Arial,sans-serif",
+    "--font-head": "'Helvetica Neue',Helvetica,Arial,sans-serif",
+    "--font-num": "var(--font)",
+    "--head-w": "700",
+    "--track": "-.03em"
+   },
+   "rule": "Grotesque (Helvetica Neue / Arial) partout, titres en 700 très serrés (-0.03em), tout aligné à gauche sur une grille stricte."
+  },
+  {
+   "id": "t-rond",
+   "cat": "typo",
+   "name": "Arrondie",
+   "desc": "Sans-serif ronde et douce.",
+   "src": {
+    "repo": "nexus",
+    "license": "maison"
+   },
+   "vars": {
+    "--font": "ui-rounded,'SF Pro Rounded','Nunito','Varela Round',system-ui,sans-serif",
+    "--font-head": "ui-rounded,'SF Pro Rounded','Nunito',system-ui,sans-serif",
+    "--font-num": "var(--font)",
+    "--head-w": "800",
+    "--track": "-.01em"
+   },
+   "rule": "Police arrondie (SF Pro Rounded / Nunito, OFL) ; titres très gras (800) ; ton amical."
+  },
+  {
+   "id": "t-display",
+   "cat": "typo",
+   "name": "Serif display",
+   "desc": "Grands titres serif contrastés.",
+   "src": {
+    "repo": "nexus",
+    "license": "maison"
+   },
+   "vars": {
+    "--font": "ui-sans-serif,-apple-system,system-ui,sans-serif",
+    "--font-head": "'Fraunces','Playfair Display','Didot',Georgia,serif",
+    "--font-num": "'Fraunces',Georgia,serif",
+    "--head-w": "600",
+    "--track": "-.02em"
+   },
+   "rule": "Titres et grands chiffres en serif display contrasté (Fraunces ou Playfair Display, OFL), texte en sans-serif système."
+  },
+  {
+   "id": "t-condense",
+   "cat": "typo",
+   "name": "Condensée",
+   "desc": "Titres étroits et hauts, affiche.",
+   "src": {
+    "repo": "nexus",
+    "license": "maison"
+   },
+   "vars": {
+    "--font": "ui-sans-serif,system-ui,sans-serif",
+    "--font-head": "'Oswald','Barlow Condensed','Arial Narrow',sans-serif",
+    "--font-num": "'Oswald','Arial Narrow',sans-serif",
+    "--head-w": "700",
+    "--track": "0"
+   },
+   "rule": "Titres en condensée (Oswald / Barlow Condensed, OFL), souvent en capitales ; texte en sans-serif normale."
+  },
+  {
+   "id": "t-times",
+   "cat": "typo",
+   "name": "Serif par défaut",
+   "desc": "Times, comme le web de 1996.",
+   "src": {
+    "repo": "nexus",
+    "license": "maison"
+   },
+   "vars": {
+    "--font": "'Times New Roman',Times,serif",
+    "--font-head": "'Times New Roman',Times,serif",
+    "--font-num": "var(--font)",
+    "--head-w": "700",
+    "--track": "0"
+   },
+   "rule": "Times New Roman partout, tailles du navigateur, liens bleus soulignés : l'esthétique brute du HTML."
   }
  ],
  "presets": [
@@ -1285,7 +2093,9 @@
     "tb-lignes",
     "n-souligne",
     "m-subtil"
-   ]
+   ],
+   "family": "Minimal et SaaS",
+   "desc": "Le classique propre : Radix, Inter, barre latérale."
   },
   {
    "name": "Nuit développeur",
@@ -1302,7 +2112,9 @@
     "n-segment",
     "m-subtil",
     "e-lueur"
-   ]
+   ],
+   "family": "Tech et développeur",
+   "desc": "Tokyo Night, Geist, rail d'icônes, lueur."
   },
   {
    "name": "Néo-brutal",
@@ -1318,7 +2130,9 @@
     "tb-cartes",
     "n-pilules",
     "m-ressort"
-   ]
+   ],
+   "family": "Brutal et expérimental",
+   "desc": "Pervenche, bordures noires, ombres pleines."
   },
   {
    "name": "Verre pastel",
@@ -1335,7 +2149,9 @@
     "n-segment",
     "m-cascade",
     "e-aurore"
-   ]
+   ],
+   "family": "Ludique et coloré",
+   "desc": "Latte, verre dépoli et aurore."
   },
   {
    "name": "Rétro 98",
@@ -1351,7 +2167,9 @@
     "tb-zebre",
     "n-souligne",
     "m-aucun"
-   ]
+   ],
+   "family": "Rétro et nostalgie",
+   "desc": "Fenêtres grises biseautées, bureau sarcelle."
   },
   {
    "name": "Arcade 8 bits",
@@ -1368,7 +2186,9 @@
     "n-pilules",
     "m-aucun",
     "e-crt"
-   ]
+   ],
+   "family": "Rétro et nostalgie",
+   "desc": "Pixels, couleurs NES, balayage CRT."
   },
   {
    "name": "Industriel",
@@ -1385,7 +2205,9 @@
     "n-souligne",
     "m-subtil",
     "e-grille"
-   ]
+   ],
+   "family": "Dashboard pro",
+   "desc": "Carbon, Plex, grille technique."
   },
   {
    "name": "Éditorial chaud",
@@ -1402,7 +2224,683 @@
     "n-souligne",
     "m-subtil",
     "e-grain"
+   ],
+   "family": "Éditorial et print",
+   "desc": "Terre cuite, titres serif, grain."
+  },
+  {
+   "name": "Anti-design",
+   "family": "Brutal et expérimental",
+   "desc": "HTML brut assumé : Times, liens bleus, aucune décoration.",
+   "bricks": [
+    "p-anti",
+    "t-times",
+    "l-topnav",
+    "f-carre",
+    "d-compact",
+    "c-plat",
+    "b-lien",
+    "g-barres",
+    "tb-lignes",
+    "n-souligne",
+    "m-aucun"
+   ],
+   "slug": "anti-design"
+  },
+  {
+   "name": "Index d'archive",
+   "family": "Éditorial et print",
+   "desc": "Fiches de bibliothèque, numéros, filets fins.",
+   "bricks": [
+    "p-archive",
+    "t-editorial",
+    "l-sidebar",
+    "f-doux",
+    "d-normal",
+    "c-borde",
+    "b-plein",
+    "g-barres",
+    "tb-lignes",
+    "n-souligne",
+    "m-subtil",
+    "e-grain"
+   ],
+   "slug": "archival-index"
+  },
+  {
+   "name": "Bento",
+   "family": "Minimal et SaaS",
+   "desc": "Tuiles de tailles variées, coins très ronds.",
+   "bricks": [
+    "p-bento",
+    "t-inter",
+    "l-bento",
+    "f-galet",
+    "d-normal",
+    "c-eleve",
+    "b-plein",
+    "g-aire",
+    "tb-cartes",
+    "n-segment",
+    "m-cascade"
+   ],
+   "slug": "bento-grid"
+  },
+  {
+   "name": "Blueprint",
+   "family": "Tech et développeur",
+   "desc": "Plan technique : bleu, quadrillage, cotes.",
+   "bricks": [
+    "p-blueprint",
+    "t-mono",
+    "l-sidebar",
+    "f-carre",
+    "d-compact",
+    "c-borde",
+    "b-tonal",
+    "g-ligne",
+    "tb-lignes",
+    "n-souligne",
+    "m-subtil",
+    "e-grille"
+   ],
+   "slug": "blueprint-technical"
+  },
+  {
+   "name": "Broadsheet",
+   "family": "Éditorial et print",
+   "desc": "Quotidien grand format : colonnes, filets, titres serif.",
+   "bricks": [
+    "p-broadsheet",
+    "t-display",
+    "l-topnav",
+    "f-carre",
+    "d-normal",
+    "c-plat",
+    "b-lien",
+    "g-barres",
+    "tb-lignes",
+    "n-souligne",
+    "m-aucun"
+   ],
+   "slug": "broadsheet-newspaper"
+  },
+  {
+   "name": "Dieter Rams",
+   "family": "Minimal et SaaS",
+   "desc": "Moins mais mieux : gris appareil, un orange.",
+   "bricks": [
+    "p-rams",
+    "t-swiss",
+    "l-topnav",
+    "f-doux",
+    "d-aere",
+    "c-creuse",
+    "b-plein",
+    "g-anneau",
+    "tb-lignes",
+    "n-segment",
+    "m-subtil"
+   ],
+   "slug": "dieter-rams"
+  },
+  {
+   "name": "Magazine",
+   "family": "Éditorial et print",
+   "desc": "Grands titres serif, beaucoup de blanc.",
+   "bricks": [
+    "p-magazine",
+    "t-display",
+    "l-split",
+    "f-carre",
+    "d-aere",
+    "c-plat",
+    "b-lien",
+    "g-ligne",
+    "tb-lignes",
+    "n-souligne",
+    "m-subtil"
+   ],
+   "slug": "editorial-magazine"
+  },
+  {
+   "name": "Ma japonais",
+   "family": "Culture et voyage",
+   "desc": "Le vide comme matière, un accent vermillon.",
+   "bricks": [
+    "p-ma",
+    "t-editorial",
+    "l-topnav",
+    "f-carre",
+    "d-aere",
+    "c-plat",
+    "b-lien",
+    "g-ligne",
+    "tb-lignes",
+    "n-souligne",
+    "m-subtil",
+    "e-grain"
+   ],
+   "slug": "japanese-ma"
+  },
+  {
+   "name": "Memphis",
+   "family": "Ludique et coloré",
+   "desc": "Formes pop, contours noirs, couleurs franches.",
+   "bricks": [
+    "p-memphis",
+    "t-rond",
+    "l-bento",
+    "f-galet",
+    "d-normal",
+    "c-brutal",
+    "b-brutal",
+    "g-barres",
+    "tb-cartes",
+    "n-pilules",
+    "m-ressort"
+   ],
+   "slug": "memphis"
+  },
+  {
+   "name": "Néo-brutalisme",
+   "family": "Brutal et expérimental",
+   "desc": "Bordures épaisses, ombres pleines, orange électrique.",
+   "bricks": [
+    "p-neobrutal",
+    "t-swiss",
+    "l-bento",
+    "f-carre",
+    "d-aere",
+    "c-brutal",
+    "b-brutal",
+    "g-barres",
+    "tb-cartes",
+    "n-pilules",
+    "m-ressort"
+   ],
+   "slug": "neo-brutalism"
+  },
+  {
+   "name": "Quiet SaaS",
+   "family": "Minimal et SaaS",
+   "desc": "Sombre et silencieux, violet discret.",
+   "bricks": [
+    "p-quiet",
+    "t-inter",
+    "l-sidebar",
+    "f-doux",
+    "d-compact",
+    "c-borde",
+    "b-plein",
+    "g-ligne",
+    "tb-lignes",
+    "n-segment",
+    "m-subtil"
+   ],
+   "slug": "quiet-saas"
+  },
+  {
+   "name": "Risograph",
+   "family": "Éditorial et print",
+   "desc": "Encres fluo superposées, grain d'imprimerie.",
+   "bricks": [
+    "p-riso",
+    "t-condense",
+    "l-bento",
+    "f-carre",
+    "d-normal",
+    "c-plat",
+    "b-plein",
+    "g-barres",
+    "tb-zebre",
+    "n-pilules",
+    "m-aucun",
+    "e-grain"
+   ],
+   "slug": "risograph"
+  },
+  {
+   "name": "Solarpunk",
+   "family": "Nature et artisanal",
+   "desc": "Optimiste et végétal, formes douces.",
+   "bricks": [
+    "p-solar",
+    "t-rond",
+    "l-bento",
+    "f-galet",
+    "d-aere",
+    "c-eleve",
+    "b-tonal",
+    "g-aire",
+    "tb-cartes",
+    "n-pilules",
+    "m-ressort"
+   ],
+   "slug": "solarpunk"
+  },
+  {
+   "name": "Suisse international",
+   "family": "Éditorial et print",
+   "desc": "Grille stricte, grotesque, rouge.",
+   "bricks": [
+    "p-swiss",
+    "t-swiss",
+    "l-topnav",
+    "f-carre",
+    "d-normal",
+    "c-plat",
+    "b-plein",
+    "g-barres",
+    "tb-lignes",
+    "n-souligne",
+    "m-aucun",
+    "e-grille"
+   ],
+   "slug": "swiss-international"
+  },
+  {
+   "name": "Terminal",
+   "family": "Tech et développeur",
+   "desc": "Ligne de commande, phosphore, balayage CRT.",
+   "bricks": [
+    "p-terminal",
+    "t-mono",
+    "l-rail",
+    "f-carre",
+    "d-compact",
+    "c-borde",
+    "b-lien",
+    "g-ligne",
+    "tb-lignes",
+    "n-souligne",
+    "m-aucun",
+    "e-crt"
+   ],
+   "slug": "terminal-cli"
+  },
+  {
+   "name": "Wabi-sabi",
+   "family": "Nature et artisanal",
+   "desc": "Imparfait, terreux, tranquille.",
+   "bricks": [
+    "p-wabi",
+    "t-editorial",
+    "l-split",
+    "f-rond",
+    "d-aere",
+    "c-creuse",
+    "b-tonal",
+    "g-aire",
+    "tb-lignes",
+    "n-souligne",
+    "m-subtil",
+    "e-grain"
+   ],
+   "slug": "wabi-sabi"
+  },
+  {
+   "name": "Zellige",
+   "family": "Culture et voyage",
+   "desc": "Céramique marocaine : émeraude, cobalt, ocre.",
+   "bricks": [
+    "p-zellige",
+    "t-display",
+    "l-topnav",
+    "f-rond",
+    "d-normal",
+    "c-eleve",
+    "b-plein",
+    "g-anneau",
+    "tb-zebre",
+    "n-pilules",
+    "m-cascade"
+   ],
+   "slug": "zellige-moroccan"
+  },
+  {
+   "name": "Zine photocopie",
+   "family": "Brutal et expérimental",
+   "desc": "Collage, scotch, tampon rouge.",
+   "bricks": [
+    "p-zine",
+    "t-mono",
+    "l-bento",
+    "f-carre",
+    "d-normal",
+    "c-brutal",
+    "b-brutal",
+    "g-barres",
+    "tb-cartes",
+    "n-pilules",
+    "m-aucun",
+    "e-grain"
+   ],
+   "slug": "zine-photocopy"
+  },
+  {
+   "name": "Nord calme",
+   "family": "Minimal et SaaS",
+   "desc": "Bleus arctiques, rien qui crie.",
+   "bricks": [
+    "nord",
+    "t-inter",
+    "l-sidebar",
+    "f-rond",
+    "d-normal",
+    "c-plat",
+    "b-tonal",
+    "g-aire",
+    "tb-lignes",
+    "n-segment",
+    "m-subtil"
+   ]
+  },
+  {
+   "name": "Dracula pro",
+   "family": "Tech et développeur",
+   "desc": "Violet nuit pour les outils de dev.",
+   "bricks": [
+    "dracula",
+    "t-geist",
+    "l-rail",
+    "f-doux",
+    "d-compact",
+    "c-borde",
+    "b-tonal",
+    "g-ligne",
+    "tb-lignes",
+    "n-segment",
+    "m-subtil",
+    "e-lueur"
+   ]
+  },
+  {
+   "name": "Mocha cosy",
+   "family": "Ludique et coloré",
+   "desc": "Pastels chauds sur fond moka.",
+   "bricks": [
+    "mocha",
+    "t-rond",
+    "l-bento",
+    "f-galet",
+    "d-normal",
+    "c-eleve",
+    "b-tonal",
+    "g-aire",
+    "tb-cartes",
+    "n-pilules",
+    "m-ressort"
+   ]
+  },
+  {
+   "name": "Aube rosée",
+   "family": "Nature et artisanal",
+   "desc": "Papier chaud, rose et pin, très doux.",
+   "bricks": [
+    "dawn",
+    "t-editorial",
+    "l-split",
+    "f-rond",
+    "d-aere",
+    "c-eleve",
+    "b-tonal",
+    "g-ligne",
+    "tb-lignes",
+    "n-souligne",
+    "m-subtil"
+   ]
+  },
+  {
+   "name": "Nuit rosée",
+   "family": "Luxe et sombre",
+   "desc": "Violet profond, accents poudrés.",
+   "bricks": [
+    "rosepine",
+    "t-inter",
+    "l-sidebar",
+    "f-rond",
+    "d-normal",
+    "c-borde",
+    "b-tonal",
+    "g-aire",
+    "tb-lignes",
+    "n-segment",
+    "m-subtil",
+    "e-aurore"
+   ]
+  },
+  {
+   "name": "Labo Solarized",
+   "family": "Dashboard pro",
+   "desc": "Lisible longtemps, pensé pour les données.",
+   "bricks": [
+    "solarized",
+    "t-plex",
+    "l-sidebar",
+    "f-doux",
+    "d-compact",
+    "c-borde",
+    "b-plein",
+    "g-ligne",
+    "tb-zebre",
+    "n-souligne",
+    "m-subtil"
+   ]
+  },
+  {
+   "name": "GitHub sobre",
+   "family": "Dashboard pro",
+   "desc": "Dense, neutre, fait pour travailler.",
+   "bricks": [
+    "primer",
+    "t-system",
+    "l-topnav",
+    "f-doux",
+    "d-compact",
+    "c-borde",
+    "b-plein",
+    "g-barres",
+    "tb-lignes",
+    "n-souligne",
+    "m-subtil"
+   ]
+  },
+  {
+   "name": "Admin Tabler",
+   "family": "Dashboard pro",
+   "desc": "Back-office clair, menu en haut.",
+   "bricks": [
+    "tabler",
+    "t-inter",
+    "l-topnav",
+    "f-doux",
+    "d-normal",
+    "c-borde",
+    "b-plein",
+    "g-barres",
+    "tb-zebre",
+    "n-souligne",
+    "m-subtil"
+   ]
+  },
+  {
+   "name": "Carbon sombre",
+   "family": "Dashboard pro",
+   "desc": "Rigueur industrielle en mode nuit.",
+   "bricks": [
+    "carbon100",
+    "t-plex",
+    "l-sidebar",
+    "f-carre",
+    "d-compact",
+    "c-plat",
+    "b-plein",
+    "g-barres",
+    "tb-zebre",
+    "n-souligne",
+    "m-subtil"
+   ]
+  },
+  {
+   "name": "Verre nuit",
+   "family": "Luxe et sombre",
+   "desc": "Panneaux de verre sur aurore nocturne.",
+   "bricks": [
+    "tokyo",
+    "t-system",
+    "l-bento",
+    "f-galet",
+    "d-normal",
+    "c-verre",
+    "b-tonal",
+    "g-aire",
+    "tb-lignes",
+    "n-segment",
+    "m-cascade",
+    "e-aurore"
+   ]
+  },
+  {
+   "name": "Fintech luxe",
+   "family": "Luxe et sombre",
+   "desc": "Noir velours, or, chiffres en serif.",
+   "bricks": [
+    "p-luxe",
+    "t-display",
+    "l-sidebar",
+    "f-doux",
+    "d-aere",
+    "c-borde",
+    "b-lien",
+    "g-ligne",
+    "tb-lignes",
+    "n-souligne",
+    "m-subtil"
+   ]
+  },
+  {
+   "name": "Santé rassurante",
+   "family": "Minimal et SaaS",
+   "desc": "Clair, sarcelle, formes rondes : inspire confiance.",
+   "bricks": [
+    "p-sante",
+    "t-rond",
+    "l-sidebar",
+    "f-rond",
+    "d-aere",
+    "c-eleve",
+    "b-plein",
+    "g-aire",
+    "tb-cartes",
+    "n-pilules",
+    "m-subtil"
+   ]
+  },
+  {
+   "name": "Cyberpunk",
+   "family": "Tech et développeur",
+   "desc": "Néons magenta et cyan, balayage CRT.",
+   "bricks": [
+    "p-cyber",
+    "t-condense",
+    "l-rail",
+    "f-carre",
+    "d-compact",
+    "c-borde",
+    "b-tonal",
+    "g-ligne",
+    "tb-lignes",
+    "n-souligne",
+    "m-ressort",
+    "e-lueur",
+    "e-crt"
+   ]
+  },
+  {
+   "name": "Monochrome",
+   "family": "Minimal et SaaS",
+   "desc": "Noir et blanc, typographie seule.",
+   "bricks": [
+    "p-mono",
+    "t-geist",
+    "l-topnav",
+    "f-carre",
+    "d-aere",
+    "c-borde",
+    "b-plein",
+    "g-barres",
+    "tb-lignes",
+    "n-souligne",
+    "m-subtil"
+   ]
+  },
+  {
+   "name": "Pastel kawaii",
+   "family": "Ludique et coloré",
+   "desc": "Barbe à papa, coins ronds, rebonds.",
+   "bricks": [
+    "p-kawaii",
+    "t-rond",
+    "l-bento",
+    "f-galet",
+    "d-normal",
+    "c-eleve",
+    "b-tonal",
+    "g-anneau",
+    "tb-cartes",
+    "n-pilules",
+    "m-ressort"
+   ]
+  },
+  {
+   "name": "Forêt nocturne",
+   "family": "Nature et artisanal",
+   "desc": "Vert sapin, ambre, très calme la nuit.",
+   "bricks": [
+    "p-foret",
+    "t-editorial",
+    "l-sidebar",
+    "f-rond",
+    "d-normal",
+    "c-plat",
+    "b-tonal",
+    "g-aire",
+    "tb-lignes",
+    "n-segment",
+    "m-subtil",
+    "e-grain"
+   ]
+  },
+  {
+   "name": "Désert",
+   "family": "Culture et voyage",
+   "desc": "Sable, ocre et bleu de Fès.",
+   "bricks": [
+    "p-sable",
+    "t-display",
+    "l-split",
+    "f-rond",
+    "d-aere",
+    "c-eleve",
+    "b-plein",
+    "g-aire",
+    "tb-lignes",
+    "n-pilules",
+    "m-cascade"
    ]
   }
+ ],
+ "families": [
+  "Minimal et SaaS",
+  "Dashboard pro",
+  "Éditorial et print",
+  "Rétro et nostalgie",
+  "Brutal et expérimental",
+  "Tech et développeur",
+  "Ludique et coloré",
+  "Nature et artisanal",
+  "Culture et voyage",
+  "Luxe et sombre"
  ]
 }

@@ -52,6 +52,8 @@ La galerie [boutons.md](boutons.md) décrit 27 boutons : types (primaire, fantô
 | [Wabi-sabi numérique](wabi-sabi.md) | niche | Artisans, céramique, cafés, portfolios de designers produit. |
 | [Index d'archive / bibliothèque](archival-index.md) | niche | Portfolios avec beaucoup de projets, bases de connaissances, ce hub Nexus. |
 
-## Atelier (briques)
+## Atelier (briques et répertoire)
 
 Onglet Styles > Atelier : 68 briques en 12 catégories (palette, typo, mise en page, forme, densité, cartes, boutons, graphiques, tableaux, navigation, mouvement, effets), reprises de dépôts GitHub sous licence libre (Nord, Dracula, Catppuccin, Rosé Pine, Tokyo Night, Solarized, Radix Colors, Primer, Carbon, Tabler, Open Props, shadcn/ui, Tremor, daisyUI, neobrutalism-components, 98.css, NES.css…), chaque source citée. Glisse les briques dans ton combo, regarde l'aperçu, puis « Copier pour Claude ». Catalogue : `styles/bricks.json`, régénéré par `python tools/make_bricks.py`.
+
+Le **Répertoire** de l'atelier propose 43 styles complets en 10 familles (les 18 fiches ci-dessus, les combos d'origine et des styles tirés de palettes libres : Nord, Dracula, Catppuccin, Rosé Pine, Solarized, Primer, Tabler, Carbon…). Chaque style a une miniature, un badge de contraste, « Utiliser ce style » et « Copier pour Claude ».
