@@ -23,6 +23,7 @@ SKIP_DIRS = {
     ".git", "node_modules", "build", "dist", "target", ".dart_tool", ".idea", "__pycache__",
     ".venv", "venv", "env", ".gradle", "Pods", "ios", "android", "macos", "windows", "linux",
     ".next", ".expo", "coverage", "vendor", "graphify-out", "workspace", ".svelte-kit", "out",
+    "cache", "__cache__", "javadoc", "apidocs", "htmlcov", "site-packages", "migrations_backup",
 }
 CODE_EXT = {".py", ".java", ".kt", ".dart", ".js", ".jsx", ".mjs", ".ts", ".tsx", ".vue", ".svelte", ".html", ".sql", ".prisma"}
 MANIFESTS = {"package.json", "pubspec.yaml", "pom.xml", "build.gradle", "build.gradle.kts", "requirements.txt", "pyproject.toml"}
@@ -48,7 +49,7 @@ DEPS = {
     "express": ("Express", "back"), "fastify": ("Fastify", "back"), "@nestjs/core": ("NestJS", "back"),
     "fastapi": ("FastAPI", "back"), "flask": ("Flask", "back"), "django": ("Django", "back"), "Django": ("Django", "back"),
     "djangorestframework": ("Django REST", "back"), "uvicorn": ("Uvicorn", "back"),
-    "spring-boot-starter-web": ("Spring Boot", "back"), "spring-boot-starter-webflux": ("Spring WebFlux", "back"),
+    "spring-boot-starter-web": ("Spring Boot", "back"), "spring-boot-starter-webmvc": ("Spring Boot", "back"), "spring-boot-starter-webflux": ("Spring WebFlux", "back"),
     "spring-boot-starter-security": ("Spring Security", "back"), "spring-cloud-starter-openfeign": ("OpenFeign", "back"),
     "spring-cloud-starter-gateway": ("Spring Cloud Gateway", "back"), "spring-cloud-starter-netflix-eureka-server": ("Eureka", "back"),
     "spring-cloud-starter-netflix-eureka-client": ("Eureka client", "back"), "spring-cloud-config-server": ("Config Server", "back"),
@@ -115,9 +116,10 @@ def _line(txt: str, pos: int) -> int:
 def _norm_path(p: str) -> str:
     """/api/users/{id} , /api/users/:id , /api/users/<int:id> , ${API}/api/users/${id} -> /api/users/*"""
     p = re.sub(r"^https?://[^/]+", "", p.strip())
-    p = re.sub(r"^\$\{[^}]+\}", "", p)
-    p = p.split("?")[0]
-    p = re.sub(r"\{[^}]*\}|:[A-Za-z_]\w*|<[^>]*>|\$\{[^}]*\}|\$\w+", "*", p)
+    p = re.sub(r"^(\$\{[^}]+\}|\$\w+|\{\w+\})+", "", p)
+    p = re.sub(r"\$\{[^}]*\}|\$\w+", "*", p)
+    p = re.split(r"[?#]", p)[0]
+    p = re.sub(r"\{[^}]*\}|:[A-Za-z_]\w*|<[^>]*>", "*", p)
     p = re.sub(r"/+", "/", "/" + p.strip("/"))
     return p.lower()
 
@@ -133,6 +135,8 @@ class Arch:
         self.stack: dict[str, set] = defaultdict(set)
         self.engines: dict[str, str] = {}   # moteur -> preuve
         self.notes: list[str] = []
+        self.invokes: list[tuple] = []      # supabase.functions.invoke('nom')
+        self.includes: list[tuple] = []     # Django : path("api/", include("api.urls"))
 
     # --- construction
     def node(self, nid, label, layer, typ, file, line=1, detail="", group=""):
@@ -197,6 +201,8 @@ def _scan_manifest(A: Arch, f: Path, txt: str):
         deps = {re.split(r"[<>=\[; ~!]", l.strip())[0] for l in txt.splitlines() if l.strip() and not l.lstrip().startswith("#")}
     elif n == "pyproject.toml":
         deps = set(re.findall(r"^\s*[\"']?([A-Za-z0-9_.\-]+)\s*[<>=~\"']", txt, re.M))
+    if any(d.startswith("spring-boot-starter") for d in deps):
+        A.stack["back"].add("Spring Boot")
     for d in deps:
         hit = DEPS.get(d) or DEPS.get(d.lower())
         if hit:
@@ -220,7 +226,8 @@ def _scan_config(A: Arch, f: Path, txt: str):
 # ---------------------------------------------------------------- SQL et Prisma
 SQL_CREATE = re.compile(r"create\s+table\s+(?:if\s+not\s+exists\s+)?([\w.\"`\[\]]+)\s*\((.*?)\)\s*;", re.I | re.S)
 SQL_REF = re.compile(r"references\s+([\w.\"`]+)", re.I)
-SQL_ALTER_FK = re.compile(r"alter\s+table\s+(?:only\s+)?([\w.\"`]+).*?references\s+([\w.\"`]+)", re.I | re.S)
+SQL_ALTER_FK = re.compile(r"alter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?([\w.\"`]+)[^;]*?references\s+([\w.\"`]+)", re.I)
+SQL_FUNC = re.compile(r"create\s+(?:or\s+replace\s+)?function\s+([\w.\"]+)\s*\((.*?)(?:\$\$|\$\w+\$)(.*?)(?:\$\$|\$\w+\$)", re.I | re.S)
 
 
 def _clean_ident(s: str) -> str:
@@ -263,6 +270,19 @@ def _scan_sql(A: Arch, rel: str, txt: str, source="sql"):
             A.table(a, source, rel, _line(txt, m.start()), fks=[b])
 
 
+def _scan_sql_funcs(A: Arch, rel: str, txt: str):
+    """Fonctions SQL (Supabase rpc) : elles deviennent des éléments reliés aux tables qu'elles touchent."""
+    for m in SQL_FUNC.finditer(txt):
+        name = _clean_ident(m.group(1))
+        body = m.group(3)
+        fid = A.node("F:" + name.lower(), name, "db", "fonction SQL", rel, _line(txt, m.start()))
+        for tm in re.finditer(r"\b(from|into|update|join)\s+([\w.\"]+)", body, re.I):
+            t = _clean_ident(tm.group(2)).lower()
+            if t in A.tables:
+                w = tm.group(1).lower() in ("into", "update") or bool(re.search(r"delete\s+$", body[max(0, tm.start() - 12):tm.start()], re.I))
+                A.edge(fid, "T:" + t, "writes" if w else "reads", "code", f"{rel}:{_line(txt, m.start())}")
+
+
 def _scan_prisma(A: Arch, rel: str, txt: str):
     names = set(re.findall(r"^model\s+(\w+)\s*\{", txt, re.M))
     for m in re.finditer(r"^model\s+(\w+)\s*\{(.*?)^\}", txt, re.M | re.S):
@@ -303,6 +323,14 @@ WRITE_WORDS = ("insert", "update", "upsert", "delete", "add", "set", "create", "
 
 
 def _db_refs(A: Arch, nid: str, rel: str, txt: str):
+    for m in re.finditer(r"""\.rpc\(\s*['"`](\w+)['"`]""", txt):
+        fid = "F:" + m.group(1).lower()
+        if fid not in A.nodes:
+            A.node(fid, m.group(1), "db", "fonction SQL", rel, _line(txt, m.start()))
+        A.edge(nid, fid, "rpc", "code", f"{rel}:{_line(txt, m.start())}")
+        A.engines.setdefault("Supabase", f"{rel}:{_line(txt, m.start())}")
+    for m in re.finditer(r"""functions\.invoke\(\s*['"`]([\w\-]+)['"`]""", txt):
+        A.invokes.append((nid, m.group(1), rel, _line(txt, m.start())))
     for rx, eng, kind in DB_CALLS:
         for m in rx.finditer(txt):
             name = m.group(1)
@@ -336,7 +364,7 @@ def _db_refs(A: Arch, nid: str, rel: str, txt: str):
 
 # ---------------------------------------------------------------- appels HTTP sortants
 HTTP_CALLS = [
-    re.compile(r"""\bfetch\(\s*[`'"]([^`'"]+)[`'"](?:\s*,\s*\{[^}]*?method\s*:\s*['"](\w+)['"])?""", re.S),
+    re.compile(r"""\b(?:fetch|api|apiFetch|apiRequest|apiCall|request|fetchJson|fetchApi|callApi|authFetch|http)\(\s*[`'"]([^`'"]+)[`'"]((?:\s*\+\s*[\w.\[\]()]+(?:\s*\+\s*[`'"][^`'"]*[`'"])?)*)(?:\s*,\s*\{[^}]*?method\s*:\s*['"](\w+)['"])?""", re.S),
     re.compile(r"""\b(?:axios|api|http|client|instance|\$http)\.(get|post|put|delete|patch)\(\s*[`'"]([^`'"]+)[`'"]"""),
     re.compile(r"""\brequests\.(get|post|put|delete|patch)\(\s*f?['"]([^'"]+)['"]"""),
     re.compile(r"""\bhttp\.(get|post|put|delete|patch)\(\s*Uri\.parse\(\s*['"]([^'"]+)['"]"""),
@@ -349,7 +377,9 @@ def _http_calls(A: Arch, nid: str, rel: str, txt: str):
     for i, rx in enumerate(HTTP_CALLS):
         for m in rx.finditer(txt):
             if i == 0:
-                url, verb = m.group(1), (m.group(2) or "GET")
+                url, verb = m.group(1), (m.group(3) or "GET")
+                if m.group(2):  # '/x/' + id + '/y'
+                    url += re.sub(r"""\s*\+\s*[`'"]([^`'"]*)[`'"]""", r"\1", re.sub(r"\s*\+\s*[\w.\[\]()]+", "{x}", m.group(2)))
             elif i >= 4:
                 url, verb = m.group(1), "GET"
             else:
@@ -358,6 +388,8 @@ def _http_calls(A: Arch, nid: str, rel: str, txt: str):
                 continue
             path = _norm_path(url)
             if path in ("/", "/*"):
+                continue
+            if any(c["from"] == nid and c["path"] == path and c["line"] == _line(txt, m.start()) for c in A.calls[-6:]):
                 continue
             A.calls.append({"from": nid, "method": verb.upper(), "path": path, "raw": re.sub(r"^https?://[^/]+", "", url)[:120],
                             "file": rel, "line": _line(txt, m.start())})
@@ -382,18 +414,20 @@ def _scan_java(A: Arch, rel: str, txt: str, group: str, known: dict):
         layer, typ = "api", "contrôleur"
     elif "FeignClient" in ann:
         layer, typ = "service", "client HTTP (Feign)"
-    elif "Service" in ann or "/service" in low:
-        layer, typ = "service", "service"
-    elif "Repository" in ann or re.search(r"extends\s+(Jpa|Crud|PagingAndSorting|Mongo|Reactive\w*)Repository", txt):
+    elif "Repository" in ann or re.search(r"extends\s+(Jpa|Crud|PagingAndSorting|Mongo|Reactive\w*|List\w*)Repository", txt):
         layer, typ = "data", "repository"
-    elif "Entity" in ann or "Document" in ann:
+    elif "Entity" in ann or "Document" in ann or "Embeddable" in ann:
         layer, typ = "data", "entité"
+    elif "Service" in ann or "Component" in ann and "/service" in low:
+        layer, typ = "service", "service"
     elif {"SpringBootApplication", "EnableEurekaServer", "EnableConfigServer"} & ann:
         layer, typ = "service", "application"
     elif {"Configuration", "EnableWebSecurity"} & ann or "/config" in low or "/security" in low:
         layer, typ = "service", "configuration"
     elif "/dto" in low or "/model" in low or "/entities" in low or "/entity" in low:
         layer, typ = "data", "modèle"
+    elif "/service" in low:
+        layer, typ = "service", "service"
     elif "Filter" in cls or "/filter" in low:
         layer, typ = "service", "filtre"
     else:
@@ -440,9 +474,11 @@ def _scan_java(A: Arch, rel: str, txt: str, group: str, known: dict):
             anns, typ_, fname = fm.group(1), fm.group(2), fm.group(3)
             if "Transient" in anns or "static" in typ_:
                 continue
-            rel_ = re.search(r"@(ManyToOne|OneToOne|OneToMany|ManyToMany)", anns)
+            rel_ = re.search(r"@(ManyToOne|OneToOne|OneToMany|ManyToMany)(\([^)]*\))?", anns)
             if rel_:
                 tgt = re.sub(r".*<\s*(\w+)\s*>.*", r"\1", typ_).strip()
+                if rel_.group(1) == "OneToMany" or "mappedBy" in (rel_.group(2) or ""):
+                    continue  # la clé étrangère est de l'autre côté
                 fks.append(tgt)
             else:
                 cols.append(fname)
@@ -455,6 +491,7 @@ def _scan_java(A: Arch, rel: str, txt: str, group: str, known: dict):
     if rm:
         A.nodes[nid]["_entity"] = rm.group(1)
     A.nodes[nid]["_refs"] = set(re.findall(r"\b([A-Z]\w+)\b", txt[m.end():]))
+    A.nodes[nid]["_jimp"] = {x.replace(".", "/") for x in re.findall(r"^import\s+(?:static\s+)?([\w.]+)\s*;", txt, re.M)}
     if layer != "data":
         _db_refs(A, nid, rel, txt)
         _http_calls(A, nid, rel, txt)
@@ -470,12 +507,23 @@ DJ_PATH = re.compile(r"\b(?:re_)?path\(\s*r?['\"]([^'\"]*)['\"]\s*,\s*([\w.]+)")
 def _scan_python(A: Arch, rel: str, txt: str, group: str):
     low = rel.lower()
     stem = Path(rel).stem
+    if "/migrations/" in "/" + low or stem.startswith("test_") or "/tests/" in "/" + low:
+        return None
+    hs = []  # serveur http.server : routes lues dans do_GET / do_POST
+    if re.search(r"BaseHTTPRequestHandler|SimpleHTTPRequestHandler", txt) and re.search(r"def\s+do_(GET|POST|PUT|DELETE|PATCH)", txt):
+        defs = [(m.start(), m.group(1)) for m in re.finditer(r"def\s+do_(GET|POST|PUT|DELETE|PATCH)\b", txt)]
+        for m in re.finditer(r"""(?:self\.path|path|parsed\.path|url\.path|route)\s*(==|\.startswith\(|in\s*\(?)\s*['"]([^'"]+)['"]""", txt):
+            if not m.group(2).startswith("/"):
+                continue
+            verb = next((v for pos, v in reversed(defs) if pos < m.start()), None)
+            if verb:
+                hs.append((verb, m.group(2), "startswith" in m.group(1), m.start()))
     routes = list(PY_ROUTE.finditer(txt))
     is_ui = bool(re.search(r"^\s*import\s+(streamlit|gradio)|^\s*from\s+(streamlit|gradio)", txt, re.M)) or "tkinter" in txt[:3000] or "PyQt" in txt[:3000]
     models_sa = list(re.finditer(r"^class\s+(\w+)\(([^)]*(?:\bBase\b|\bdb\.Model\b|SQLModel\s*,\s*table\s*=\s*True)[^)]*)\):", txt, re.M))
     models_dj = list(re.finditer(r"^class\s+(\w+)\(([^)]*models\.Model[^)]*)\):", txt, re.M))
     pyd = re.findall(r"^class\s+(\w+)\(\s*BaseModel\s*\):", txt, re.M)
-    if routes or stem in ("views", "urls", "api", "routes", "endpoints") or "/routers/" in low or "/api/" in low:
+    if routes or hs or stem in ("views", "urls", "api", "routes", "endpoints") or "/routers/" in low or "/api/" in low:
         layer, typ = "api", "routes"
     elif is_ui:
         layer, typ = "ui", "écran"
@@ -501,8 +549,15 @@ def _scan_python(A: Arch, rel: str, txt: str, group: str):
         path = prefix + m.group(3)
         A.routes.append({"method": verb, "path": path or "/", "norm": _norm_path(path), "handler": m.group(5), "node": nid,
                          "file": rel, "line": _line(txt, m.start()), "group": group})
+    for verb, path, pre, pos in hs:
+        A.routes.append({"method": verb, "path": path + ("…" if pre else ""), "norm": _norm_path(path), "prefix": pre, "handler": "do_" + verb,
+                         "node": nid, "file": rel, "line": _line(txt, pos), "group": group})
     if stem == "urls":
+        for m in re.finditer(r"""\b(?:re_)?path\(\s*r?['"]([^'"]*)['"]\s*,\s*include\(\s*['"]([\w.]+)['"]""", txt):
+            A.includes.append((m.group(1), m.group(2)))
         for m in DJ_PATH.finditer(txt):
+            if m.group(2) == "include":
+                continue
             A.routes.append({"method": "ANY", "path": "/" + m.group(1), "norm": _norm_path("/" + m.group(1)), "handler": m.group(2), "node": nid,
                              "file": rel, "line": _line(txt, m.start()), "group": group})
     for m in models_sa:
@@ -577,7 +632,7 @@ def _scan_js(A: Arch, rel: str, txt: str, group: str):
         layer, typ = ("data", "accès aux données") if re.search(r"/(models?|db|database|repositories?)/|repository$|supabase|firebase", low) else ("service", "service")
     elif rel.endswith(".html"):
         layer, typ = "ui", "page"
-    elif re.search(r"/(assets|static|public|js)/", low):
+    elif re.search(r"/(assets|static|public|js|web|www|frontend)/", low):
         layer, typ = "ui", "script"
     else:
         layer, typ = "service", "module"
@@ -719,10 +774,19 @@ def _link(A: Arch, known: dict, pkg_name: str):
     # Java / Dart : références par nom de classe
     for n in list(A.nodes.values()):
         refs = n.pop("_refs", None)
+        jimp = n.pop("_jimp", set())
         if not refs:
             continue
         for r in refs:
-            for t in known.get(r, []):
+            targets = [t for t in known.get(r, []) if t != n["id"]]
+            if len(targets) > 1:
+                # nom en double : on ne relie que ce qui est importé ou dans le même dossier
+                d = str(Path(n["file"]).parent)
+                targets = [t for t in targets if str(Path(A.nodes[t]["file"]).parent) == d
+                           or any(A.nodes[t]["file"].endswith(j + ".java") or A.nodes[t]["file"].endswith(j + ".kt") for j in jimp)]
+                if n["id"].startswith("D:"):
+                    targets = []  # Dart : les imports sont déjà reliés plus haut
+            for t in targets:
                 if t != n["id"]:
                     tn = A.nodes[t]
                     if n["id"].startswith("C:") and tn["group"] and n["group"] and tn["group"] != n["group"] and tn["type"] not in ("entité", "modèle"):
@@ -764,9 +828,9 @@ def _link(A: Arch, known: dict, pkg_name: str):
         for r in A.routes:
             if r["node"] == c["from"]:
                 continue
-            if c.get("target") and r.get("group") and c["target"] not in r["group"]:
+            if c.get("target") and r.get("group") and c["target"].lower() not in r["group"].lower():
                 continue
-            if _path_match(c["path"], r["norm"]) and (r["method"] in ("ANY", c["method"]) or c["method"] in r["method"] or c["method"] == "GET" and c["raw"] == ""):
+            if (_path_match(c["path"], r["norm"]) or r.get("prefix") and c["path"].startswith(r["norm"].rstrip("/"))) and (r["method"] in ("ANY", c["method"]) or c["method"] in r["method"] or c["method"] == "GET" and c["raw"] == ""):
                 best = r
                 break
         c["route"] = f"{best['method']} {best['path']}" if best else ""
@@ -824,6 +888,9 @@ def analyse(name: str, root: Path) -> dict:
         elif rel.endswith(".prisma"):
             _scan_prisma(A, rel, txt)
     for rel, txt in texts.items():
+        if rel.endswith(".sql"):
+            _scan_sql_funcs(A, rel, txt)
+    for rel, txt in texts.items():
         g = _module_of(Path(rel), modules)
         if rel.endswith((".java", ".kt")):
             if "/test/" in rel:
@@ -838,11 +905,28 @@ def analyse(name: str, root: Path) -> dict:
         elif rel.endswith(".html"):
             if pkg_name and rel.startswith("web/"):
                 continue
+            if re.search(r"generated by javadoc|<meta name=\"generator\" content=\"(javadoc|sphinx|mkdocs|doxygen|pdoc)", txt[:3000], re.I):
+                continue
             if "<script" in txt or "<form" in txt or "<body" in txt:
                 nid = A.node("H:" + rel, Path(rel).name, "ui", "page", rel, 1, "", g)
                 _http_calls(A, nid, rel, txt)
                 _db_refs(A, nid, rel, txt)
                 A.nodes[nid]["_imports"] = []
+    # Django : préfixe des include()
+    for prefix, mod in A.includes:
+        f = mod.replace(".", "/") + ".py"
+        for r in A.routes:
+            if r["file"].endswith(f) and r["handler"] != "include":
+                r["path"] = "/" + (prefix.strip("/") + "/" + r["path"].lstrip("/")).strip("/") + ("/" if r["path"].endswith("/") else "")
+                r["norm"] = _norm_path(r["path"])
+    # Supabase : functions.invoke('nom') -> supabase/functions/nom/index.ts
+    for nid, fn, rel, line in A.invokes:
+        tgt = next((n["id"] for n in A.nodes.values() if re.search(r"(^|/)functions/" + re.escape(fn) + r"/index\.(t|j)s$", n["file"])), None)
+        if tgt:
+            A.nodes[tgt].update(layer="api", type="fonction Edge", label=fn)
+        else:
+            tgt = A.node("E:" + fn, fn, "api", "fonction Edge", rel, line)
+        A.edge(nid, tgt, "http", "code", f"invoke {fn}")
     _link(A, known, pkg_name)
     # Thymeleaf : contrôleur MVC -> templates
     for n in list(A.nodes.values()):
@@ -863,7 +947,8 @@ def _finish(A: Arch, nfiles: int) -> dict:
         deg[e["from"]] += 1
         deg[e["to"]] += 1
     # on retire les modules isolés sans intérêt pour garder un schéma lisible
-    keep = [n for n in nodes if not (n["type"] == "module" and deg[n["id"]] == 0 and len(nodes) > 25)]
+    with_routes = {r["node"] for r in A.routes}
+    keep = [n for n in nodes if not (n["type"] == "module" and deg[n["id"]] == 0 and len(nodes) > 25 and n["id"] not in with_routes)]
     ids = {n["id"] for n in keep}
     edges = [e for e in A.edges.values() if e["from"] in ids and e["to"] in ids]
     by_layer = defaultdict(int)
@@ -977,6 +1062,14 @@ def to_markdown(a: dict) -> str:
                 L.append(f"  - lue par : {', '.join(t['readers'][:12])}")
             if t["writers"]:
                 L.append(f"  - écrite par : {', '.join(t['writers'][:12])}")
+        L.append("")
+    fns = [n for n in a["nodes"] if n["type"] == "fonction SQL"]
+    if fns:
+        L += ["## Fonctions SQL (rpc)", ""]
+        for n in fns:
+            by = sorted({names[e["from"]]["label"] for e in a["edges"] if e["to"] == n["id"] and e["from"] in names})
+            tw = sorted({names[e["to"]]["label"] + (" (écrit)" if e["kind"] == "writes" else "") for e in a["edges"] if e["from"] == n["id"] and e["to"] in names})
+            L.append(f"- **{n['label']}** `{n['file']}:{n['line']}`" + (f" ; appelée par {', '.join(by[:10])}" if by else "") + (f" ; touche {', '.join(tw[:10])}" if tw else ""))
         L.append("")
     http = [cl for cl in a["calls"] if cl.get("route")]
     if http:

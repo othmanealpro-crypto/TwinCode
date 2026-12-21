@@ -1,6 +1,6 @@
 // --- rapport par projet : architecture interface → API → services → données → base
 const AR=D.archi||{};const AR_LAYERS=[['ui','Interface'],['api','API'],['service','Services'],['data','Accès aux données'],['db','Base de données']];
-const AR_KIND={uses:['utilise','#7c839b'],http:['appel HTTP','#2f6fd6'],reads:['lit','#16936a'],writes:['écrit','#c9701a'],fk:['relation','#8656d3'],maps:['correspond à','#7c839b'],renders:['affiche','#7c839b']};
+const AR_KIND={uses:['utilise','#7c839b'],http:['appel HTTP','#2f6fd6'],rpc:['appelle une fonction','#0f8a9d'],reads:['lit','#16936a'],writes:['écrit','#c9701a'],fk:['relation','#8656d3'],maps:['correspond à','#7c839b'],renders:['affiche','#7c839b']};
 let arSel=null,arSearch='',arNode=null,arGroup='',arMore={};
 const arProjects=()=>Object.values(AR).sort((a,b)=>b.counts.links-a.counts.links||a.name.localeCompare(b.name));
 function arIcon(k){return {'full-stack':'●●●','application avec base':'●●','backend':'●','interface seule':'○','scripts / bibliothèque':'·','vide':'·'}[k]||'·'}
@@ -41,21 +41,21 @@ function arDiagram(main,a){const box=el('section','ar-card');const top=el('div',
  const LI=Object.fromEntries(AR_LAYERS.map(([k],i)=>[k,i]));const nl=Object.fromEntries(N.map(n=>[n.id,LI[n.layer]]));
  // chemin de l'élément jusqu'à la base (vers la droite) et ce qui y mène (vers la gauche), plus ses voisins directs
  let DN=new Set(),UP=new Set();const reach=id=>{const go=(dir)=>{const s=new Set([id]);const st=[id];while(st.length){const x=st.pop();E.forEach(e=>{const [a1,b1]=dir?[e.from,e.to]:[e.to,e.from];if(a1!==x||s.has(b1))return;const ok=dir?nl[b1]>nl[x]||e.kind==='fk':nl[b1]<nl[x];if(ok){s.add(b1);st.push(b1)}})}return s};DN=go(true);UP=go(false);const s=new Set([...DN,...UP]);E.forEach(e=>{if(e.from===id)s.add(e.to);if(e.to===id)s.add(e.from)});return s};
- function draw(){const r0=dia.getBoundingClientRect();svg.setAttribute('width',dia.scrollWidth);svg.setAttribute('height',dia.scrollHeight);svg.replaceChildren();const on=arNode?reach(arNode):null;const many=E.length>260&&!arNode;
-  E.forEach(e=>{const A=nodeEl[e.from],B=nodeEl[e.to];if(!A||!B)return;if(many)return;if(nl[e.from]===nl[e.to]&&e.kind!=='fk'&&!(on&&(e.from===arNode||e.to===arNode)))return;const ra=A.getBoundingClientRect(),rb=B.getBoundingClientRect();
+ function draw(){const r0=dia.getBoundingClientRect();svg.setAttribute('width',dia.scrollWidth);svg.setAttribute('height',dia.scrollHeight);svg.replaceChildren();const on=arNode?reach(arNode):null;const many=E.length>260&&!arNode;const KEY=new Set(['http','rpc','reads','writes','fk']);
+  E.forEach(e=>{const A=nodeEl[e.from],B=nodeEl[e.to];if(!A||!B)return;if(many&&!KEY.has(e.kind))return;if(nl[e.from]===nl[e.to]&&e.kind!=='fk'&&!(on&&(e.from===arNode||e.to===arNode)))return;const ra=A.getBoundingClientRect(),rb=B.getBoundingClientRect();
    let x1,x2;const y1=ra.top+ra.height/2-r0.top,y2=rb.top+rb.height/2-r0.top;if(rb.left>ra.right){x1=ra.right-r0.left;x2=rb.left-r0.left}else if(ra.left>rb.right){x1=ra.left-r0.left;x2=rb.right-r0.left}else{x1=ra.right-r0.left;x2=rb.right-r0.left}
    const dx=Math.max(30,Math.abs(x2-x1)/2);const same=Math.abs(ra.left-rb.left)<4;const p=document.createElementNS('http://www.w3.org/2000/svg','path');
    p.setAttribute('d',same?`M${x1},${y1} C${x1+40},${y1} ${x2+40},${y2} ${x2},${y2}`:`M${x1},${y1} C${x1+(x2>x1?dx:-dx)},${y1} ${x2-(x2>x1?dx:-dx)},${y2} ${x2},${y2}`);
    const col=(AR_KIND[e.kind]||AR_KIND.uses)[1];p.setAttribute('stroke',col);p.setAttribute('fill','none');p.setAttribute('stroke-width',on&&on.has(e.from)&&on.has(e.to)?2:1.4);if(e.origin==='déduit')p.setAttribute('stroke-dasharray','5 4');
    const hit=on&&(e.from===arNode||e.to===arNode||DN.has(e.from)&&DN.has(e.to)&&nl[e.to]>=nl[e.from]||UP.has(e.from)&&UP.has(e.to)&&nl[e.to]>nl[e.from]);p.setAttribute('opacity',on?(hit?.95:.05):.4);svg.append(p)});
-  if(many&&!dia.querySelector('.ar-many'))box.insertBefore(el('p','ar-note ar-many',E.length+' liaisons : clique sur un élément pour afficher les siennes.'),dia)}
+  if(many&&!dia.querySelector('.ar-many'))box.insertBefore(el('p','ar-note ar-many',E.length+' liaisons : seuls les appels et les accès à la base sont tracés. Clique sur un élément pour voir aussi ses dépendances.'),dia)}
  function mark(){const on=arNode?reach(arNode):null;Object.entries(nodeEl).forEach(([id,b])=>{b.classList.toggle('dim',!!on&&!on.has(id));b.setAttribute('aria-pressed',arNode===id)});draw()}
  function detail(){det.replaceChildren();if(!arNode)return;const n=a.nodes.find(x=>x.id===arNode);if(!n)return;const lab=id=>(a.nodes.find(x=>x.id===id)||{}).label||id;
   det.append(el('h4',null,n.label),el('p','ar-file',n.type+(n.group?' · '+n.group:'')+' · '+n.file+':'+n.line));if(n.detail)det.append(el('p',null,n.detail));
   const grp=(t,list)=>{if(!list.length)return;const p=el('p');p.append(el('b',null,t+' : '),document.createTextNode([...new Set(list)].slice(0,30).join(', ')));det.append(p)};
   grp('Utilise',E.filter(e=>e.from===n.id&&(e.kind==='uses'||e.kind==='renders'||e.kind==='maps')).map(e=>lab(e.to)));grp('Utilisé par',E.filter(e=>e.to===n.id&&(e.kind==='uses'||e.kind==='renders')).map(e=>lab(e.from)));
   grp('Appelle',E.filter(e=>e.from===n.id&&e.kind==='http').map(e=>e.label+' → '+lab(e.to)));grp('Appelé par',E.filter(e=>e.to===n.id&&e.kind==='http').map(e=>lab(e.from)+' ('+e.label+')'));
-  grp('Lit',E.filter(e=>e.from===n.id&&e.kind==='reads').map(e=>lab(e.to)));grp('Écrit',E.filter(e=>e.from===n.id&&e.kind==='writes').map(e=>lab(e.to)));
+  grp('Appelle les fonctions',E.filter(e=>e.from===n.id&&e.kind==='rpc').map(e=>lab(e.to)));grp('Appelée par',E.filter(e=>e.to===n.id&&e.kind==='rpc').map(e=>lab(e.from)));grp('Lit',E.filter(e=>e.from===n.id&&e.kind==='reads').map(e=>lab(e.to)));grp('Écrit',E.filter(e=>e.from===n.id&&e.kind==='writes').map(e=>lab(e.to)));
   grp('Lue par',E.filter(e=>e.to===n.id&&e.kind==='reads').map(e=>lab(e.from)));grp('Écrite par',E.filter(e=>e.to===n.id&&e.kind==='writes').map(e=>lab(e.from)));
   grp('Routes',a.routes.filter(r=>r.node===n.id).map(r=>r.method+' '+r.path));const fk=E.filter(e=>e.kind==='fk'&&(e.from===n.id||e.to===n.id)).map(e=>e.from===n.id?'→ '+lab(e.to):'← '+lab(e.from));grp('Relations',fk)}
  requestAnimationFrame(()=>{mark();detail()});if(window.ResizeObserver){const ro=new ResizeObserver(()=>draw());ro.observe(dia)}}
