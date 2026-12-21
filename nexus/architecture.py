@@ -109,6 +109,38 @@ def _files(root: Path):
     return out
 
 
+def _blank(m):
+    return re.sub(r"[^\n]", " ", m.group(0))
+
+
+def _strip_py(txt: str) -> str:
+    # docstrings seulement (chaîne en début de ligne) : une requête SQL en triple guillemets reste lisible
+    txt = re.sub(r'^[ \t]*[rbuRBU]?("""|\'\'\')(.*?)\1', _blank, txt, flags=re.S | re.M)
+    return re.sub(r"(?m)^\s*#[^\n]*", _blank, txt)
+
+
+def _strip_c(txt: str) -> str:
+    # seulement les commentaires en début de ligne : "/files/**" dans une route ne doit pas ouvrir un commentaire
+    return re.sub(r"^[ \t]*/\*.*?\*/|^[ \t]*//[^\n]*", _blank, txt, flags=re.S | re.M)
+
+
+def _find_wrappers(A: "Arch", texts: dict):
+    """Fonctions locales qui passent leur 1er paramètre à fetch() ou à .rpc() : getJson(url), run(fn, args)."""
+    head = re.compile(r"(?:function\s+(\w+)\s*\(\s*(\w+)|(?:const|let|var)\s+(\w+)\s*=\s*(?:useCallback\(\s*)?(?:async\s*)?(?:function\s*)?\(\s*(\w+))")
+    for rel, txt in texts.items():
+        if not rel.endswith((".js", ".jsx", ".ts", ".tsx", ".mjs", ".vue", ".svelte", ".html")):
+            continue
+        for m in head.finditer(txt):
+            name, p = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
+            if name in ("fetch", "api") or len(name) < 2:
+                continue
+            body = txt[m.end():m.end() + 1500]
+            if re.search(r"\bfetch\(\s*%s\b|\b(?:axios|http|client)(?:\.\w+)?\(\s*%s\b" % (p, p), body):
+                A.wrappers["http"].add(name)
+            elif re.search(r"\.rpc\(\s*%s\b" % p, body):
+                A.wrappers["rpc"].add(name)
+
+
 def _line(txt: str, pos: int) -> int:
     return txt.count("\n", 0, pos) + 1
 
@@ -135,7 +167,8 @@ class Arch:
         self.stack: dict[str, set] = defaultdict(set)
         self.engines: dict[str, str] = {}   # moteur -> preuve
         self.notes: list[str] = []
-        self.invokes: list[tuple] = []      # supabase.functions.invoke('nom')
+        self.invokes: list[tuple] = []
+        self.wrappers: dict[str, set] = {"http": set(), "rpc": set()}      # supabase.functions.invoke('nom')
         self.includes: list[tuple] = []     # Django : path("api/", include("api.urls"))
 
     # --- construction
@@ -323,7 +356,12 @@ WRITE_WORDS = ("insert", "update", "upsert", "delete", "add", "set", "create", "
 
 
 def _db_refs(A: Arch, nid: str, rel: str, txt: str):
-    for m in re.finditer(r"""\.rpc\(\s*['"`](\w+)['"`]""", txt):
+    rpc = [r"""\.rpc\(\s*['"`](\w+)['"`]"""]
+    if A.wrappers.get("rpc"):
+        rpc.append(r"""\b(?:%s)\(\s*['"`](\w+)['"`]""" % "|".join(map(re.escape, sorted(A.wrappers["rpc"]))))
+    if rel.endswith(".py") and not re.search(r"^\s*(from|import)\s+supabase", txt, re.M):
+        rpc = []
+    for m in (m for r in rpc for m in re.finditer(r, txt)):
         fid = "F:" + m.group(1).lower()
         if fid not in A.nodes:
             A.node(fid, m.group(1), "db", "fonction SQL", rel, _line(txt, m.start()))
@@ -364,7 +402,7 @@ def _db_refs(A: Arch, nid: str, rel: str, txt: str):
 
 # ---------------------------------------------------------------- appels HTTP sortants
 HTTP_CALLS = [
-    re.compile(r"""\b(?:fetch|api|apiFetch|apiRequest|apiCall|request|fetchJson|fetchApi|callApi|authFetch|http)\(\s*[`'"]([^`'"]+)[`'"]((?:\s*\+\s*[\w.\[\]()]+(?:\s*\+\s*[`'"][^`'"]*[`'"])?)*)(?:\s*,\s*\{[^}]*?method\s*:\s*['"](\w+)['"])?""", re.S),
+    re.compile(r"""\b(?:fetch|api|apiFetch|apiRequest|apiCall|request|fetchJson|fetchApi|callApi|authFetch|http)\(\s*(?:`([^`]+)`|['"]([^'"]+)['"])((?:\s*\+\s*[\w.\[\]()]+(?:\s*\+\s*[`'"][^`'"]*[`'"])?)*)(?:\s*,\s*\{[^}]*?method\s*:\s*['"](\w+)['"])?""", re.S),
     re.compile(r"""\b(?:axios|api|http|client|instance|\$http)\.(get|post|put|delete|patch)\(\s*[`'"]([^`'"]+)[`'"]"""),
     re.compile(r"""\brequests\.(get|post|put|delete|patch)\(\s*f?['"]([^'"]+)['"]"""),
     re.compile(r"""\bhttp\.(get|post|put|delete|patch)\(\s*Uri\.parse\(\s*['"]([^'"]+)['"]"""),
@@ -373,13 +411,22 @@ HTTP_CALLS = [
 ]
 
 
+def _wrap_rx(names):
+    """Appels d'une fonction locale qui enveloppe fetch() : getJson('/api/x', …)"""
+    return re.compile(r"""\b(?:%s)\(\s*(?:`([^`]+)`|['"]([^'"]+)['"])((?:\s*\+\s*[\w.\[\]()]+(?:\s*\+\s*[`'"][^`'"]*[`'"])?)*)(?:\s*,\s*\{[^}]*?method\s*:\s*['"](\w+)['"])?""" % "|".join(map(re.escape, names)), re.S)
+
+
 def _http_calls(A: Arch, nid: str, rel: str, txt: str):
-    for i, rx in enumerate(HTTP_CALLS):
+    rxs = list(HTTP_CALLS)
+    if A.wrappers.get("http"):
+        rxs.append(_wrap_rx(sorted(A.wrappers["http"])))
+    for i, rx in enumerate(rxs):
         for m in rx.finditer(txt):
-            if i == 0:
-                url, verb = m.group(1), (m.group(3) or "GET")
-                if m.group(2):  # '/x/' + id + '/y'
-                    url += re.sub(r"""\s*\+\s*[`'"]([^`'"]*)[`'"]""", r"\1", re.sub(r"\s*\+\s*[\w.\[\]()]+", "{x}", m.group(2)))
+            if i == 0 or i >= len(HTTP_CALLS):
+                url, verb = m.group(1) or m.group(2), (m.group(4) or "GET")
+                if m.group(3):  # '/x/' + id + '/y'
+                    url += re.sub(r"""\s*\+\s*[`'"]([^`'"]*)[`'"]""", r"\1", re.sub(r"\s*\+\s*[\w.\[\]()]+", "{x}", m.group(3)))
+                    url = re.sub(r"(?<!/)\{x\}(?=$|[?&#])", "", url)  # '/analytics' + q : une query string
             elif i >= 4:
                 url, verb = m.group(1), "GET"
             else:
@@ -416,8 +463,10 @@ def _scan_java(A: Arch, rel: str, txt: str, group: str, known: dict):
         layer, typ = "service", "client HTTP (Feign)"
     elif "Repository" in ann or re.search(r"extends\s+(Jpa|Crud|PagingAndSorting|Mongo|Reactive\w*|List\w*)Repository", txt):
         layer, typ = "data", "repository"
-    elif "Entity" in ann or "Document" in ann or "Embeddable" in ann:
+    elif "Entity" in ann or "Document" in ann:
         layer, typ = "data", "entité"
+    elif "Embeddable" in ann:
+        layer, typ = "data", "objet intégré"
     elif "Service" in ann or "Component" in ann and "/service" in low:
         layer, typ = "service", "service"
     elif {"SpringBootApplication", "EnableEurekaServer", "EnableConfigServer"} & ann:
@@ -473,6 +522,9 @@ def _scan_java(A: Arch, rel: str, txt: str, group: str, known: dict):
         for fm in re.finditer(r"((?:@\w+(?:\([^)]*\))?\s*)*)(?:private|protected|public)\s+([\w<>, ?]+?)\s+(\w+)\s*(?:=[^;]*)?;", txt[m.end():]):
             anns, typ_, fname = fm.group(1), fm.group(2), fm.group(3)
             if "Transient" in anns or "static" in typ_:
+                continue
+            if "Embedded" in anns:
+                cols.append(fname + " (intégré)")
                 continue
             rel_ = re.search(r"@(ManyToOne|OneToOne|OneToMany|ManyToMany)(\([^)]*\))?", anns)
             if rel_:
@@ -890,16 +942,23 @@ def analyse(name: str, root: Path) -> dict:
     for rel, txt in texts.items():
         if rel.endswith(".sql"):
             _scan_sql_funcs(A, rel, txt)
+    _find_wrappers(A, texts)
+    gen_dirs = {str(Path(r).parent) for r, t in texts.items() if r.endswith(".html")
+                and re.search(r"generated by javadoc|<meta name=\"generator\" content=\"(javadoc|sphinx|mkdocs|doxygen|pdoc)", t[:3000], re.I)}
+    for rel in list(texts):
+        n = Path(rel).name.lower()
+        if any(rel.startswith(d + "/") for d in gen_dirs if d != ".") or n.endswith(".min.js") or n.startswith(("jquery", "bootstrap.")):
+            del texts[rel]
     for rel, txt in texts.items():
         g = _module_of(Path(rel), modules)
         if rel.endswith((".java", ".kt")):
             if "/test/" in rel:
                 continue
-            _scan_java(A, rel, txt, g, known)
+            _scan_java(A, rel, _strip_c(txt), g, known)
         elif rel.endswith(".py"):
-            _scan_python(A, rel, txt, g)
+            _scan_python(A, rel, _strip_py(txt), g)
         elif rel.endswith((".js", ".jsx", ".mjs", ".ts", ".tsx", ".vue", ".svelte")):
-            _scan_js(A, rel, txt, g)
+            _scan_js(A, rel, _strip_c(txt), g)
         elif rel.endswith(".dart"):
             _scan_dart(A, rel, txt, g, known)
         elif rel.endswith(".html"):
