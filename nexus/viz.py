@@ -108,7 +108,9 @@ function render(){
 // Tu peux déplacer un neurone à la main ; « Réorganiser » relance le placement.
 function settle(){const n=nodes.length,big=n>300,huge=n>900;
  if(huge){// gros circuit : on pré-place chaque sous-système sur une spirale, puis quelques itérations suffisent
-  const grp={};nodes.forEach(x=>{const k=x.color&&x.color.background||'';(grp[k]=grp[k]||[]).push(x.id)});const G=Object.values(grp).sort((a,b)=>b.length-a.length);let ang=0,rad=0;const upd=[];
+  const byI={};D.nodes.forEach(m=>byI[m.i]=m);const grp={};nodes.forEach(x=>{const m=byI[x.id];const k=m?(mode==='circuit'?(m.g||m.f):m.p):'';(grp[k]=grp[k]||[]).push(x.id)});
+  // les liens sémantiques deviennent discrets pour ne pas noyer le dessin
+  edges.update(edges.get({filter:e=>e.dashes}).map(e=>({id:e.id,color:{color:'#a8a296',opacity:.12},width:1})));const G=Object.values(grp).sort((a,b)=>b.length-a.length);let ang=0,rad=0;const upd=[];
   G.forEach((ids,gi)=>{const r=18*Math.sqrt(ids.length)+30;rad+=gi?r*1.1:0;ang+=gi?(r*2.2)/Math.max(rad,1):0;const cx=Math.cos(ang)*rad,cy=Math.sin(ang)*rad;
    ids.forEach((id,j)=>{const a=j*2.399963,d=12*Math.sqrt(j);upd.push({id,x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d})})});nodes.update(upd);
   net.setOptions({physics:{enabled:false}});setTimeout(()=>net.fit({animation:false}),30);return}
