@@ -2,7 +2,7 @@
 
 **Un hub de connaissance local qui relie tous tes projets de code, et un skill Claude Code qui s'en sert pendant que tu codes.**
 
-Nexus découpe chacun de tes dépôts en méthodes et en classes, les relie par leurs appels réels et par
+Nox découpe chacun de tes dépôts en méthodes et en classes, les relie par leurs appels réels et par
 des connexions sémantiques (« ces deux fonctions font la même chose, dans deux projets différents »),
 dessine l'architecture de chaque projet (écrans, API, services, base de données) et t'offre une
 interface pour tout parcourir. Le skill Claude Code branche ce hub dans chacune de tes sessions :
@@ -391,7 +391,7 @@ langage pour l'extracteur, un style pour le répertoire. Lis [CONTRIBUTING.md](C
 
 ## Licence et crédits
 
-Nexus est sous licence [MIT](LICENSE).
+Nox est sous licence [MIT](LICENSE). Les composants tiers sont listés dans [NOTICE](NOTICE).
 
 - [vis-network](https://github.com/visjs/vis-network) (Apache-2.0 / MIT) est inclus dans
   `nexus/vendor/` pour que les graphes marchent hors ligne.
