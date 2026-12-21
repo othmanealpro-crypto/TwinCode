@@ -1,8 +1,7 @@
-name: Nexus · mise à jour hebdomadaire
+name: Nexus · mise à jour manuelle
 
+# Plus de déclenchement automatique : se lance seulement à la main (onglet Actions > Run workflow).
 on:
-  schedule:
-    - cron: "0 6 * * 1"   # chaque lundi à 6h UTC (7h à Casablanca)
   workflow_dispatch:
 
 permissions:
