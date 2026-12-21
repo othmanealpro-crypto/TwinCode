@@ -1,4 +1,4 @@
-# Project Nexus
+# Nox
 
 **Un hub de connaissance local qui relie tous tes projets de code, et un skill Claude Code qui s'en sert pendant que tu codes.**
 
@@ -9,6 +9,9 @@ interface pour tout parcourir. Le skill Claude Code branche ce hub dans chacune 
 avant d'écrire du code, Claude regarde si tu l'as déjà écrit ailleurs.
 
 Tout tourne sur ta machine. Aucun code n'est envoyé en ligne.
+
+> Nox est le nouveau nom de Project Nexus. La commande `nexus`, l'interface et le skill
+> `project-nexus` gardent pour l'instant ce nom.
 
 ![Recherche dans tous les projets](docs/screenshots/recherche.jpg)
 
@@ -167,7 +170,7 @@ un bouton pour copier le résultat en consigne prête pour Claude.
 ### Installation en une commande
 
 ```bash
-git clone https://github.com/othmanealpro-crypto/project-nexus ~/project-nexus
+git clone https://github.com/othmanealpro-crypto/Nox ~/project-nexus
 cd ~/project-nexus && ./install.sh
 ```
 

@@ -5,12 +5,12 @@ description: Hub de connaissance local qui relie tous les projets de l'utilisate
 
 # Project Nexus
 
-Le hub vit dans un dépôt `project-nexus` cloné localement. Son index (`data/`), ses rapports
+Le hub vit dans un clone local du dépôt Nox (dossier `~/project-nexus` par défaut). Son index (`data/`), ses rapports
 (`reports/`) et sa liste de projets (`nexus.toml`) restent sur la machine : ils sont ignorés par git
 et ne doivent jamais être commités ni poussés. Son dossier est `$NEXUS_HOME`,
 sinon `~/project-nexus`. Toutes les commandes passent par la CLI `nexus` (ou `python -m nexus`
 depuis ce dossier). Si le hub est introuvable, dis-le à l'utilisateur et propose :
-`git clone https://github.com/othmanealpro-crypto/project-nexus ~/project-nexus && cd ~/project-nexus && ./install.sh`.
+`git clone https://github.com/othmanealpro-crypto/Nox ~/project-nexus && cd ~/project-nexus && ./install.sh`.
 
 ## 1. Au début d'un travail dans un projet
 

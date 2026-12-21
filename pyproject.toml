@@ -13,7 +13,7 @@ dependencies = ["numpy>=1.26", "scikit-learn>=1.4"]
 fastembed = ["fastembed>=0.4"]
 
 [project.urls]
-Homepage = "https://github.com/othmanealpro-crypto/project-nexus"
+Homepage = "https://github.com/othmanealpro-crypto/Nox"
 
 [project.scripts]
 nexus = "nexus.cli:main"

@@ -6,8 +6,8 @@ seulement, le reste est facultatif. Garde-le comme ça.
 ## Mettre en place
 
 ```bash
-git clone https://github.com/othmanealpro-crypto/project-nexus
-cd project-nexus
+git clone https://github.com/othmanealpro-crypto/Nox
+cd Nox
 python3.12 -m venv .venv
 .venv/bin/pip install -e . pytest
 .venv/bin/python -m pytest -q
