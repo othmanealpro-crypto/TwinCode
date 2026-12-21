@@ -61,8 +61,8 @@ propose de la réutiliser, de l'adapter, ou de l'améliorer des deux côtés.
 ### 3. Comprendre la structure
 
 ```bash
-graphify path "A::login" "B::authenticate" --graph $NEXUS_HOME/data/nexus-graph.json
-graphify explain "A::PdfService" --graph $NEXUS_HOME/data/nexus-graph.json
+graphify path "login" "authenticate" --graph $NEXUS_HOME/data/nexus-graph.json
+graphify explain "PdfService" --graph $NEXUS_HOME/data/nexus-graph.json
 ```
 
 Les liens `semantically_similar_to` (INFERRED) viennent de Nexus, les autres de graphify

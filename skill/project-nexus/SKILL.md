@@ -34,9 +34,10 @@ depuis ce dossier). Si le hub est introuvable, dis-le à l'utilisateur et propos
 ## 3. Comprendre la structure (graphify)
 
 Le hub exporte un graphe au format graphify, enrichi des connexions sémantiques :
-- `graphify explain "<Projet>::<id>" --graph $NEXUS_HOME/data/nexus-graph.json`
+- `graphify explain "<NomDeMéthodeOuClasse>" --graph $NEXUS_HOME/data/nexus-graph.json`
 - `graphify path "A" "B" --graph $NEXUS_HOME/data/nexus-graph.json` : chemin entre deux méthodes, même dans deux projets différents.
 - `graphify query "<question>" --graph $NEXUS_HOME/data/nexus-graph.json`
+Donne le nom seul (`OwnerController`, `login`), pas `Projet::id` : les ids complets sont longs.
 Les liens `semantically_similar_to` (INFERRED) viennent de Nexus ; les autres de graphify (EXTRACTED).
 
 ## 4. Expliquer l'architecture d'un projet

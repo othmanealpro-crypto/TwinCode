@@ -28,6 +28,15 @@ C'est graphify. Il n'écrit dans les dossiers locaux que si
 `graphify_in_local_folders = true`. Ajoute `graphify-out/` au `.gitignore` du projet, ou passe
 `engine = "builtin"`.
 
+### graphify a modifié mon dossier `~/.claude/skills`
+graphify installe son propre skill dans `~/.claude/skills/graphify` et le rafraîchit tout seul
+quand sa version change. Pour l'en empêcher, ajoute `export GRAPHIFY_NO_AUTO_REFRESH=1` à ton
+`.zshrc` ou `.bashrc`.
+
+### `graphify explain` ne trouve rien (« No node matching »)
+Donne le nom seul de la méthode ou de la classe : `graphify explain "OwnerController" --graph
+$NEXUS_HOME/data/nexus-graph.json`. Les identifiants complets du graphe sont longs.
+
 ### Le port 8765 est déjà pris
 `nexus serve --port 8800`.
 

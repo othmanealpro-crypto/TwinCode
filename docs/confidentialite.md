@@ -32,6 +32,15 @@ n'apparaît jamais dans le rapport.
 Ces fichiers contiennent des extraits de ton code. Ne les publie pas, ne les commite pas. Le
 `.gitignore` du dépôt les exclut déjà, et le skill a pour règle de ne jamais les commiter.
 
+## Ce qui est écrit hors du hub
+
+- `install.sh` : le lien `~/.claude/skills/project-nexus`, les liens `nexus` et `graphify` dans
+  `~/.local/bin`, et `NEXUS_HOME` (et le `PATH` si besoin) dans ton `.zshrc` ou `.bashrc`.
+- graphify : un dossier `graphify-out/` dans les projets clonés dans `workspace/` (et dans tes
+  dossiers locaux seulement si `graphify_in_local_folders = true`). graphify garde aussi son propre
+  skill dans `~/.claude/skills/graphify` et le met à jour tout seul quand sa version change ;
+  `GRAPHIFY_NO_AUTO_REFRESH=1` l'en empêche.
+
 ## Ce qui est envoyé en ligne
 
 | Action | Ce qui part | Vers |

@@ -265,10 +265,13 @@ Toutes les commandes acceptent `--home <dossier>` pour viser un autre hub que `$
 Le hub exporte `data/nexus-graph.json` au format graphify, enrichi des connexions sémantiques :
 
 ```bash
-graphify path "ProjetA::login" "ProjetB::authenticate" --graph $NEXUS_HOME/data/nexus-graph.json
-graphify explain "ProjetA::PdfService" --graph $NEXUS_HOME/data/nexus-graph.json
+graphify path "login" "authenticate" --graph $NEXUS_HOME/data/nexus-graph.json
+graphify explain "PdfService" --graph $NEXUS_HOME/data/nexus-graph.json
 graphify query "où est gérée l'authentification ?" --graph $NEXUS_HOME/data/nexus-graph.json
 ```
+
+Donne le nom seul de la méthode ou de la classe (`OwnerController`, `login`) : les identifiants
+complets du graphe sont longs.
 
 ---
 
