@@ -108,13 +108,17 @@ function render(){
 // Tu peux déplacer un neurone à la main ; « Réorganiser » relance le placement.
 let HUGE=false;
 function settle(){const n=nodes.length,big=n>300,huge=n>900;
- if(huge){// gros graphe : paquets par sous-système (ou projet) rangés en phyllotaxie, liens cachés sauf autour du neurone choisi
-  const byI={};D.nodes.forEach(m=>byI[m.i]=m);const grp={};nodes.forEach(x=>{const m=byI[x.id];const k=m?(mode==='circuit'?(m.g||m.f):m.p):'';(grp[k]=grp[k]||[]).push(x.id)});
-  const G=Object.entries(grp).sort((a,b)=>b[1].length-a[1].length);let area=0;const upd=[],labels=[];
-  G.forEach(([name,ids],gi)=>{const r=11*Math.sqrt(ids.length)+18;const R=gi?Math.sqrt(area/Math.PI)*1.15+r:0;area+=Math.PI*(r*1.35)**2;const a=gi*2.399963;const cx=Math.cos(a)*R,cy=Math.sin(a)*R;
-   ids.forEach((id,j)=>{const t=j*2.399963,d=11*Math.sqrt(j);upd.push({id,x:cx+Math.cos(t)*d,y:cy+Math.sin(t)*d,label:''})});
-   if(ids.length>=8)labels.push({id:'G:'+gi,label:String(name).split('/').pop().slice(0,28),shape:'text',x:cx,y:cy-r-14,font:{size:Math.min(34,12+Math.sqrt(ids.length)),color:ink,strokeWidth:4,strokeColor:'rgba(255,255,255,.85)'},physics:false,chosen:false})});
-  nodes.update(upd);$('hint').textContent+=' Gros graphe : les liens sont cachés, clique sur un neurone pour voir les siens.';nodes.add(labels);edges.update(edges.get().map(e=>({id:e.id,hidden:true})));HUGE=true;
+ if(huge){// gros graphe : paquets par sous-système (ou projet) rangés sans chevauchement, liens cachés sauf autour du neurone choisi
+  nodes.remove(nodes.getIds({filter:x=>String(x.id).startsWith('G:')}));
+  const byI={};D.nodes.forEach(m=>byI[m.i]=m);const grp={};nodes.forEach(x=>{const m=byI[x.id];if(!m)return;const k=mode==='circuit'?(m.g||m.f):m.p;(grp[k]=grp[k]||[]).push(x.id)});
+  const G=Object.entries(grp).sort((a,b)=>b[1].length-a[1].length);let area=0;
+  const C=G.map(([name,ids],gi)=>{const r=11*Math.sqrt(ids.length)+18;const R=gi?Math.sqrt(area/Math.PI)*1.1+r:0;area+=Math.PI*(r*1.3)**2;const a=gi*2.399963;return {name,ids,r,x:Math.cos(a)*R,y:Math.sin(a)*R}});
+  for(let it=0;it<120;it++){let moved=false;for(let a=0;a<C.length;a++)for(let b=a+1;b<C.length;b++){const A=C[a],B=C[b];let dx=B.x-A.x,dy=B.y-A.y;const d=Math.hypot(dx,dy)||1e-3,min=A.r+B.r+60;if(d<min){moved=true;const push=(min-d)/2;dx/=d;dy/=d;const wa=B.r/(A.r+B.r),wb=A.r/(A.r+B.r);A.x-=dx*push*2*wa;A.y-=dy*push*2*wa;B.x+=dx*push*2*wb;B.y+=dy*push*2*wb}}if(!moved)break}
+  const dark=matchMedia('(prefers-color-scheme: dark)').matches,halo=dark?'rgba(18,20,28,.9)':'rgba(255,255,255,.9)';const upd=[],labels=[];const lmin=(C[Math.min(C.length,30)-1]||{ids:[]}).ids.length;
+  C.forEach((g,gi)=>{g.ids.forEach((id,j)=>{const t=j*2.399963,d=11*Math.sqrt(j);upd.push({id,x:g.x+Math.cos(t)*d,y:g.y+Math.sin(t)*d,label:''})});
+   if(g.ids.length>=Math.max(6,lmin)&&gi<30)labels.push({id:'G:'+gi,label:String(g.name).split('/').pop().slice(0,24),shape:'text',x:g.x,y:g.y-g.r-22,font:{size:Math.min(64,26+2.2*Math.sqrt(g.ids.length)),color:ink,strokeWidth:8,strokeColor:halo,bold:true},physics:false,chosen:false})});
+  nodes.update(upd);nodes.add(labels);edges.update(edges.get().map(e=>({id:e.id,hidden:true})));HUGE=true;
+  const tip=' Gros graphe : les liens sont cachés, clique sur un neurone pour voir les siens.';if(!$('hint').textContent.includes(tip.trim()))$('hint').textContent+=tip;
   net.setOptions({physics:{enabled:false}});setTimeout(()=>net.fit({animation:false}),30);return}
  HUGE=false;
  net.setOptions({physics:{enabled:true,solver:'forceAtlas2Based',forceAtlas2Based:{gravitationalConstant:mode==='overview'?-140:-45,centralGravity:mode==='overview'?.02:.012,springLength:mode==='overview'?220:80,springConstant:.06,damping:.7,avoidOverlap:.6},
@@ -130,7 +134,8 @@ function overviewDetail(pairs){det.replaceChildren();const h=document.createElem
 function showPairs(k,l){det.replaceChildren();const h=document.createElement('h2');h.textContent=k.replace('|',' ↔ ');det.append(h);
  const u=document.createElement('ul');l.sort((a,b)=>b[2]-a[2]).slice(0,80).forEach(([a,b,w])=>{const x=document.createElement('li');x.textContent=w.toFixed(2)+' · '+D.nodes[a].q+' ↔ '+D.nodes[b].q;x.addEventListener('click',()=>{mode='cross';render();focus(a)});u.append(x)});det.append(u)}
 function li(i,extra){const l=document.createElement('li');l.textContent=D.nodes[i].q+' · '+D.nodes[i].p+(extra||'');l.addEventListener('click',()=>focus(i));return l}
-function focus(i){if(!nodes.get(i)){mode='circuit';sel.value=D.nodes[i].p;render()}net.selectNodes([i]);net.focus(i,{scale:1.2,animation:true});show(i)}
+function revealEdges(id){if(!HUGE)return;const k=new Set(id==null?[]:net.getConnectedEdges(id));edges.update(edges.get().map(x=>({id:x.id,hidden:!k.has(x.id)})))}
+function focus(i){if(!nodes.get(i)){mode='circuit';sel.value=D.nodes[i].p;render()}net.selectNodes([i]);revealEdges(i);net.focus(i,{scale:1.2,animation:true});show(i)}
 function section(title,ids,fmt){if(!ids.length)return;const h=document.createElement('h3');h.textContent=title;const u=document.createElement('ul');ids.forEach(x=>u.append(fmt(x)));det.append(h,u)}
 function show(i){const n=D.nodes[i];det.replaceChildren();const h=document.createElement('h2');h.textContent=n.q;const m=document.createElement('div');m.className='meta';m.textContent=n.p+' · '+n.f+':'+n.s+' · '+n.l+' lignes · '+n.lang+(n.g?' · '+n.g:'');
  const pre=document.createElement('pre');pre.textContent=n.c;det.append(h,m);if(n.d){const d=document.createElement('p');d.textContent=n.d;det.append(d)}det.append(pre);
@@ -139,7 +144,7 @@ function show(i){const n=D.nodes[i];det.replaceChildren();const h=document.creat
  const sem=D.sem.filter(e=>e[0]===i||e[1]===i).sort((a,b)=>b[2]-a[2]).map(e=>[e[0]===i?e[1]:e[0],e[2]]);
  section('Jumeaux dans tes autres projets',sem.filter(([x])=>D.nodes[x].p!==n.p),([x,w])=>li(x,' · '+w.toFixed(2)));
  section('Proches dans ce projet',sem.filter(([x])=>D.nodes[x].p===n.p),([x,w])=>li(x,' · '+w.toFixed(2)));}
-net.on('click',e=>{if(HUGE){const show2=new Set(e.nodes.length?net.getConnectedEdges(e.nodes[0]):[]);edges.update(edges.get().map(x=>({id:x.id,hidden:!show2.has(x.id)})))}
+net.on('click',e=>{revealEdges(e.nodes.length&&!String(e.nodes[0]).startsWith('G:')?e.nodes[0]:null);
  if(e.nodes.length&&String(e.nodes[0]).startsWith('G:'))return;
  if(e.nodes.length){const id=e.nodes[0];if(typeof id==='string'&&id.startsWith('P:')){mode='circuit';sel.value=id.slice(2);render()}else show(id)}
  else if(e.edges.length&&mode==='overview'){const ed=edges.get(e.edges[0]);if(ed&&ed.pairs)showPairs(ed.id.slice(2),ed.pairs)}});
