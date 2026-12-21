@@ -276,7 +276,7 @@ function buttonList(){const w=$('styles');w.replaceChildren(subtabs());const g=e
 function styleList(){const w=$('styles');w.replaceChildren(subtabs());const g=el('div','md');g.innerHTML=md(D.styleGuide.split('## Les styles')[0]);w.append(g);
  const grid=el('div','styles');D.styles.forEach(s=>{const b=el('button','st');const sw=el('div','sw');s.colors.forEach(c=>{const i=el('i');i.style.background=c;sw.append(i)});
   b.append(sw,el('h3',null,s.name),el('span','tag',s.niche+' · '+s.keywords),el('p',null,s.summary));b.addEventListener('click',()=>styleOne(s));grid.append(b)});w.append(grid)}
-function styleOne(s){const w=$('styles');w.replaceChildren();const back=el('button','back','← Tous les styles');back.addEventListener('click',styleList);const d=el('div','md');d.innerHTML=md(s.md);w.append(back,d);
+function styleOne(s,from){const w=$('styles');w.replaceChildren();w.scrollTop=0;const back=el('button','back',from==='rep'?'← Répertoire':'← Tous les styles');back.addEventListener('click',from==='rep'?()=>{sub='atelier';lego()}:styleList);const d=el('div','md');d.innerHTML=md(s.md);w.append(back,d);
  const rec=(D.styleButtons[s.slug]||[]).map(k=>D.buttons.find(x=>x.slug===k)).filter(Boolean);if(rec.length){w.append(el('h2',null,'Boutons conseillés pour ce style'));const grid=el('div','btns');rec.forEach(x=>grid.append(buttonCard(x)));w.append(grid)}
  w.scrollTop=0;back.focus()}
 // --- statistiques (barres horizontales, une seule série : pas de légende)

@@ -91,6 +91,7 @@
 .pv .pb1:hover{transform:translateY(-1px)}
 .pv[data-boutons=tonal] .pb1{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}.pv[data-boutons=tonal] .pb2{border-color:transparent;background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .pv[data-boutons=brutal] button{border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);color:var(--ink)}.pv[data-boutons=brutal] .pb2{background:var(--surface)}
+.pv[data-boutons=brutal] .pb1{color:var(--accent-ink)}
 .pv[data-boutons=brutal] button:active{transform:translate(3px,3px);box-shadow:none}
 .pv[data-boutons=bevel] button{border-radius:0;background:#c0c0c0;color:#000;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf}.pv[data-boutons=bevel] button:active{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px #808080}
 .pv[data-boutons=pixel] button{border-radius:0;border:0;margin:4px;box-shadow:0 -4px var(--ink),0 4px var(--ink),-4px 0 var(--ink),4px 0 var(--ink),inset -4px -4px color-mix(in srgb,#000 22%,transparent)}.pv[data-boutons=pixel] .pb2{background:var(--surface)}

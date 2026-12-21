@@ -284,9 +284,9 @@
     "--bg": "#FDF6E3",
     "--surface": "#FFFBEF",
     "--ink": "#586E75",
-    "--mute": "#839496",
+    "--mute": "#6C7F86",
     "--line": "#E4DDC8",
-    "--accent": "#268BD2",
+    "--accent": "#1B6AA5",
     "--accent-ink": "#FFFFFF",
     "--c1": "#268BD2",
     "--c2": "#859900",
@@ -511,7 +511,7 @@
     "--mute": "#4A4F55",
     "--line": "#212529",
     "--accent": "#209CEE",
-    "--accent-ink": "#FFFFFF",
+    "--accent-ink": "#212529",
     "--c1": "#209CEE",
     "--c2": "#92CC41",
     "--c3": "#F7D51D",
@@ -1431,7 +1431,7 @@
     "--mute": "#6B6A66",
     "--line": "#C9C6BF",
     "--accent": "#E5541B",
-    "--accent-ink": "#FFFFFF",
+    "--accent-ink": "#000000",
     "--c1": "#E5541B",
     "--c2": "#2A2A28",
     "--c3": "#8C8A84",
@@ -1919,7 +1919,7 @@
     "--ink": "#3D2C3E",
     "--mute": "#7A6579",
     "--line": "#F2DDEA",
-    "--accent": "#E85D9C",
+    "--accent": "#B8336F",
     "--accent-ink": "#FFFFFF",
     "--c1": "#E85D9C",
     "--c2": "#5BC0A8",
@@ -1975,7 +1975,7 @@
     "--ink": "#3B2A1E",
     "--mute": "#7A6352",
     "--line": "#E6D5BD",
-    "--accent": "#C2622D",
+    "--accent": "#A8501F",
     "--accent-ink": "#FFFFFF",
     "--c1": "#C2622D",
     "--c2": "#1F5F8B",
@@ -2095,7 +2095,8 @@
     "m-subtil"
    ],
    "family": "Minimal et SaaS",
-   "desc": "Le classique propre : Radix, Inter, barre latérale."
+   "desc": "Le classique propre : Radix, Inter, barre latérale.",
+   "tags": "startup produit"
   },
   {
    "name": "Nuit développeur",
@@ -2114,7 +2115,8 @@
     "e-lueur"
    ],
    "family": "Tech et développeur",
-   "desc": "Tokyo Night, Geist, rail d'icônes, lueur."
+   "desc": "Tokyo Night, Geist, rail d'icônes, lueur.",
+   "tags": "dev code sombre"
   },
   {
    "name": "Néo-brutal",
@@ -2132,7 +2134,8 @@
     "m-ressort"
    ],
    "family": "Brutal et expérimental",
-   "desc": "Pervenche, bordures noires, ombres pleines."
+   "desc": "Pervenche, bordures noires, ombres pleines.",
+   "tags": "brutal ombre"
   },
   {
    "name": "Verre pastel",
@@ -2151,7 +2154,8 @@
     "e-aurore"
    ],
    "family": "Ludique et coloré",
-   "desc": "Latte, verre dépoli et aurore."
+   "desc": "Latte, verre dépoli et aurore.",
+   "tags": "glass verre aurore"
   },
   {
    "name": "Rétro 98",
@@ -2169,7 +2173,8 @@
     "m-aucun"
    ],
    "family": "Rétro et nostalgie",
-   "desc": "Fenêtres grises biseautées, bureau sarcelle."
+   "desc": "Fenêtres grises biseautées, bureau sarcelle.",
+   "tags": "windows vintage 90s"
   },
   {
    "name": "Arcade 8 bits",
@@ -2188,7 +2193,8 @@
     "e-crt"
    ],
    "family": "Rétro et nostalgie",
-   "desc": "Pixels, couleurs NES, balayage CRT."
+   "desc": "Pixels, couleurs NES, balayage CRT.",
+   "tags": "jeu pixel retro nintendo"
   },
   {
    "name": "Industriel",
@@ -2207,7 +2213,8 @@
     "e-grille"
    ],
    "family": "Dashboard pro",
-   "desc": "Carbon, Plex, grille technique."
+   "desc": "Carbon, Plex, grille technique.",
+   "tags": "usine ibm technique"
   },
   {
    "name": "Éditorial chaud",
@@ -2226,7 +2233,8 @@
     "e-grain"
    ],
    "family": "Éditorial et print",
-   "desc": "Terre cuite, titres serif, grain."
+   "desc": "Terre cuite, titres serif, grain.",
+   "tags": "blog papier lecture"
   },
   {
    "name": "Anti-design",
@@ -2245,7 +2253,8 @@
     "n-souligne",
     "m-aucun"
    ],
-   "slug": "anti-design"
+   "slug": "anti-design",
+   "tags": "brut html web1 lien texte"
   },
   {
    "name": "Index d'archive",
@@ -2265,7 +2274,8 @@
     "m-subtil",
     "e-grain"
    ],
-   "slug": "archival-index"
+   "slug": "archival-index",
+   "tags": "papier bibliothèque musée fiche catalogue"
   },
   {
    "name": "Bento",
@@ -2284,7 +2294,8 @@
     "n-segment",
     "m-cascade"
    ],
-   "slug": "bento-grid"
+   "slug": "bento-grid",
+   "tags": "tuiles apple grille produit"
   },
   {
    "name": "Blueprint",
@@ -2304,7 +2315,8 @@
     "m-subtil",
     "e-grille"
    ],
-   "slug": "blueprint-technical"
+   "slug": "blueprint-technical",
+   "tags": "plan ingénieur architecture technique bleu"
   },
   {
    "name": "Broadsheet",
@@ -2323,7 +2335,8 @@
     "n-souligne",
     "m-aucun"
    ],
-   "slug": "broadsheet-newspaper"
+   "slug": "broadsheet-newspaper",
+   "tags": "journal presse papier quotidien colonnes"
   },
   {
    "name": "Dieter Rams",
@@ -2342,7 +2355,8 @@
     "n-segment",
     "m-subtil"
    ],
-   "slug": "dieter-rams"
+   "slug": "dieter-rams",
+   "tags": "braun industriel appareil minimal"
   },
   {
    "name": "Magazine",
@@ -2361,7 +2375,8 @@
     "n-souligne",
     "m-subtil"
    ],
-   "slug": "editorial-magazine"
+   "slug": "editorial-magazine",
+   "tags": "presse papier éditorial revue mode"
   },
   {
    "name": "Ma japonais",
@@ -2381,7 +2396,8 @@
     "m-subtil",
     "e-grain"
    ],
-   "slug": "japanese-ma"
+   "slug": "japanese-ma",
+   "tags": "japon zen washi papier calme vide"
   },
   {
    "name": "Memphis",
@@ -2400,7 +2416,8 @@
     "n-pilules",
     "m-ressort"
    ],
-   "slug": "memphis"
+   "slug": "memphis",
+   "tags": "80s pop géométrique enfant fun"
   },
   {
    "name": "Néo-brutalisme",
@@ -2419,7 +2436,8 @@
     "n-pilules",
     "m-ressort"
    ],
-   "slug": "neo-brutalism"
+   "slug": "neo-brutalism",
+   "tags": "brutal gumroad ombre bordure"
   },
   {
    "name": "Quiet SaaS",
@@ -2438,7 +2456,8 @@
     "n-segment",
     "m-subtil"
    ],
-   "slug": "quiet-saas"
+   "slug": "quiet-saas",
+   "tags": "linear startup produit sombre calme"
   },
   {
    "name": "Risograph",
@@ -2458,7 +2477,8 @@
     "m-aucun",
     "e-grain"
    ],
-   "slug": "risograph"
+   "slug": "risograph",
+   "tags": "impression papier affiche fluo print"
   },
   {
    "name": "Solarpunk",
@@ -2477,7 +2497,8 @@
     "n-pilules",
     "m-ressort"
    ],
-   "slug": "solarpunk"
+   "slug": "solarpunk",
+   "tags": "écologie vert nature durable"
   },
   {
    "name": "Suisse international",
@@ -2497,7 +2518,8 @@
     "m-aucun",
     "e-grille"
    ],
-   "slug": "swiss-international"
+   "slug": "swiss-international",
+   "tags": "swiss helvetica grille affiche"
   },
   {
    "name": "Terminal",
@@ -2517,7 +2539,8 @@
     "m-aucun",
     "e-crt"
    ],
-   "slug": "terminal-cli"
+   "slug": "terminal-cli",
+   "tags": "cli code hacker console vert"
   },
   {
    "name": "Wabi-sabi",
@@ -2537,7 +2560,8 @@
     "m-subtil",
     "e-grain"
    ],
-   "slug": "wabi-sabi"
+   "slug": "wabi-sabi",
+   "tags": "artisanal terre papier céramique imparfait"
   },
   {
    "name": "Zellige",
@@ -2556,7 +2580,8 @@
     "n-pilules",
     "m-cascade"
    ],
-   "slug": "zellige-moroccan"
+   "slug": "zellige-moroccan",
+   "tags": "maroc céramique mosaïque marocain artisanat"
   },
   {
    "name": "Zine photocopie",
@@ -2576,7 +2601,8 @@
     "m-aucun",
     "e-grain"
    ],
-   "slug": "zine-photocopy"
+   "slug": "zine-photocopy",
+   "tags": "collage papier punk fanzine photocopie journal"
   },
   {
    "name": "Nord calme",
@@ -2594,7 +2620,8 @@
     "tb-lignes",
     "n-segment",
     "m-subtil"
-   ]
+   ],
+   "tags": "scandinave bleu froid"
   },
   {
    "name": "Dracula pro",
@@ -2613,7 +2640,8 @@
     "n-segment",
     "m-subtil",
     "e-lueur"
-   ]
+   ],
+   "tags": "dev code violet"
   },
   {
    "name": "Mocha cosy",
@@ -2631,7 +2659,8 @@
     "tb-cartes",
     "n-pilules",
     "m-ressort"
-   ]
+   ],
+   "tags": "café chaleureux pastel"
   },
   {
    "name": "Aube rosée",
@@ -2649,7 +2678,8 @@
     "tb-lignes",
     "n-souligne",
     "m-subtil"
-   ]
+   ],
+   "tags": "papier rose doux"
   },
   {
    "name": "Nuit rosée",
@@ -2668,7 +2698,8 @@
     "n-segment",
     "m-subtil",
     "e-aurore"
-   ]
+   ],
+   "tags": "violet nuit"
   },
   {
    "name": "Labo Solarized",
@@ -2686,7 +2717,8 @@
     "tb-zebre",
     "n-souligne",
     "m-subtil"
-   ]
+   ],
+   "tags": "science data recherche"
   },
   {
    "name": "GitHub sobre",
@@ -2704,7 +2736,8 @@
     "tb-lignes",
     "n-souligne",
     "m-subtil"
-   ]
+   ],
+   "tags": "dev code outil"
   },
   {
    "name": "Admin Tabler",
@@ -2722,7 +2755,8 @@
     "tb-zebre",
     "n-souligne",
     "m-subtil"
-   ]
+   ],
+   "tags": "admin back-office crm"
   },
   {
    "name": "Carbon sombre",
@@ -2740,7 +2774,8 @@
     "tb-zebre",
     "n-souligne",
     "m-subtil"
-   ]
+   ],
+   "tags": "ibm industriel entreprise"
   },
   {
    "name": "Verre nuit",
@@ -2759,7 +2794,8 @@
     "n-segment",
     "m-cascade",
     "e-aurore"
-   ]
+   ],
+   "tags": "glass verre aurore"
   },
   {
    "name": "Fintech luxe",
@@ -2777,7 +2813,8 @@
     "tb-lignes",
     "n-souligne",
     "m-subtil"
-   ]
+   ],
+   "tags": "banque finance or premium"
   },
   {
    "name": "Santé rassurante",
@@ -2795,7 +2832,8 @@
     "tb-cartes",
     "n-pilules",
     "m-subtil"
-   ]
+   ],
+   "tags": "médical clinique hôpital santé"
   },
   {
    "name": "Cyberpunk",
@@ -2815,7 +2853,8 @@
     "m-ressort",
     "e-lueur",
     "e-crt"
-   ]
+   ],
+   "tags": "néon futur jeu gaming"
   },
   {
    "name": "Monochrome",
@@ -2833,7 +2872,8 @@
     "tb-lignes",
     "n-souligne",
     "m-subtil"
-   ]
+   ],
+   "tags": "noir blanc portfolio"
   },
   {
    "name": "Pastel kawaii",
@@ -2851,7 +2891,8 @@
     "tb-cartes",
     "n-pilules",
     "m-ressort"
-   ]
+   ],
+   "tags": "mignon enfant japon rose"
   },
   {
    "name": "Forêt nocturne",
@@ -2870,7 +2911,8 @@
     "n-segment",
     "m-subtil",
     "e-grain"
-   ]
+   ],
+   "tags": "nature vert sombre"
   },
   {
    "name": "Désert",
@@ -2888,7 +2930,8 @@
     "tb-lignes",
     "n-pilules",
     "m-cascade"
-   ]
+   ],
+   "tags": "maroc sable voyage tourisme"
   }
  ],
  "families": [

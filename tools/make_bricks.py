@@ -71,7 +71,7 @@ BRICKS = [
         "#1A1B26", "#24283B", "#C0CAF5", "#A9B1D6", "#292E42", "#7AA2F7", "#1A1B26",
         ["#7AA2F7", "#9ECE6A", "#FF9E64", "#BB9AF7"], True),
     pal("solarized", "Solarized Light", "Le classique scientifique, crème et cyan.", "altercation/solarized", "MIT",
-        "#FDF6E3", "#FFFBEF", "#586E75", "#839496", "#E4DDC8", "#268BD2", "#FFFFFF",
+        "#FDF6E3", "#FFFBEF", "#586E75", "#6C7F86", "#E4DDC8", "#1B6AA5", "#FFFFFF",
         ["#268BD2", "#859900", "#B58900", "#D33682"], False, "La surface #FFFBEF et le trait #E4DDC8 sont dérivés de base3/base2."),
     pal("radix", "Radix Slate + Indigo", "Gris neutres précis, accent indigo.", "radix-ui/colors", "MIT",
         "#FCFCFD", "#FFFFFF", "#1C2024", "#60646C", "#E0E1E6", "#3E63DD", "#FFFFFF",
@@ -95,7 +95,7 @@ BRICKS = [
         "#008080", "#C0C0C0", "#000000", "#404040", "#808080", "#000080", "#FFFFFF",
         ["#000080", "#008000", "#808000", "#800080"], False),
     pal("nes", "NES", "Couleurs 8 bits franches.", "nostalgic-css/NES.css", "MIT",
-        "#FFFFFF", "#FFFFFF", "#212529", "#4A4F55", "#212529", "#209CEE", "#FFFFFF",
+        "#FFFFFF", "#FFFFFF", "#212529", "#4A4F55", "#212529", "#209CEE", "#212529",
         ["#209CEE", "#92CC41", "#F7D51D", "#E76E55"], False),
     pal("terre", "Terre cuite", "Ocres et vert sauge, chaleureux.", "nexus", "maison",
         "#F3EEE6", "#FBF8F3", "#2B241D", "#76695B", "#DDD3C4", "#B5552B", "#FFFFFF",
@@ -225,7 +225,7 @@ BRICKS += [
     mp("p-bento", "Bento", "Pierre claire, tuiles blanches, bleu vif.", "#F5F5F4", "#FFFFFF", "#0C0A09", "#57534E", "#E7E5E4", "#2563EB", "#FFFFFF", ["#2563EB", "#16A34A", "#F59E0B", "#DB2777"], slug="bento-grid"),
     mp("p-blueprint", "Blueprint", "Bleu de plan, traits clairs, jaune repère.", "#0F3460", "#123D6E", "#E6F0FF", "#B4C8E6", "#2A5286", "#FFD166", "#0F3460", ["#FFD166", "#7FDBFF", "#FF8FA3", "#B5E48C"], True, slug="blueprint-technical"),
     mp("p-broadsheet", "Broadsheet", "Papier journal, filets noirs, rouge sang.", "#F2EFE8", "#F7F5EF", "#151515", "#555049", "#151515", "#8B0000", "#FFFFFF", ["#151515", "#8B0000", "#6B6B6B", "#B08D57"], slug="broadsheet-newspaper"),
-    mp("p-rams", "Dieter Rams", "Gris appareil, orange bouton.", "#E9E7E2", "#F6F5F2", "#2A2A28", "#6B6A66", "#C9C6BF", "#E5541B", "#FFFFFF", ["#E5541B", "#2A2A28", "#8C8A84", "#3F7F6E"], slug="dieter-rams"),
+    mp("p-rams", "Dieter Rams", "Gris appareil, orange bouton.", "#E9E7E2", "#F6F5F2", "#2A2A28", "#6B6A66", "#C9C6BF", "#E5541B", "#000000", ["#E5541B", "#2A2A28", "#8C8A84", "#3F7F6E"], slug="dieter-rams"),
     mp("p-magazine", "Magazine", "Crème éditorial, bordeaux.", "#FBF8F3", "#FFFFFF", "#1B1A17", "#6F6A60", "#E6E0D5", "#9B2C2C", "#FFFFFF", ["#9B2C2C", "#2C5282", "#B7791F", "#2F855A"], slug="editorial-magazine"),
     mp("p-ma", "Ma japonais", "Washi, encre, vermillon discret.", "#F3EFE7", "#F8F5EF", "#2B2A27", "#8A8478", "#DDD6C8", "#B7472A", "#FFFFFF", ["#B7472A", "#4A6B5D", "#B8973D", "#5D5A7A"], slug="japanese-ma"),
     mp("p-memphis", "Memphis", "Pastels pop et primaires.", "#FFF6E9", "#FFFFFF", "#1A1A1A", "#4A4A4A", "#1A1A1A", "#FF8FAB", "#1A1A1A", ["#3A86FF", "#FFD23F", "#3BCEAC", "#FF8FAB"], slug="memphis"),
@@ -242,9 +242,9 @@ BRICKS += [
     mp("p-sante", "Santé douce", "Blanc menthe, sarcelle rassurante.", "#F4F8F7", "#FFFFFF", "#12302C", "#4D6461", "#D9E5E2", "#0F766E", "#FFFFFF", ["#0F766E", "#3B82F6", "#F59E0B", "#E11D48"]),
     mp("p-cyber", "Cyberpunk", "Nuit violette, magenta et cyan néon.", "#0A0A12", "#12121E", "#D1F7FF", "#8FA8B8", "#23233A", "#FF2A6D", "#0A0A12", ["#05D9E8", "#FF2A6D", "#F9C80E", "#7B61FF"], True),
     mp("p-mono", "Monochrome", "Noir et blanc stricts, un seul gris.", "#FAFAFA", "#FFFFFF", "#111111", "#666666", "#E5E5E5", "#111111", "#FFFFFF", ["#111111", "#555555", "#999999", "#CCCCCC"]),
-    mp("p-kawaii", "Pastel kawaii", "Barbe à papa, menthe, lavande.", "#FFF7FB", "#FFFFFF", "#3D2C3E", "#7A6579", "#F2DDEA", "#E85D9C", "#FFFFFF", ["#E85D9C", "#5BC0A8", "#9B8CF2", "#F7B267"]),
+    mp("p-kawaii", "Pastel kawaii", "Barbe à papa, menthe, lavande.", "#FFF7FB", "#FFFFFF", "#3D2C3E", "#7A6579", "#F2DDEA", "#B8336F", "#FFFFFF", ["#E85D9C", "#5BC0A8", "#9B8CF2", "#F7B267"]),
     mp("p-foret", "Forêt nocturne", "Vert sapin, mousse et ambre.", "#0F1A14", "#16241C", "#E3EDE4", "#9DB3A3", "#25382C", "#7BC47F", "#0F1A14", ["#7BC47F", "#E0B354", "#6FB1C9", "#D97B66"], True),
-    mp("p-sable", "Désert", "Sable, ocre et bleu de Fès.", "#F5EBDC", "#FBF4E9", "#3B2A1E", "#7A6352", "#E6D5BD", "#C2622D", "#FFFFFF", ["#C2622D", "#1F5F8B", "#D9A441", "#6E8B5E"]),
+    mp("p-sable", "Désert", "Sable, ocre et bleu de Fès.", "#F5EBDC", "#FBF4E9", "#3B2A1E", "#7A6352", "#E6D5BD", "#A8501F", "#FFFFFF", ["#C2622D", "#1F5F8B", "#D9A441", "#6E8B5E"]),
 
     # ---------- typographies supplémentaires
     {"id": "t-swiss", "cat": "typo", "name": "Grotesque suisse", "desc": "Helvetica, serrée, alignée à gauche.", "src": {"repo": "nexus", "license": "maison"},
@@ -328,6 +328,9 @@ DESC_PRESET = {"SaaS sobre": "Le classique propre : Radix, Inter, barre latéral
                "Industriel": "Carbon, Plex, grille technique.", "Éditorial chaud": "Terre cuite, titres serif, grain."}
 
 
+TAGS = {'Anti-design': 'brut html web1 lien texte', "Index d'archive": 'papier bibliothèque musée fiche catalogue', 'Bento': 'tuiles apple grille produit', 'Blueprint': 'plan ingénieur architecture technique bleu', 'Broadsheet': 'journal presse papier quotidien colonnes', 'Dieter Rams': 'braun industriel appareil minimal', 'Magazine': 'presse papier éditorial revue mode', 'Ma japonais': 'japon zen washi papier calme vide', 'Memphis': '80s pop géométrique enfant fun', 'Néo-brutalisme': 'brutal gumroad ombre bordure', 'Quiet SaaS': 'linear startup produit sombre calme', 'Risograph': 'impression papier affiche fluo print', 'Solarpunk': 'écologie vert nature durable', 'Suisse international': 'swiss helvetica grille affiche', 'Terminal': 'cli code hacker console vert', 'Wabi-sabi': 'artisanal terre papier céramique imparfait', 'Zellige': 'maroc céramique mosaïque marocain artisanat', 'Zine photocopie': 'collage papier punk fanzine photocopie journal', 'Nord calme': 'scandinave bleu froid', 'Dracula pro': 'dev code violet', 'Mocha cosy': 'café chaleureux pastel', 'Aube rosée': 'papier rose doux', 'Nuit rosée': 'violet nuit', 'Labo Solarized': 'science data recherche', 'GitHub sobre': 'dev code outil', 'Admin Tabler': 'admin back-office crm', 'Carbon sombre': 'ibm industriel entreprise', 'Verre nuit': 'glass verre aurore', 'Fintech luxe': 'banque finance or premium', 'Santé rassurante': 'médical clinique hôpital santé', 'Cyberpunk': 'néon futur jeu gaming', 'Monochrome': 'noir blanc portfolio', 'Pastel kawaii': 'mignon enfant japon rose', 'Forêt nocturne': 'nature vert sombre', 'Désert': 'maroc sable voyage tourisme', 'SaaS sobre': 'startup produit', 'Nuit développeur': 'dev code sombre', 'Néo-brutal': 'brutal ombre', 'Verre pastel': 'glass verre aurore', 'Rétro 98': 'windows vintage 90s', 'Arcade 8 bits': 'jeu pixel retro nintendo', 'Industriel': 'usine ibm technique', 'Éditorial chaud': 'blog papier lecture'}
+
+
 def main():
     ids = {b["id"] for b in BRICKS}
     assert len(ids) == len(BRICKS), "id en double"
@@ -337,6 +340,8 @@ def main():
         assert p["family"] in FAMILIES, p
         singles = [BK["cat"] for BK in BRICKS if BK["id"] in p["bricks"] and BK["cat"] != "effets"]
         assert len(singles) == len(set(singles)), ("deux briques de la même catégorie", p["name"])
+    for p in rep:
+        p["tags"] = TAGS.get(p["name"], "")
     names = [p["name"] for p in rep]
     assert len(names) == len(set(names)), "nom en double"
     out = {"cats": [{"key": k, "name": n, "single": s, "help": h} for k, n, s, h in CATS], "bricks": BRICKS,

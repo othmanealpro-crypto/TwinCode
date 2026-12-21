@@ -117,7 +117,7 @@ let lgFilter='';
 let lgMode=(()=>{try{return localStorage.getItem('nexus-lgmode')||'repertoire'}catch(e){return 'repertoire'}})(),repFam='',repTone='',repQ='';
 function lgSwitch(){const t=el('div','lg-mode');t.setAttribute('role','tablist');[['repertoire','Répertoire ('+LG.presets.length+' styles)'],['composer','Composer']].forEach(([k,l])=>{const b=el('button',null,l);b.setAttribute('role','tab');b.setAttribute('aria-selected',lgMode===k);b.addEventListener('click',()=>{lgMode=k;try{localStorage.setItem('nexus-lgmode',k)}catch(e){}lego(true)});t.append(b)});return t}
 function styleVars(ids){const v={},attr={};ids.map(id=>BK[id]).filter(Boolean).forEach(b=>{Object.assign(v,b.vars||{});if(b.attr&&b.cat!=='effets')attr[b.cat]=b.attr});return {v,attr}}
-function contrastOK(ids){const {v}=styleVars(ids);return !v['--ink']||ratio(v['--ink'],v['--surface']||v['--bg'])>=4.5}
+function contrastOK(ids){const {v}=styleVars(ids);if(!v['--ink'])return true;return ratio(v['--ink'],v['--surface']||v['--bg'])>=4.5&&ratio(v['--mute'],v['--surface']||v['--bg'])>=3&&ratio(v['--accent'],v['--accent-ink'])>=4.5}
 function thumb(p){const {v,attr}=styleVars(p.bricks);const m=el('div','pv pvm');for(const k in v)m.style.setProperty(k,v[k]);for(const k in attr)m.dataset[k]=attr[k];
  p.bricks.filter(id=>BK[id]&&BK[id].cat==='effets').forEach(id=>m.classList.add('fx-'+BK[id].attr));
  const c=el('div','pv-card');c.append(el('b','pvm-aa','Aa'),el('span','pvm-t',p.name));const sw=el('div','pvm-sw');['--c1','--c2','--c3','--c4'].forEach(k=>{const i=el('i');i.style.background='var('+k+')';sw.append(i)});
@@ -128,13 +128,13 @@ function repertoire(w){const P=LG.presets;const bar=el('div','rep-bar');const q=
  const grid=el('div','rep-grid');const fill=()=>{grid.replaceChildren();const f=repQ.toLowerCase();let i=0;
   P.forEach((p,pi)=>{const pal=p.bricks.map(id=>BK[id]).find(b=>b&&b.cat==='palette');const dark=pal&&(pal.tags||[]).includes('sombre');
    if(repFam&&p.family!==repFam)return;if(repTone&&(repTone==='sombre')!==!!dark)return;
-   const hay=(p.name+' '+p.family+' '+p.desc+' '+p.bricks.map(id=>BK[id]?BK[id].name:'').join(' ')+(dark?' sombre':' clair')).toLowerCase();if(f&&!hay.includes(f))return;
-   const k=el('article','rep-card');k.style.setProperty('--i',Math.min(i++,18));k.append(thumb(p));const body=el('div','rep-body');const h=el('div','ptop');h.append(el('h3',null,p.name));const ok=contrastOK(p.bricks);const bd=el('span','hb '+(ok?'ok':'mid'),ok?'AA':'contraste');bd.title=ok?'Texte lisible : contraste ≥ 4,5:1':'Contraste du texte sous 4,5:1, à vérifier';h.append(bd);
+   const hay=(p.name+' '+p.family+' '+p.desc+' '+(p.tags||'')+' '+p.bricks.map(id=>BK[id]?BK[id].name:'').join(' ')+(dark?' sombre':' clair')).toLowerCase();if(f&&!hay.includes(f))return;
+   const k=el('article','rep-card');k.style.setProperty('--i',Math.min(i++,18));k.append(thumb(p));const body=el('div','rep-body');const h=el('div','ptop');h.append(el('h3',null,p.name));const ok=contrastOK(p.bricks);const bd=el('span','hb '+(ok?'ok':'mid'),ok?'AA':'contraste');bd.title=ok?'Texte et bouton principal lisibles : contraste ≥ 4,5:1':'Contraste du texte ou du bouton principal sous 4,5:1, à vérifier';h.append(bd);
    body.append(h,el('p','pm',p.family+(dark?' · sombre':' · clair')),el('p','rep-desc',p.desc||''));
    const srcs=[...new Set(p.bricks.map(id=>BK[id]).filter(b=>b&&b.src&&b.src.repo!=='nexus').map(b=>b.src.repo))];if(srcs.length)body.append(el('p','rep-src','Sources : '+srcs.join(', ')));
    const a=el('div','pact');const use=el('button','go','Utiliser ce style');use.addEventListener('click',()=>{combo={name:p.name,bricks:[...p.bricks]};saveCur();lgMode='composer';try{localStorage.setItem('nexus-lgmode','composer')}catch(e){}lego(true);$('styles').scrollTop=0;toast('« '+p.name+' » chargé : change les briques que tu veux')});a.append(use);
    const cp=el('button',null,'Copier pour Claude');cp.addEventListener('click',async()=>{const keep2=combo;combo={name:p.name,bricks:[...p.bricks]};const t=prompt();combo=keep2;try{await navigator.clipboard.writeText(t);toast('Consigne « '+p.name+' » copiée')}catch(e){toast('Copie impossible ici')}});a.append(cp);
-   if(p.slug){const st=D.styles.find(x=>x.slug===p.slug);if(st){const fi=el('button',null,'Fiche');fi.addEventListener('click',()=>{sub='styles';styleOne(st)});a.append(fi)}}
+   if(p.slug){const st=D.styles.find(x=>x.slug===p.slug);if(st){const fi=el('button',null,'Fiche');fi.addEventListener('click',()=>{styleOne(st,'rep')});a.append(fi)}}
    body.append(a);k.append(body);grid.append(k)});
   if(!grid.children.length)grid.append(el('p','empty','Aucun style ne correspond. Change la famille ou efface la recherche.'));enter($('v-styles'))};
  q.addEventListener('input',()=>{repQ=q.value;fill()});w.append(bar,fams,grid);fill()}
