@@ -171,17 +171,37 @@ hub built from three public repositories:
 
 ## FAQ
 
-**Does it work without Ollama?** Yes: Ollama if running, else fastembed, else LSA, fully offline.
+<details>
+<summary><b>Does it work without Ollama?</b></summary>
 
-**Private repositories?** Add them as local folders (`nexus add . --local`): read in place, never
+Yes: Ollama if running, else fastembed, else LSA, fully offline.
+</details>
+
+<details>
+<summary><b>Private repositories?</b></summary>
+
+Add them as local folders (`nexus add . --local`): read in place, never
 copied. As `repo`, `nexus sync` clones them with your usual git credentials.
+</details>
 
-**Does it use tokens?** Nox itself calls no language model: graphify runs without an LLM and
+<details>
+<summary><b>Does it use tokens?</b></summary>
+
+Nox itself calls no language model: graphify runs without an LLM and
 embeddings are local. The skill has Claude run a few `nexus` commands and read their output.
+</details>
 
-**Windows?** Use WSL. Not tested natively on Windows.
+<details>
+<summary><b>Windows?</b></summary>
 
-**Without Claude Code?** Yes, the CLI and the interface work on their own.
+Use WSL. Not tested natively on Windows.
+</details>
+
+<details>
+<summary><b>Without Claude Code?</b></summary>
+
+Yes, the CLI and the interface work on their own.
+</details>
 
 ---
 
