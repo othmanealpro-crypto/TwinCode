@@ -344,7 +344,7 @@ function suivi(){const w=$('suivi');w.replaceChildren();const C=D.cards,F=D.symb
  // tuiles avec évolution
  [['projects','projets suivis',true],['methods','méthodes indexées',true],['health','santé moyenne du hub',true],['todo','améliorations à faire',false]].forEach(([k,t,good])=>{const d=el('div','tile');d.append(el('b',null,fmt(now[k])+(k==='health'?'/100':'')),el('span',null,t));const dl=delta(k,good);if(dl){const e=el('em','dl '+dl.c,dl.t+' depuis ta dernière visite');d.append(e)}g.append(d)});
  // activité sur 12 mois
- const act=el('div','panel span8');act.append(el('h2',null,'Activité sur 12 mois'),el('p','sub','Projets dont le dernier commit tombe dans chaque mois'));
+ const act=el('div','panel span8');act.append(el('h2',null,'Activité sur 12 mois'),el('p','sub','Projets selon leur dernière modification : dernier commit git, sinon date du fichier modifié le plus récemment'));
  const months=[];const t0=new Date();for(let i=11;i>=0;i--){const d=new Date(t0.getFullYear(),t0.getMonth()-i,1);months.push({k:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),l:d.toLocaleDateString('fr-FR',{month:'short'}).replace('.',''),n:[]})}
  C.forEach(c=>{if(!c.last)return;const m=months.find(x=>x.k===c.last.slice(0,7));if(m)m.n.push(c.name)});
  const mx=Math.max(1,...months.map(m=>m.n.length)),Wd=720,Hd=170,P=22,bw=(Wd-2*P)/12;const svg=sv('svg',{viewBox:'0 0 '+Wd+' '+Hd,role:'img','aria-label':'Projets actifs par mois'});svg.classList.add('mbar');
@@ -363,7 +363,7 @@ function suivi(){const w=$('suivi');w.replaceChildren();const C=D.cards,F=D.symb
  const tx=sv('text',{x:60,y:66,'text-anchor':'middle','font-size':22,'font-weight':650,fill:'currentColor'});tx.textContent=Math.round(pct*100)+' %';s2.append(tx);const lg=el('div','legend2');const kinds={};D.improvements.forEach(c=>{kinds[c.kind]=kinds[c.kind]||[0,0];kinds[c.kind][1]++;if(DONE.has(c.id))kinds[c.kind][0]++});
  Object.entries(kinds).forEach(([k,[a,b]])=>{const r=el('span');r.append(document.createTextNode(k),el('em',null,a+' / '+b));lg.append(r)});const ring=el('div','ring');ring.append(s2,lg);pr.append(ring);g.append(pr);
  // activité récente
- const ar=el('div','panel span4');ar.append(el('h2',null,'Activité récente'),el('p','sub','Dernier commit, du plus récent au plus ancien'));const tl=el('div','tl');
+ const ar=el('div','panel span4');ar.append(el('h2',null,'Activité récente'),el('p','sub','Dernière modification, du plus récent au plus ancien'));const tl=el('div','tl');
  C.filter(c=>c.last).sort((a,b)=>b.last.localeCompare(a.last)).slice(0,6).forEach(c=>{const r=el('div','prow');r.tabIndex=0;const n=el('div','pn');const dt=el('i','dotlang');dt.style.background=LANGC[Object.keys(c.languages)[0]]||'#999';n.append(dt,document.createTextNode(c.name));r.append(n,el('span','pm',ago(c.last)));r.addEventListener('click',()=>{show('circuits');$('circ').value=c.name;loadCircuit()});tl.append(r)});
  if(!tl.children.length)tl.append(el('p','pm','Pas de dates : les projets ne sont pas des dépôts git.'));ar.append(tl);g.append(ar);
  // à reprendre

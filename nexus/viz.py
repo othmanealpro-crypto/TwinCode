@@ -106,11 +106,16 @@ function render(){
 }
 // Les neurones se placent une fois (calcul hors écran), puis la physique s'arrête : plus rien ne bouge tout seul.
 // Tu peux déplacer un neurone à la main ; « Réorganiser » relance le placement.
-function settle(){const big=nodes.length>300;
+function settle(){const n=nodes.length,big=n>300,huge=n>900;
+ if(huge){// gros circuit : on pré-place chaque sous-système sur une spirale, puis quelques itérations suffisent
+  const grp={};nodes.forEach(x=>{const k=x.color&&x.color.background||'';(grp[k]=grp[k]||[]).push(x.id)});const G=Object.values(grp).sort((a,b)=>b.length-a.length);let ang=0,rad=0;const upd=[];
+  G.forEach((ids,gi)=>{const r=18*Math.sqrt(ids.length)+30;rad+=gi?r*1.1:0;ang+=gi?(r*2.2)/Math.max(rad,1):0;const cx=Math.cos(ang)*rad,cy=Math.sin(ang)*rad;
+   ids.forEach((id,j)=>{const a=j*2.399963,d=12*Math.sqrt(j);upd.push({id,x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d})})});nodes.update(upd);
+  net.setOptions({physics:{enabled:false}});setTimeout(()=>net.fit({animation:false}),30);return}
  net.setOptions({physics:{enabled:true,solver:'forceAtlas2Based',forceAtlas2Based:{gravitationalConstant:mode==='overview'?-140:-45,centralGravity:mode==='overview'?.02:.012,springLength:mode==='overview'?220:80,springConstant:.06,damping:.7,avoidOverlap:.6},
-  stabilization:{enabled:true,iterations:big?220:500,updateInterval:50,fit:true},minVelocity:1.2,maxVelocity:40}});
+  stabilization:{enabled:true,iterations:big?160:500,updateInterval:50,fit:true},minVelocity:1.2,maxVelocity:40}});
  net.once('stabilizationIterationsDone',()=>{net.setOptions({physics:{enabled:false}});net.fit({animation:{duration:350,easingFunction:'easeOutQuad'}})});
- net.stabilize(big?220:500);
+ net.stabilize(big?160:500);
 }
 $('relayout').addEventListener('click',settle);$('refit').addEventListener('click',()=>net.fit({animation:{duration:350}}));
 function intro(t){det.replaceChildren();const p=document.createElement('p');p.className='meta';p.textContent=t;det.append(p)}

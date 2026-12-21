@@ -33,6 +33,17 @@ def _readme_intro(root: Path) -> str:
     return ""
 
 
+def _mtime(pr: Path, files) -> str:
+    import datetime
+    best = 0.0
+    for f in files:
+        try:
+            best = max(best, (pr / f).stat().st_mtime)
+        except OSError:
+            pass
+    return datetime.date.fromtimestamp(best).isoformat() if best else ""
+
+
 def collect(root: Path, ix: Index) -> dict:
     _, projects = cfgmod.load(root)
     S = ix.symbols
@@ -59,13 +70,16 @@ def collect(root: Path, ix: Index) -> dict:
         pr = project_root(root, p)
         stack = detect_stack(pr) if pr.exists() else {"languages": [], "keywords": []}
         last = _git(pr, "log", "-1", "--format=%cs") if pr.exists() else ""
+        src = "git" if last else ""
+        if not last and pr.exists():  # pas de git : date du fichier indexé modifié le plus récemment
+            last, src = _mtime(pr, {s["file"] for s in syms}), "fichiers"
         comm = Counter(s.get("community") or s["file"].rsplit("/", 1)[-1] for s in funcs)
         hubs = sorted(ids, key=lambda i: -fan_in[i])[:6]
         url = f"https://github.com/{p.repo}" if p.repo and "://" not in p.repo else (p.repo or "")
         cards.append({
             "name": p.name, "url": url, "tags": list(p.tags), "intro": _readme_intro(pr) if pr.exists() else "",
             "languages": dict(Counter(s["lang"] for s in syms).most_common()),
-            "stack": stack.get("keywords", []), "last": last,
+            "stack": stack.get("keywords", []), "last": last, "lastSrc": src,
             "files": len({s["file"] for s in syms}), "methods": len(funcs),
             "classes": sum(1 for s in syms if s["kind"] == "class"),
             "lines": sum(s["lines"] for s in syms if s["kind"] != "class"),
