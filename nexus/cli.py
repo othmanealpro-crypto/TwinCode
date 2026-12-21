@@ -278,7 +278,10 @@ def cmd_add(a):
     block = "\n[[project]]\n" + "".join(f'{k} = "{v}"\n' for k, v in entry.items())
     if a.tags:
         block += f"tags = {json.dumps(a.tags.split(','))}\n"
-    with open(root / "nexus.toml", "a") as f:
+    cfg = root / "nexus.toml"
+    if not cfg.exists() and (root / "nexus.example.toml").exists():
+        cfg.write_text((root / "nexus.example.toml").read_text())
+    with open(cfg, "a") as f:
         f.write(block)
     print(f"Ajouté : {entry}")
     if not a.no_index:
@@ -290,7 +293,8 @@ def cmd_add(a):
 
 def cmd_styles(a):
     root = _root(a)
-    sd = root / "styles"
+    from .app import _styles_dir
+    sd = _styles_dir(root)
     files = sorted(sd.glob("*.md"))
     files = [f for f in files if f.name not in ("README.md", "INDEX.md", "boutons.md")]
     if a.name:

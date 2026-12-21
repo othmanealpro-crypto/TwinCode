@@ -1,0 +1,35 @@
+# Configuration de ton hub Nexus. Copie ce fichier en `nexus.toml` (install.sh le fait pour toi).
+# `nexus.toml` reste sur ta machine : il est ignoré par git.
+#
+# Liste des projets reliés par le hub.
+# `repo` = dépôt GitHub (owner/nom ou URL), `path` = dossier local (prioritaire).
+# Ajoute un projet avec `nexus add <dossier|owner/repo>` ou à la main.
+
+[settings.embeddings]
+# auto : Ollama s'il tourne (modèle ci-dessous), sinon fastembed s'il est installé, sinon LSA (hors ligne).
+backend = "auto"
+ollama_model = "nomic-embed-text"
+fastembed_model = "BAAI/bge-small-en-v1.5"
+
+[settings.structure]
+# auto : graphify s'il est installé (pip install graphifyy), sinon l'extracteur intégré. Valeurs : auto | graphify | builtin
+engine = "auto"
+# graphify écrit un dossier graphify-out/ dans le projet. Pour les projets en `path` local, mets true pour l'autoriser.
+graphify_in_local_folders = false
+
+[settings.graph]
+neighbors = 6        # voisins sémantiques gardés par méthode
+# threshold = 0.75   # similarité minimale (par défaut 0.55 en LSA, 0.75 sinon)
+
+# Exemples : décommente et adapte, ou utilise `nexus add` depuis le dossier d'un projet.
+#
+# [[project]]
+# name = "mon-api"
+# repo = "mon-compte/mon-api"          # cloné dans workspace/ par `nexus sync`
+# tags = ["python", "fastapi"]
+#
+# [[project]]
+# name = "mon-app"
+# path = "~/code/mon-app"              # dossier local, jamais copié
+# tags = ["flutter", "supabase"]
+# skip = ["generated", "assets"]       # dossiers à ignorer

@@ -19,9 +19,15 @@ from urllib.parse import parse_qs, urlparse
 from .index import Index
 
 
+
+def _styles_dir(root: Path) -> Path:
+    """Le répertoire de styles du hub, sinon celui livré avec Nexus."""
+    d = root / "styles"
+    return d if d.exists() else Path(__file__).resolve().parent.parent / "styles"
+
 def _styles(root: Path) -> list[dict]:
     out = []
-    for f in sorted((root / "styles").glob("*.md")):
+    for f in sorted((_styles_dir(root)).glob("*.md")):
         if f.name in ("README.md", "INDEX.md", "boutons.md"):
             continue
         txt = f.read_text()
@@ -76,11 +82,11 @@ def collect(root: Path, ix: Index) -> dict:
                     if S[a]["project"] != S[b]["project"] and not (S[a].get("reference") or S[b].get("reference")))
     circuits = sorted(p.stem for p in (root / "reports" / "circuits").glob("*.html"))
     report = (root / "reports" / "latest.md").read_text() if (root / "reports" / "latest.md").exists() else ""
-    kfile = root / "styles" / "bricks.json"
+    kfile = _styles_dir(root) / "bricks.json"
     bricks = json.loads(kfile.read_text()) if kfile.exists() else {"cats": [], "bricks": [], "presets": []}
-    bfile = root / "styles" / "buttons.json"
+    bfile = _styles_dir(root) / "buttons.json"
     buttons = json.loads(bfile.read_text()) if bfile.exists() else []
-    guide = (root / "styles" / "README.md").read_text() if (root / "styles" / "README.md").exists() else ""
+    guide = (_styles_dir(root) / "README.md").read_text() if (_styles_dir(root) / "README.md").exists() else ""
     from .report import candidates
     from .dashboard import collect as dash_collect
     try:

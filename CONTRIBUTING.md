@@ -1,0 +1,60 @@
+# Contribuer
+
+Merci de ton intérêt. Nexus est petit et sans dépendance lourde : numpy et scikit-learn
+seulement, le reste est facultatif. Garde-le comme ça.
+
+## Mettre en place
+
+```bash
+git clone https://github.com/othmanealpro-crypto/project-nexus
+cd project-nexus
+python3.12 -m venv .venv
+.venv/bin/pip install -e . pytest
+.venv/bin/python -m pytest -q
+```
+
+Pour essayer l'interface sur un hub de test sans toucher au tien :
+
+```bash
+mkdir -p /tmp/demo && cp nexus.example.toml /tmp/demo/nexus.toml
+# ajoute 2 ou 3 dépôts publics dans /tmp/demo/nexus.toml, puis :
+nexus --home /tmp/demo index
+nexus --home /tmp/demo serve
+```
+
+## Où est quoi
+
+| Fichier | Rôle |
+|---|---|
+| `nexus/cli.py` | Les commandes |
+| `nexus/config.py` | Lecture de `nexus.toml` et `references.toml` |
+| `nexus/extract.py` | Découpage en méthodes et classes |
+| `nexus/graphify_bridge.py` | Pont vers graphify |
+| `nexus/embed.py` | Embeddings : Ollama, fastembed, LSA |
+| `nexus/index.py` | Construction de l'index et des liens |
+| `nexus/architecture.py` | Analyse d'architecture (une fonction `_scan_<langage>` par langage) |
+| `nexus/report.py` | Rapport d'amélioration |
+| `nexus/viz.py`, `nexus/dashboard.py` | Graphe, circuits, tableau de bord |
+| `nexus/app.py`, `nexus/assets/` | Interface unique et serveur local |
+| `styles/` | Fiches de styles, briques et boutons de l'atelier |
+| `skill/project-nexus/SKILL.md` | Le skill Claude Code |
+
+## Proposer un changement
+
+1. Ouvre d'abord une issue pour un gros changement.
+2. Une PR = un sujet. Le plus petit changement qui règle le problème.
+3. Ajoute un test. Pour l'analyse d'architecture, une petite fixture dans
+   `tests/fixtures/archi/<cas>/` (quelques fichiers suffisent) et un test dans
+   `tests/test_architecture.py` qui vérifie les routes, tables et liaisons attendues.
+4. `pytest -q` doit passer. La CI le lance sur Python 3.11, 3.12 et 3.13.
+
+## Règles
+
+- **Jamais de code privé** dans une issue, une PR ou une fixture : réduis le cas à quelques
+  lignes inventées.
+- **Ne commite jamais** `nexus.toml`, `references.toml`, `data/`, `reports/` ni `workspace/`.
+  Ils sont dans le `.gitignore` : si `git status` les montre, quelque chose ne va pas.
+- **Les secrets** : l'analyse ne doit jamais lire un `.env` ni recopier une URL de connexion.
+  Un test le vérifie, garde-le vert.
+- **Les briques de style** citent leur dépôt source et leur licence.
+- L'interface est en français. Les textes visibles s'écrivent comme on parle, sans jargon.

@@ -65,7 +65,7 @@ DEPS = {
     "sqlite3": ("SQLite", "db"), "better-sqlite3": ("SQLite", "db"), "typeorm": ("TypeORM", "db"), "sequelize": ("Sequelize", "db"),
     "drizzle-orm": ("Drizzle", "db"), "@react-native-async-storage/async-storage": ("AsyncStorage", "db"), "expo-sqlite": ("SQLite (Expo)", "db"),
     "sqlalchemy": ("SQLAlchemy", "db"), "SQLAlchemy": ("SQLAlchemy", "db"), "sqlmodel": ("SQLModel", "db"), "psycopg2": ("PostgreSQL", "db"),
-    "psycopg2-binary": ("PostgreSQL", "db"), "pymongo": ("MongoDB", "db"), "pymysql": ("MySQL", "db"), "mysql-connector-python": ("MySQL", "db"),
+    "psycopg2-binary": ("PostgreSQL", "db"), "psycopg": ("PostgreSQL", "db"), "asyncpg": ("PostgreSQL", "db"), "pymongo": ("MongoDB", "db"), "pymysql": ("MySQL", "db"), "mysql-connector-python": ("MySQL", "db"),
     "faiss-cpu": ("FAISS (index vectoriel)", "db"), "faiss": ("FAISS (index vectoriel)", "db"), "chromadb": ("Chroma (index vectoriel)", "db"),
     "spring-boot-starter-data-jpa": ("JPA / Hibernate", "db"), "mysql-connector-java": ("MySQL", "db"), "mysql-connector-j": ("MySQL", "db"),
     "postgresql": ("PostgreSQL", "db"), "h2": ("H2", "db"), "spring-boot-starter-data-mongodb": ("MongoDB", "db"),
@@ -257,7 +257,7 @@ def _scan_manifest(A: Arch, f: Path, txt: str):
     elif n == "requirements.txt":
         deps = {re.split(r"[<>=\[; ~!]", l.strip())[0] for l in txt.splitlines() if l.strip() and not l.lstrip().startswith("#")}
     elif n == "pyproject.toml":
-        deps = set(re.findall(r"^\s*[\"']?([A-Za-z0-9_.\-]+)\s*[<>=~\"']", txt, re.M))
+        deps = set(re.findall(r"^\s*[\"']?([A-Za-z0-9_.\-]+)\s*[<>=~\"'\[]", txt, re.M))
     if any(d.startswith("spring-boot-starter") for d in deps):
         A.stack["back"].add("Spring Boot")
     for d in deps:
@@ -485,7 +485,7 @@ def _scan_java(A: Arch, rel: str, txt: str, group: str, known: dict):
         layer, typ = "api", "contrôleur"
     elif "FeignClient" in ann:
         layer, typ = "service", "client HTTP (Feign)"
-    elif "Repository" in ann or re.search(r"extends\s+(Jpa|Crud|PagingAndSorting|Mongo|Reactive\w*|List\w*)Repository", txt):
+    elif "Repository" in ann or re.search(r"extends\s+\w*Repository\s*<", txt):
         layer, typ = "data", "repository"
     elif "Entity" in ann or "Document" in ann:
         layer, typ = "data", "entité"
@@ -583,7 +583,7 @@ DJ_PATH = re.compile(r"\b(?:re_)?path\(\s*r?['\"]([^'\"]*)['\"]\s*,\s*([\w.]+)")
 def _scan_python(A: Arch, rel: str, txt: str, group: str):
     low = rel.lower()
     stem = Path(rel).stem
-    if "/migrations/" in "/" + low or stem.startswith("test_") or "/tests/" in "/" + low:
+    if "/migrations/" in "/" + low or "/alembic/" in "/" + low or stem.startswith("test_") or "/tests/" in "/" + low:
         return None
     hs = []  # serveur http.server : routes lues dans do_GET / do_POST
     if re.search(r"BaseHTTPRequestHandler|SimpleHTTPRequestHandler", txt) and re.search(r"def\s+do_(GET|POST|PUT|DELETE|PATCH)", txt):
@@ -596,7 +596,7 @@ def _scan_python(A: Arch, rel: str, txt: str, group: str):
                 hs.append((verb, m.group(2), "startswith" in m.group(1), m.start()))
     routes = list(PY_ROUTE.finditer(txt))
     is_ui = bool(re.search(r"^\s*import\s+(streamlit|gradio)|^\s*from\s+(streamlit|gradio)", txt, re.M)) or "tkinter" in txt[:3000] or "PyQt" in txt[:3000]
-    models_sa = list(re.finditer(r"^class\s+(\w+)\(([^)]*(?:\bBase\b|\bdb\.Model\b|SQLModel\s*,\s*table\s*=\s*True)[^)]*)\):", txt, re.M))
+    models_sa = list(re.finditer(r"^class\s+(\w+)\(([^)]*(?:\bBase\b|\bdb\.Model\b|table\s*=\s*True)[^)]*)\):", txt, re.M))
     models_dj = list(re.finditer(r"^class\s+(\w+)\(([^)]*models\.Model[^)]*)\):", txt, re.M))
     pyd = re.findall(r"^class\s+(\w+)\(\s*BaseModel\s*\):", txt, re.M)
     if routes or hs or stem in ("views", "urls", "api", "routes", "endpoints") or "/routers/" in low or "/api/" in low:
@@ -694,11 +694,19 @@ def _scan_js(A: Arch, rel: str, txt: str, group: str):
         return None
     jsx = rel.endswith((".jsx", ".tsx", ".vue", ".svelte")) or bool(re.search(r"return\s*\(\s*<|React\.createElement|<View\b|<div\b", txt))
     express = list(EXPRESS.finditer(txt))
+    suf = re.search(r"\.(controller|router|routes|route|service|model|entity|schema|dto|repository|repo|mapper|utils?|helper|middleware|guard|module)\.(t|j)sx?$", name)
+    front = bool(A.stack["front"] - {"Axios", "Tailwind"})
     if express and not jsx:
         layer, typ = "api", "routes"
+    elif suf and not jsx:
+        k = suf.group(1)
+        layer, typ = {"controller": ("api", "contrôleur"), "router": ("api", "routes"), "routes": ("api", "routes"), "route": ("api", "routes"),
+                      "service": ("service", "service"), "repository": ("data", "repository"), "repo": ("data", "repository"),
+                      "model": ("data", "modèle"), "entity": ("data", "entité"), "schema": ("data", "schéma"), "dto": ("data", "modèle"),
+                      "middleware": ("service", "middleware"), "guard": ("service", "middleware"), "module": ("service", "module")}.get(k, ("service", "module"))
     elif re.search(r"/pages/api/|/app/api/|/api/.*route\.(t|j)s$", low):
         layer, typ = "api", "route API"
-    elif re.search(r"/(pages|screens|views|routes)/", low) or re.search(r"/app/.*(page|layout|_layout|index)\.(t|j)sx?$", low) or (re.search(r"^/(src/)?app/", low) and "Expo Router" in A.stack["front"]) or re.search(r"(screen|page)$", stem.lower()):
+    elif (jsx or front) and re.search(r"/(pages|screens|views|routes)/", low) or re.search(r"/app/.*(page|layout|_layout|index)\.(t|j)sx?$", low) or (re.search(r"^/(src/)?app/", low) and "Expo Router" in A.stack["front"]) or re.search(r"(screen|page)$", stem.lower()):
         layer, typ = "ui", "écran"
     elif re.search(r"/(hooks?|stores?|context|contexts|state|redux|slices|providers?)/", low) or re.match(r"use[A-Z]", stem):
         layer, typ = "ui", "état"

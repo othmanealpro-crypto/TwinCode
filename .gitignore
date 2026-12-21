@@ -1,8 +1,14 @@
+# Tes données restent sur ta machine : jamais dans git
+nexus.toml
+references.toml
+data/
+reports/
 workspace/
+
 __pycache__/
 *.pyc
 .venv/
 *.egg-info/
 .pytest_cache/
-data/graphify-merged.json
-data/lsa.pkl
+.DS_Store
+graphify-out/

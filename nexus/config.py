@@ -39,6 +39,8 @@ def home() -> Path:
 def load(root: Path | None = None) -> tuple[dict, list[Project]]:
     root = root or home()
     cfg_path = root / "nexus.toml"
+    if not cfg_path.exists():
+        cfg_path = root / "nexus.example.toml"   # réglages par défaut, aucun projet
     data = tomllib.loads(cfg_path.read_text()) if cfg_path.exists() else {}
     projects = [Project(name=p["name"], repo=p.get("repo"), path=p.get("path"),
                         branch=p.get("branch"), tags=tuple(p.get("tags", [])),

@@ -1,12 +1,18 @@
 [project]
 name = "project-nexus"
-version = "0.1.0"
-description = "Hub de connaissance qui relie les méthodes de tous tes projets"
+version = "0.2.0"
+description = "Hub de connaissance local qui relie tous tes projets : recherche sémantique, graphe des méthodes, architecture, styles et skill Claude Code"
+readme = "README.md"
+license = { text = "MIT" }
 requires-python = ">=3.11"
+keywords = ["claude-code", "skill", "code-search", "embeddings", "architecture", "knowledge-graph"]
 dependencies = ["numpy>=1.26", "scikit-learn>=1.4"]
 
 [project.optional-dependencies]
 fastembed = ["fastembed>=0.4"]
+
+[project.urls]
+Homepage = "https://github.com/othmanealpro-crypto/project-nexus"
 
 [project.scripts]
 nexus = "nexus.cli:main"
@@ -20,3 +26,6 @@ packages = ["nexus"]
 
 [tool.setuptools.package-data]
 nexus = ["assets/*", "vendor/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
