@@ -266,17 +266,10 @@ function md(src){const L=src.split('\n');let h='',i=0;while(i<L.length){const l=
  if(l.trim()){let p=[];while(i<L.length&&L[i].trim()&&!/^(#|```|\||\s*[-*] |\d+\. |>)/.test(L[i]))p.push(L[i++]);if(!p.length)p.push(L[i++]);h+='<p>'+inline(p.join(' '))+'</p>';continue}i++}return h}
 $('report').innerHTML=md(D.report||'# Pas encore de rapport\n\nLance `nexus report`.');
 // --- styles
-let sub='atelier';
-function subtabs(){const t=el('div','subtabs');[['atelier','Atelier ('+((D.bricks||{}).bricks||[]).length+' briques)'],['styles','Styles ('+D.styles.length+')'],['boutons','Boutons ('+D.buttons.length+')']].forEach(([k,l])=>{const b=el('button',null,l);b.setAttribute('aria-pressed',k===sub);b.addEventListener('click',()=>{sub=k;k==='styles'?styleList():k==='boutons'?buttonList():lego(true)});t.append(b)});return t}
 function buttonCard(x){const c=el('div','bc');const st=el('div','stage');const host=el('div');const sh=host.attachShadow({mode:'open'});sh.innerHTML='<style>'+x.css+'</style>'+x.html;st.append(host);
  const b=el('div','body');b.append(el('span','tag',x.cat+' · b-'+x.slug),el('h3',null,x.name),el('p',null,x.desc));if(x.avoid)b.append(el('p','avoid','À éviter : '+x.avoid));
  const r=el('div','row2');[['Copier le CSS',x.css],['Copier le HTML',x.html]].forEach(([l,v])=>{const k=el('button','tbtn',l);k.addEventListener('click',async()=>{await navigator.clipboard.writeText(v);k.textContent='Copié'});r.append(k)});b.append(r);c.append(st,b);return c}
-function buttonList(){const w=$('styles');w.replaceChildren(subtabs());const g=el('div','md');g.innerHTML=md('Types, formes et animations de boutons. Chaque aperçu est cliquable. Le CSS copié est autonome, accessible (focus visible) et respecte `prefers-reduced-motion`. Règle d\'or : un seul bouton primaire par zone, un libellé qui commence par un verbe, une animation qui explique un changement.');w.append(g);
- [['type','Types'],['forme','Formes'],['animation','Animations']].forEach(([k,t])=>{w.append(el('h2',null,t));const grid=el('div','btns');D.buttons.filter(x=>x.cat===k).forEach(x=>grid.append(buttonCard(x)));w.append(grid)})}
-function styleList(){const w=$('styles');w.replaceChildren(subtabs());const g=el('div','md');g.innerHTML=md(D.styleGuide.split('## Les styles')[0]);w.append(g);
- const grid=el('div','styles');D.styles.forEach(s=>{const b=el('button','st');const sw=el('div','sw');s.colors.forEach(c=>{const i=el('i');i.style.background=c;sw.append(i)});
-  b.append(sw,el('h3',null,s.name),el('span','tag',s.niche+' · '+s.keywords),el('p',null,s.summary));b.addEventListener('click',()=>styleOne(s));grid.append(b)});w.append(grid)}
-function styleOne(s,from){const w=$('styles');w.replaceChildren();w.scrollTop=0;const back=el('button','back',from==='rep'?'← Répertoire':'← Tous les styles');back.addEventListener('click',from==='rep'?()=>{sub='atelier';lego()}:styleList);const d=el('div','md');d.innerHTML=md(s.md);w.append(back,d);
+function styleOne(s,from){const w=$('styles');w.replaceChildren();w.scrollTop=0;const back=el('button','back','← Atelier');back.addEventListener('click',()=>{lego()});const d=el('div','md');d.innerHTML=md(s.md);w.append(back,d);
  const rec=(D.styleButtons[s.slug]||[]).map(k=>D.buttons.find(x=>x.slug===k)).filter(Boolean);if(rec.length){w.append(el('h2',null,'Boutons conseillés pour ce style'));const grid=el('div','btns');rec.forEach(x=>grid.append(buttonCard(x)));w.append(grid)}
  w.scrollTop=0;back.focus()}
 // --- statistiques (barres horizontales, une seule série : pas de légende)
@@ -404,7 +397,7 @@ __PROJ_JS__
 lego();
 // --- démarrage
 fetch('/api/ping').then(r=>{if(r.ok){api=true;$('mode').textContent='Serveur local · recherche neuronale ('+(D.meta.embedder.model||D.meta.embedder.backend)+')'}}).catch(()=>{}).finally(()=>{if(!api)$('mode').textContent='Fichier statique · recherche par mots';imps();suivi()});
-if(location.hash==='#boutons'){show('styles');sub='boutons';buttonList()}else if(location.hash==='#atelier'){show('styles');sub='atelier';lego(true)}else show(views.includes(location.hash.slice(1))?location.hash.slice(1):'suivi');
+if(location.hash==='#boutons'||location.hash==='#atelier'){show('styles');lego(true)}else show(views.includes(location.hash.slice(1))?location.hash.slice(1):'suivi');
 </script></body></html>"""
 
 
