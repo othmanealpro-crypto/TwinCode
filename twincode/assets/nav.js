@@ -211,9 +211,16 @@ const _rapport=rapport;rapport=function(){_rapport();if(arSel!==null)return;cons
 function stepProj(d){const v=views.find(x=>$('v-'+x).classList.contains('on'));let L,cur;
  if(v==='rapport'){L=arProjects().map(a=>a.name);cur=arSel}
  else if(v==='circuits'){L=[...$('circ').options].map(o=>o.value).filter(Boolean);cur=$('circ').value}else return false;
- if(!L.length)return false;const i=L.indexOf(cur);const p=L[(i<0?0:i+d+L.length)%L.length];openOn(v,p);toast(p);return true}
+ if(!L.length)return false;const i=L.indexOf(cur);const j=(i<0?0:i+d+L.length)%L.length,p=L[j];openOn(v,p);toast((j+1)+'/'+L.length+' · '+p);return true}
 document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||(e.target.matches&&e.target.matches('input,select,textarea')))return;if((e.key==='n'||e.key==='p')&&stepProj(e.key==='n'?1:-1))e.preventDefault()});
 KEYS.splice(KEYS.findIndex(k=>k[0]==='Échap'),0,['n / p','projet suivant, précédent (Rapport, Circuits)']);
+
+// --- Projets : toute la carte (ou la ligne) ouvre le rapport du projet ; les boutons gardent leur rôle
+function pjOpen(n){openOn(AR[n]?'rapport':'circuits',n)}
+function pjTab(){$('projets').querySelectorAll('.pcard[data-name],.plist .prj[data-name]').forEach(k=>{k.tabIndex=0;k.title=(AR[k.dataset.name]?'Ouvrir le rapport de ':'Ouvrir le circuit de ')+k.dataset.name})}
+$('projets').addEventListener('click',e=>{if(e.target.closest('button,a,input,select,label'))return;const k=e.target.closest('.pcard[data-name],.plist .prj[data-name]');if(k&&!getSelection().toString())pjOpen(k.dataset.name)});
+$('projets').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const k=e.target.closest&&e.target.closest('.pcard[data-name],.plist .prj[data-name]');if(k&&e.target===k){e.preventDefault();pjOpen(k.dataset.name)}});
+new MutationObserver(()=>pjTab()).observe($('projets'),{childList:true,subtree:true});
 
 // --- Démarrage : l'adresse (#vue/projet) est lue en dernier, une fois tous les ajouts en place
 hashIn();
