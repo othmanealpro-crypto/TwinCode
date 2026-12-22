@@ -234,6 +234,13 @@ $('report').addEventListener('mouseover',e=>{const c=e.target.closest&&e.target.
 {const sel=$('circ');const mk=(t,d,lab)=>{const b=el('button','jump cstep',t);b.title=lab;b.setAttribute('aria-label',lab);b.addEventListener('click',()=>stepProj(d));return b};
  sel.after(mk('›',1,'Projet suivant (n)'));sel.before(mk('‹',-1,'Projet précédent (p)'))}
 
+// --- Statistiques : les chiffres du haut mènent à la vue qui les détaille
+function statTiles(){const T={'projets':['projets'],'méthodes':['recherche'],'documentées':['ameliorations','documenter'],'plus de 50 lignes':['ameliorations','découper']};
+ $('tiles').querySelectorAll(':scope>div').forEach(d=>{if(d.classList.contains('golink'))return;const k=(d.querySelector('span')||{}).textContent;const go=T[k];if(!go)return;
+  d.classList.add('golink');d.tabIndex=0;d.setAttribute('role','link');d.title=go[1]?'Voir les améliorations « '+go[1]+' »':'Ouvrir '+VTITLE[go[0]];
+  const f=()=>{if(go[1]){PA.set('');$('ip').value='';$('ik').value=go[1];impMax=150;imps()}show(go[0])};d.addEventListener('click',f);d.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();f()}})})}
+statTiles();new MutationObserver(statTiles).observe($('tiles'),{childList:true});
+
 // --- Démarrage : l'adresse (#vue/projet) est lue en dernier, une fois tous les ajouts en place
 hashIn();
 {const on=v=>$('v-'+v).classList.contains('on');if(on('rapport'))rapport();if(on('projets'))projets();if(on('ameliorations'))imps()}

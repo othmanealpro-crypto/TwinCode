@@ -131,3 +131,4 @@ nav button[aria-current=page]::before{transform:scaleY(1)}
 #report .ar-tbl code.ar-f{display:block;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left}
 #v-circuits .bar .cstep{min-width:30px;justify-content:center;padding:4px 8px;font-size:15px;line-height:1}
 #pal li small,#pal small{font-family:ui-sans-serif,-apple-system,system-ui,sans-serif!important;font-size:12px}
+#tiles>div.golink{cursor:pointer;transition:border-color .15s}#tiles>div.golink:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--glass-b,var(--line)))}#tiles>div.golink:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
