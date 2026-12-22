@@ -54,3 +54,8 @@ nav button[aria-current=page]::before{transform:scaleY(1)}
 .imp-more{margin:16px 0 8px}
 #suivi .tile.golink{cursor:pointer;transition:border-color .15s}#suivi .tile.golink:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--glass-b,var(--line)))}
 #suivi .tile.golink:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* atelier : en mode studio, les étapes tiennent sur une ligne fine pour laisser la place à l'aperçu */
+#styles:has(.studio) .wz-steps{margin:0}
+#styles:has(.studio) .wz-steps button{padding:4px 10px 4px 4px;gap:7px}
+#styles:has(.studio) .wz-steps button i{width:20px;height:20px;font-size:11px}
+#styles:has(.studio) .wz-steps button span{flex-direction:row;align-items:baseline;gap:6px}
