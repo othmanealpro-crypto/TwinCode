@@ -189,6 +189,16 @@ même projet, un résultat de recherche s'ouvre sur sa méthode dans le circuit,
 propose d'abord le projet actif et les projets récents (`@` pour les projets, `>` pour les actions).
 <kbd>?</kbd> affiche tous les raccourcis clavier.
 
+**Au clavier.** Dans la Recherche, <kbd>↓</kbd> descend dans les résultats, <kbd>Entrée</kbd> ouvre la
+méthode dans son circuit. Dans les Améliorations, <kbd>j</kbd> / <kbd>k</kbd> passent d'une ligne à
+l'autre, <kbd>Entrée</kbd> lance, <kbd>c</kbd> copie la consigne, <kbd>f</kbd> la marque faite (avec
+Annuler).
+
+**Voir un projet d'un coup d'œil.** L'Aperçu du Rapport montre la santé du projet (sur 100) et ses
+pistes par type ; un clic ouvre les Améliorations filtrées sur ce projet et ce type. La liste des
+Projets se trie en cliquant sur ses en-têtes de colonnes (un second clic inverse l'ordre). Sur un
+téléphone, la barre latérale devient une bande en haut de l'écran.
+
 ---
 
 ## Installation
