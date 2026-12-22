@@ -11,7 +11,7 @@ function paSync(){const p=PA.get();
  document.querySelectorAll('.pcard[data-name],.prj[data-name]').forEach(k=>k.classList.toggle('pa',k.dataset.name===p))}
 $('circ').addEventListener('change',()=>PA.set($('circ').value));
 $('ip').addEventListener('change',()=>{impMax=150;PA.set($('ip').value);imps()});
-$('qp').addEventListener('change',()=>{PA.set($('qp').value);if($('q').value.trim().length<2)searchHome()});
+$('qp').addEventListener('change',()=>{PA.set($('qp').value);setTitle();if($('q').value.trim().length<2)searchHome()});
 // le Rapport choisit son projet dans sa propre liste
 $('report').addEventListener('click',e=>{if(e.target.closest('.ar-item'))setTimeout(()=>PA.set(arSel||''),0)});
 
@@ -81,7 +81,7 @@ imps();paSync();if(!$('q').value.trim())searchHome();
 const VTITLE={recherche:'Recherche',suivi:'Suivi',projets:'Projets',graphe:'Graphe',circuits:'Circuits',stats:'Statistiques',ameliorations:'Améliorations',rapport:'Rapport',styles:'Styles'};
 function setTitle(){const v=views.find(x=>$('v-'+x).classList.contains('on'))||'suivi';const p=PA.get();let t=VTITLE[v];
  if(v==='recherche'){const q=$('q').value.trim();if(q.length>=2)t+=' « '+q+' »'}
- if(p&&['rapport','circuits','ameliorations','recherche'].includes(v)&&!(v==='rapport'&&!arSel))t+=' · '+p;document.title=t+' — TwinCode'}
+ if(v==='recherche'){if($('qp').value)t+=' · '+$('qp').value}else if(p&&['rapport','circuits','ameliorations'].includes(v)&&!(v==='rapport'&&!arSel))t+=' · '+p;document.title=t+' — TwinCode'}
 const _show=show;show=function(v,nav){_show(v,nav);setTitle()};
 const _paSync=paSync;paSync=function(){_paSync();setTitle()};
 $('q').addEventListener('input',()=>{clearTimeout(setTitle.t);setTitle.t=setTimeout(setTitle,400)});
@@ -153,5 +153,5 @@ statsLinks();new MutationObserver(statsLinks).observe($('charts'),{childList:tru
 // --- Suivi : chaque chiffre clé mène à la vue qui le détaille
 function kpiLinks(){const T={'projets suivis':'projets','méthodes indexées':'recherche','santé moyenne du hub':'stats','améliorations à faire':'ameliorations'};
  document.querySelectorAll('#suivi .tile').forEach(d=>{if(d.dataset.go)return;const k=Object.keys(T).find(x=>d.textContent.includes(x));if(!k)return;const v=T[k];d.dataset.go=v;d.classList.add('golink');d.tabIndex=0;d.setAttribute('role','link');d.title='Ouvrir '+VTITLE[v];
-  d.addEventListener('click',()=>show(v));d.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();show(v)}})})}
+  const go=()=>{if(v==='ameliorations'){PA.set('');impMax=150;imps()}show(v)};d.addEventListener('click',go);d.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}})})}
 kpiLinks();new MutationObserver(kpiLinks).observe($('suivi'),{childList:true,subtree:true});
