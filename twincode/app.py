@@ -234,6 +234,7 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline
 __LEGO_CSS__
 __PROJ_CSS__
 __ARCHI_CSS__
+__NAV_CSS__
 __VERRE_CSS__
 /* Barre latérale rétractable : rail d'icônes, déploiement au survol */
 :root{--ease-side:cubic-bezier(.32,.72,0,1)}html.side-mini{--sw:68px}
@@ -458,6 +459,7 @@ document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLower
 __LEGO_JS__
 __PROJ_JS__
 __ARCHI_JS__
+__NAV_JS__
 __VERRE_JS__
 lego();
 // --- démarrage
@@ -475,6 +477,8 @@ def render(root: Path, ix: Index) -> str:
             .replace("__PROJ_JS__", (assets / "projets.js").read_text())
             .replace("__ARCHI_CSS__", (assets / "archi.css").read_text())
             .replace("__ARCHI_JS__", (assets / "archi.js").read_text())
+            .replace("__NAV_CSS__", (assets / "nav.css").read_text())
+            .replace("__NAV_JS__", (assets / "nav.js").read_text())
             .replace("__VERRE_CSS__", (assets / "verre.css").read_text())
             .replace("__VERRE_JS__", (assets / "verre.js").read_text())
             .replace("__DATA__", data))

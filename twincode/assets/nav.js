@@ -1,0 +1,66 @@
+// --- navigation entre les vues : un projet actif partagé, des sauts d'une vue à l'autre, clavier
+// Le projet choisi dans le Rapport, les Circuits, les Améliorations ou la Recherche devient le projet actif
+// des autres vues. « Tous les projets » / « Vue d'ensemble » le retire.
+const PA={get(){try{return localStorage.getItem('twincode-projet')||''}catch(e){return ''}},
+ set(p){if(p===PA.get())return;try{p?localStorage.setItem('twincode-projet',p):localStorage.removeItem('twincode-projet')}catch(e){}paSync()}};
+const hasOpt=(s,v)=>!!s&&[...s.options].some(o=>o.value===v);
+function paSync(){const p=PA.get();
+ if(p&&hasOpt($('circ'),p)&&$('circ').value!==p){$('circ').value=p;if($('circframe').src)loadCircuit()}
+ if(hasOpt($('ip'),p)&&$('ip').value!==p){$('ip').value=p;imps()}
+ if(hasOpt($('qp'),p)&&$('qp').value!==p){$('qp').value=p;if($('q').value.trim().length>=2)search();else searchHome()}
+ if(p&&AR[p]&&arSel!==p){arSel=p;arNode=null;arGroup='';arMore={};arTab='apercu';arQ='';arTSel=null;arTQ='';arRQ='';arEQ='';arEL='';arZoom=1;rapport()}
+ document.querySelectorAll('.pcard[data-name],.prj[data-name]').forEach(k=>k.classList.toggle('pa',k.dataset.name===p))}
+$('circ').addEventListener('change',()=>PA.set($('circ').value));
+$('ip').addEventListener('change',()=>{PA.set($('ip').value);imps()});
+$('qp').addEventListener('change',()=>{PA.set($('qp').value);if($('q').value.trim().length<2)searchHome()});
+// le Rapport choisit son projet dans sa propre liste
+$('report').addEventListener('click',e=>{if(e.target.closest('.ar-item'))setTimeout(()=>PA.set(arSel||''),0)});
+
+// ouvrir une vue sur un projet donné
+function openOn(v,p){PA.set(p);show(v);if(v==='circuits'&&$('circ').value!==p&&hasOpt($('circ'),p)){$('circ').value=p;loadCircuit()}}
+function jumpBtns(p,cls){const box=el('div',cls||'jumps');const n=D.improvements.filter(c=>c.project===p&&!DONE.has(c.id)).length;
+ const J=[['rapport','Rapport',!!AR[p]],['circuits','Circuit',D.circuits.includes(p)],['ameliorations','Améliorations'+(n?' '+n:''),n>0]];
+ J.forEach(([v,t,ok])=>{if(!ok)return;const b=el('button','jump',t);b.title=({rapport:'Architecture de ',circuits:'Circuit neuronal de ',ameliorations:'Améliorations de '})[v]+p;b.addEventListener('click',e=>{e.stopPropagation();openOn(v,p)});box.append(b)});return box}
+
+// --- Rapport : liens vers les autres vues du même projet
+const _arPage=arPage;arPage=function(main,a){_arPage(main,a);const acts=main.querySelector('.ar-acts');if(acts){const j=jumpBtns(a.name);[...j.querySelectorAll('.jump')].filter(b=>b.textContent==='Rapport').forEach(b=>b.remove());acts.prepend(j)}};
+
+// --- Projets : un bouton Rapport sur chaque carte, et l'intro du README sans sa syntaxe Markdown
+const _pjActions=pjActions;pjActions=function(c){const a=_pjActions(c);if(AR[c.name]){const b=el('button',null,'Rapport');b.title='Architecture de '+c.name;b.addEventListener('click',e=>{e.stopPropagation();openOn('rapport',c.name)});a.prepend(b)}
+ a.querySelectorAll('button').forEach(b=>{if(b.textContent==='Circuit'||b.textContent==='Améliorations')b.addEventListener('click',()=>PA.set(c.name),true)});return a};
+const cleanIntro=s=>s.replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').replace(/(^|\s)(#{1,6}|[-*+]|\d+\.)\s+/g,'$1').replace(/[*_`]{1,3}([^*_`]+)[*_`]{1,3}/g,'$1').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/\s{2,}/g,' ').trim();
+(D.cards||[]).forEach(c=>{if(c.intro)c.intro=cleanIntro(c.intro)});
+
+// --- Recherche : un point de départ quand le champ est vide
+const RQ_KEY='twincode-recherches';const recent=()=>{try{return JSON.parse(localStorage.getItem(RQ_KEY)||'[]')}catch(e){return []}};
+function remember(q){const r=[q,...recent().filter(x=>x!==q)].slice(0,6);try{localStorage.setItem(RQ_KEY,JSON.stringify(r))}catch(e){}}
+function searchHome(){const r=$('results');r.replaceChildren();const w=el('div','qhome');
+ const row=(t,items,go)=>{if(!items.length)return;const s=el('div','qrow');s.append(el('h3',null,t));const l=el('div','qchips');items.forEach(x=>{const b=el('button','jump',x);b.addEventListener('click',()=>go(x));l.append(b)});s.append(l);w.append(s)};
+ const ask=q=>{$('q').value=q;search();$('q').focus()};
+ row('Tes dernières recherches',recent(),ask);
+ row('Exemples',['connexion utilisateur','hacher un mot de passe','envoyer un email','lire un fichier pdf','appel à la base de données','gestion des erreurs'],ask);
+ const P=(D.cards||[]).filter(c=>c.last).sort((a,b)=>b.last.localeCompare(a.last)).slice(0,6).map(c=>c.name);
+ row('Chercher dans un projet récent',P,p=>{PA.set(p);$('q').focus()});
+ w.append(el('p','meta','Décris ce que fait le code, en français ou en anglais. Touche / pour revenir ici, ⌘K pour tout chercher.'));r.append(w)}
+const _search=search;search=async function(){const q=$('q').value.trim();if(q.length<2){searchHome();return}await _search();clearTimeout(search.t);search.t=setTimeout(()=>{if($('q').value.trim()===q&&$('results').querySelector('.res'))remember(q)},1500)};
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const q=$('q').value.trim();if(q.length>=2)remember(q)}});
+
+// --- Améliorations : rangées par projet, un seul bouton en avant (celui de la ligne survolée), clavier j/k
+const _imps=imps;imps=function(){_imps();const w=$('imp');const rows=[...w.querySelectorAll('.imp')];if(!rows.length)return;
+ const intro=w.querySelector(':scope>p.meta');if(intro){const n=parseInt(intro.textContent)||rows.length;intro.textContent=n+' amélioration'+(n>1?'s':'')+'. Rien ne se lance sans ton clic : Claude Code s\'ouvre dans le projet et montre le diff avant tout commit. Clavier : j / k pour passer d\'une ligne à l\'autre, Entrée pour lancer, c pour copier, f pour marquer fait.'}
+ if(!$('ip').value){const pj=d=>((d.querySelector(':scope>.meta')||{}).textContent||'').split(' · ')[0];const order=[...new Set(rows.map(pj))];const by=p=>rows.filter(d=>pj(d)===p);order.forEach(p=>by(p).forEach(d=>w.append(d)));let last=null;[...w.querySelectorAll('.imp')].forEach(d=>{const p=pj(d);if(p!==last){const n=by(p).length;const h=el('h3','imp-g');const b=el('button','imp-gn',p);b.title='Voir seulement '+p;b.addEventListener('click',()=>{PA.set(p)});h.append(b,el('span','meta',n+' ligne'+(n>1?'s':'')+' affichée'+(n>1?'s':'')));h.append(jumpBtns(p,'jumps imp-j'));h.querySelectorAll('.jump').forEach(x=>{if(x.textContent.startsWith('Améliorations'))x.remove()});d.before(h);last=p}const m=d.querySelector(':scope>.meta');if(m&&m.textContent.startsWith(p+' · '))m.textContent=m.textContent.slice(p.length+3)})}
+ rows.forEach(d=>{d.tabIndex=0})};
+$('imp').addEventListener('keydown',e=>{const d=e.target.closest&&e.target.closest('.imp');if(!d||e.target!==d||e.metaKey||e.ctrlKey||e.altKey)return;const rows=[...$('imp').querySelectorAll('.imp')];const i=rows.indexOf(d);
+ const go=j=>{const r=rows[Math.max(0,Math.min(rows.length-1,j))];if(r){r.focus();r.scrollIntoView({block:'nearest'})}};
+ const btn=t=>[...d.querySelectorAll('.acts button')].find(b=>b.textContent.startsWith(t));
+ if(e.key==='j'||e.key==='ArrowDown'){e.preventDefault();go(i+1)}else if(e.key==='k'||e.key==='ArrowUp'){e.preventDefault();go(i-1)}
+ else if(e.key==='Enter'){const b=d.querySelector('.acts .go');if(b&&!b.disabled){e.preventDefault();b.click()}}
+ else if(e.key==='c'){const b=btn('Copier');if(b){e.preventDefault();b.click()}}
+ else if(e.key==='f'){const b=btn('Fait')||btn('Rouvrir');if(b){e.preventDefault();const id=i;b.click();setTimeout(()=>go(id),0)}}});
+
+// les filtres des Améliorations rappellent la version groupée
+['ik','idone'].forEach(id=>$(id).addEventListener('change',()=>imps()));
+// marque le projet actif dans la liste des projets, à chaque rendu
+new MutationObserver(()=>{const p=PA.get();document.querySelectorAll('#projets [data-name]').forEach(k=>k.classList.toggle('pa',k.dataset.name===p))}).observe($('projets'),{childList:true,subtree:true});
+// --- état initial
+imps();paSync();if(!$('q').value.trim())searchHome();

@@ -20,9 +20,9 @@ function projets(){const w=$('projets');w.replaceChildren();const C=D.cards;
   const key={last:c=>c.last||'',methods:c=>c.methods,health:c=>-health(c),cross:c=>c.cross,name:c=>c.name.toLowerCase()}[pjSort];L.sort((a,b)=>{const x=key(a),y=key(b);return pjSort==='name'?x.localeCompare(y):(x<y?1:x>y?-1:0)});
   if(!L.length){box.append(el('p','empty','Aucun projet ne correspond. Efface le filtre pour tout revoir.'));return}
   L.forEach((c,i)=>{const lang=Object.keys(c.languages).sort((a,b)=>c.languages[b]-c.languages[a])[0];
-   if(pjView==='liste'){const r=el('div','prj');r.style.setProperty('--i',Math.min(i,16));const n=el('div','pn');const d=el('i','dotlang');d.style.background=LANGC[lang]||'#999';n.append(d,el('b',null,c.name));
+   if(pjView==='liste'){const r=el('div','prj');r.dataset.name=c.name;r.style.setProperty('--i',Math.min(i,16));const n=el('div','pn');const d=el('i','dotlang');d.style.background=LANGC[lang]||'#999';n.append(d,el('b',null,c.name));
     r.append(n,el('span','pm',ago(c.last)),el('span','num',fmt(c.methods)+' méth.'),el('span','num',c.doc+' % doc'),hbadge(c),pjActions(c));box.append(r);return}
-   const k=el('article','pcard');k.style.setProperty('--i',Math.min(i,16));const top=el('div','ptop');const n=el('h3');const d=el('i','dotlang');d.style.background=LANGC[lang]||'#999';n.append(d,document.createTextNode(c.name));top.append(n,hbadge(c));
+   const k=el('article','pcard');k.dataset.name=c.name;k.style.setProperty('--i',Math.min(i,16));const top=el('div','ptop');const n=el('h3');const d=el('i','dotlang');d.style.background=LANGC[lang]||'#999';n.append(d,document.createTextNode(c.name));top.append(n,hbadge(c));
    k.append(top,el('p','pm',(c.last?'Actif '+ago(c.last):'Pas d\'historique git')+' · '+fmt(c.files)+' fichiers'));if(c.intro)k.append(el('p','pintro',c.intro));k.append(langBar(c));
    const st=el('div','pstats');[[fmt(c.methods),'méthodes'],[fmt(c.lines),'lignes'],[c.doc+' %','documenté'],[fmt(c.cross),'liens']].forEach(([v,t])=>{const s=el('div');s.append(el('b',null,v),el('span',null,t));st.append(s)});k.append(st);
    const tg=el('div','ptags');[...new Set([...c.stack,...c.tags])].slice(0,6).forEach(t=>tg.append(el('span',null,t)));if(tg.children.length)k.append(tg);

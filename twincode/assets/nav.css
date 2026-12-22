@@ -1,0 +1,29 @@
+/* sauts entre vues d'un même projet */
+.jumps{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+button.jump{font:500 12.5px/1 ui-sans-serif,-apple-system,system-ui,sans-serif;padding:7px 10px;border-radius:6px;border:1px solid var(--glass-b,var(--line));background:transparent;color:var(--ink);cursor:pointer}
+button.jump:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--glass-b,var(--line)))}
+button.jump:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ar-acts{flex-wrap:wrap;justify-content:flex-end}
+/* projet actif mis en évidence dans Projets */
+.pcard.pa,.prj.pa{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 65%,transparent)}
+/* Recherche : point de départ */
+.qhome{display:flex;flex-direction:column;gap:22px;max-width:760px;padding-top:8px}
+.qrow h3{margin:0 0 8px;font:600 13px/1.3 ui-sans-serif,-apple-system,system-ui,sans-serif;color:var(--mute)}
+.qchips{display:flex;flex-wrap:wrap;gap:6px}
+/* Améliorations : groupes par projet, un seul bouton fort à la fois */
+h3.imp-g{position:sticky;top:-28px;z-index:2;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 0;padding:10px 0 8px;background:var(--bg);border-bottom:1px solid var(--line);font:600 15px/1.2 ui-sans-serif,-apple-system,system-ui,sans-serif}
+h3.imp-g:first-of-type{margin-top:4px}
+.imp-gn{all:unset;cursor:pointer;font:inherit}.imp-gn:hover{text-decoration:underline;text-underline-offset:3px}.imp-gn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+h3.imp-g .meta{font:400 12px/1 ui-sans-serif,system-ui,sans-serif;color:var(--mute)}
+h3.imp-g .jumps{margin-left:auto}
+.imp{outline:none;border-radius:6px}
+.imp:focus-visible{box-shadow:0 0 0 2px var(--accent)}
+#imp .imp:not(:hover):not(:focus-within):not(:focus) .acts button.go:not(:disabled){background:transparent;color:var(--accent);border-color:var(--glass-b,var(--line))}
+#idone{accent-color:var(--accent);vertical-align:-2px;margin-right:4px}
+/* rail : un trait marque l'onglet actif */
+nav button{position:relative}
+nav button::before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--accent);transform:scaleY(0);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+nav button[aria-current=page]::before{transform:scaleY(1)}
+@media (prefers-reduced-motion:reduce){nav button::before{transition:none}}
+@media (max-width:760px){nav button::before{display:none}}
+.qhome>.meta{font-size:13px;color:var(--mute);margin:0}
