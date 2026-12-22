@@ -173,7 +173,7 @@ hub de démonstration construit avec trois dépôts publics :
     <td><img src="docs/screenshots/projets.jpg" alt="Projets"><br><sub><b>Projets.</b> Une fiche par projet : stack, taille, documentation, liens.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/ameliorations.jpg" alt="Améliorations"><br><sub><b>Améliorations.</b> Rien ne part tout seul : « Lancer » ouvre Claude Code avec la consigne.</sub></td>
+    <td><img src="docs/screenshots/ameliorations.jpg" alt="Améliorations"><br><sub><b>Améliorations.</b> Rangées par projet. Rien ne part tout seul : « Lancer » ouvre Claude Code avec la consigne.</sub></td>
     <td><img src="docs/screenshots/suivi.jpg" alt="Suivi"><br><sub><b>Suivi.</b> L'état du hub : index, connexions, pistes en attente.</sub></td>
   </tr>
   <tr>
@@ -181,6 +181,13 @@ hub de démonstration construit avec trois dépôts publics :
     <td><img src="docs/screenshots/atelier-studio.jpg" alt="Atelier, studio"><br><sub><b>Atelier, studio.</b> L'aperçu au centre, les briques à droite, « Copier pour Claude » en bas.</sub></td>
   </tr>
 </table>
+
+**Circuler entre les vues.** Le projet choisi dans le Rapport, les Circuits ou les Améliorations
+devient le projet actif des autres vues, et l'adresse le garde (`#rapport/mon-projet`) : Précédent
+et un lien partagé reviennent au même endroit. Chaque vue a des raccourcis vers les autres pour le
+même projet, un résultat de recherche s'ouvre sur sa méthode dans le circuit, et <kbd>⌘ K</kbd>
+propose d'abord le projet actif et les projets récents (`@` pour les projets, `>` pour les actions).
+<kbd>?</kbd> affiche tous les raccourcis clavier.
 
 ---
 
