@@ -222,6 +222,12 @@ $('projets').addEventListener('click',e=>{if(e.target.closest('button,a,input,se
 $('projets').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const k=e.target.closest&&e.target.closest('.pcard[data-name],.plist .prj[data-name]');if(k&&e.target===k){e.preventDefault();pjOpen(k.dataset.name)}});
 new MutationObserver(()=>pjTab()).observe($('projets'),{childList:true,subtree:true});
 
+// --- Rapport > Routes : le gestionnaire s'ouvre dans le circuit du projet
+const _arRoutes=arRoutes;arRoutes=function(main,a){_arRoutes(main,a);const tb=main.querySelector('.ar-tbl tbody');if(!tb)return;
+ const mark=()=>tb.querySelectorAll('tr').forEach(tr=>{const td=tr.cells[2];if(!td||td.classList.contains('golink'))return;const h=td.textContent.replace(/\s*\(.*\)$/,'').trim();if(!h)return;td.classList.add('golink');td.tabIndex=0;td.title='Ouvrir '+h+' dans le circuit';td.dataset.h=h});
+ mark();new MutationObserver(mark).observe(tb,{childList:true});
+ const go=td=>circuitOn(a.name,td.dataset.h);tb.addEventListener('click',e=>{const td=e.target.closest('td.golink');if(td)go(td)});tb.addEventListener('keydown',e=>{const td=e.target.closest&&e.target.closest('td.golink');if(td&&e.key==='Enter'){e.preventDefault();go(td)}})};
+
 // --- Démarrage : l'adresse (#vue/projet) est lue en dernier, une fois tous les ajouts en place
 hashIn();
 {const on=v=>$('v-'+v).classList.contains('on');if(on('rapport'))rapport();if(on('projets'))projets();if(on('ameliorations'))imps()}
