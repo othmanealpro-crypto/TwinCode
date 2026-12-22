@@ -149,3 +149,9 @@ function statsLinks(){document.querySelectorAll('#charts svg g').forEach(g=>{if(
  const tt=document.createElementNS('http://www.w3.org/2000/svg','title');tt.textContent='Ouvrir le rapport de '+p;g.prepend(tt);
  g.addEventListener('click',()=>openOn('rapport',p));g.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();openOn('rapport',p)}})})}
 statsLinks();new MutationObserver(statsLinks).observe($('charts'),{childList:true,subtree:true});
+
+// --- Suivi : chaque chiffre clé mène à la vue qui le détaille
+function kpiLinks(){const T={'projets suivis':'projets','méthodes indexées':'recherche','santé moyenne du hub':'stats','améliorations à faire':'ameliorations'};
+ document.querySelectorAll('#suivi .tile').forEach(d=>{if(d.dataset.go)return;const k=Object.keys(T).find(x=>d.textContent.includes(x));if(!k)return;const v=T[k];d.dataset.go=v;d.classList.add('golink');d.tabIndex=0;d.setAttribute('role','link');d.title='Ouvrir '+VTITLE[v];
+  d.addEventListener('click',()=>show(v));d.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();show(v)}})})}
+kpiLinks();new MutationObserver(kpiLinks).observe($('suivi'),{childList:true,subtree:true});

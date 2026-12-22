@@ -52,3 +52,5 @@ nav button[aria-current=page]::before{transform:scaleY(1)}
 #charts g.plink{cursor:pointer}#charts g.plink:hover text:not(.v){fill:var(--ink)}#charts g.plink:hover .bar{filter:brightness(1.15)}
 #charts g.plink:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .imp-more{margin:16px 0 8px}
+#suivi .tile.golink{cursor:pointer;transition:border-color .15s}#suivi .tile.golink:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--glass-b,var(--line)))}
+#suivi .tile.golink:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
