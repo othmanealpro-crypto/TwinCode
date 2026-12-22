@@ -107,3 +107,6 @@ nav button[aria-current=page]::before{transform:scaleY(1)}
 .ptags span{font:12px ui-sans-serif,-apple-system,system-ui,sans-serif}
 /* Raccourcis dessinés comme des touches, pour ne pas les lire comme des compteurs */
 .qa kbd{font:500 10.5px/1 ui-sans-serif,-apple-system,system-ui,sans-serif;padding:2px 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;color:var(--mute);background:transparent}
+#styles:not(:has(.studio)) .wz-steps{max-width:1100px;margin-inline:auto;box-sizing:border-box}
+.imp-none{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;color:var(--mute)}.imp-none b{color:var(--ink);font-weight:600}
+.qchips .jump .qproj{margin-left:6px;color:var(--mute);font-weight:400;font-size:11px}

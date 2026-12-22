@@ -4,13 +4,15 @@
 const PA={get(){try{return localStorage.getItem('twincode-projet')||''}catch(e){return ''}},
  set(p){if(p===PA.get())return;try{p?localStorage.setItem('twincode-projet',p):localStorage.removeItem('twincode-projet')}catch(e){}paSync()}};
 const hasOpt=(s,v)=>!!s&&[...s.options].some(o=>o.value===v);
+let impNone='';
 function paSync(){const p=PA.get();
  if(p&&hasOpt($('circ'),p)&&$('circ').value!==p){$('circ').value=p;if($('circframe').src)loadCircuit()}
- if(hasOpt($('ip'),p)&&$('ip').value!==p){$('ip').value=p;imps()}
+ if(hasOpt($('ip'),p)&&$('ip').value!==p){impNone='';$('ip').value=p;imps()}
+ else if(p&&!hasOpt($('ip'),p)&&impNone!==p){impNone=p;$('ip').value='';imps()}
  if(p&&AR[p]&&arSel!==p){arSel=p;arNode=null;arGroup='';arMore={};arTab='apercu';arQ='';arTSel=null;arTQ='';arRQ='';arEQ='';arEL='';arZoom=1;rapport()}
  document.querySelectorAll('.pcard[data-name],.prj[data-name]').forEach(k=>k.classList.toggle('pa',k.dataset.name===p))}
 $('circ').addEventListener('change',()=>PA.set($('circ').value));
-$('ip').addEventListener('change',()=>{impMax=150;PA.set($('ip').value);imps()});
+$('ip').addEventListener('change',()=>{impMax=150;impNone='';PA.set($('ip').value);imps()});
 $('qp').addEventListener('change',()=>{PA.set($('qp').value);setTitle();if($('q').value.trim().length<2)searchHome()});
 // le Rapport choisit son projet dans sa propre liste
 $('report').addEventListener('click',e=>{if(e.target.closest('.ar-item'))setTimeout(()=>PA.set(arSel||''),0)});
@@ -40,15 +42,15 @@ function searchHome(){const r=$('results');r.replaceChildren();const w=el('div',
  row('Exemples',['connexion utilisateur','hacher un mot de passe','envoyer un email','lire un fichier pdf','appel à la base de données','gestion des erreurs'],ask);
  const P=(D.cards||[]).filter(c=>c.last).sort((a,b)=>b.last.localeCompare(a.last)).slice(0,6).map(c=>c.name);
  row('Chercher dans un projet récent',P,p=>{$('qp').value=p;PA.set(p);$('q').focus()});
- const HP={};(D.cards||[]).slice().sort((a,b)=>(b.last||'').localeCompare(a.last||'')).forEach(c=>(c.hubs||[]).slice(0,3).forEach(h=>{if(!(h in HP)&&h.length>2)HP[h]=c.name}));
+ const HP={};(D.cards||[]).slice().sort((a,b)=>(b.last||'').localeCompare(a.last||'')).forEach(c=>(c.hubs||[]).slice(0,3).forEach(h=>{if(!(h in HP)&&h.length>3)HP[h]=c.name}));
  row('Méthodes clés de tes projets, à ouvrir dans leur circuit',Object.keys(HP).slice(0,12),h=>circuitOn(HP[h],h));
- w.lastChild&&w.lastChild.querySelectorAll('.jump').forEach(b=>b.title='Dans '+HP[b.textContent]);
+ w.lastChild&&w.lastChild.querySelectorAll('.jump').forEach(b=>{const pr=HP[b.textContent];b.title='Ouvrir dans le circuit de '+pr;b.append(el('small','qproj',pr))});
  w.append(el('p','meta','Décris ce que fait le code, en français ou en anglais. Touche / pour revenir ici, ⌘K pour tout chercher.'));r.append(w)}
 const _search=search;search=async function(){const q=$('q').value.trim();if(q.length<2){searchHome();return}await _search();if($('qp').value&&!$('results').querySelector('.res')){const b=el('button','jump','Chercher dans tous les projets');b.addEventListener('click',()=>{$('qp').value='';search()});$('results').append(b)}clearTimeout(search.t);search.t=setTimeout(()=>{if($('q').value.trim()===q&&$('results').querySelector('.res'))remember(q)},1500)};
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const q=$('q').value.trim();if(q.length>=2)remember(q)}});
 
 // --- Améliorations : rangées par projet, un seul bouton en avant (celui de la ligne survolée), clavier j/k
-const _imps=imps;imps=function(){_imps();const w=$('imp');const rows=[...w.querySelectorAll('.imp')];if(!rows.length){if($('ip').value||$('ik').value){const b=el('button','jump','Voir toutes les améliorations');b.addEventListener('click',()=>{$('ik').value='';PA.set('');$('ip').value='';imps()});w.append(el('p','meta','Aucune amélioration ouverte avec ces filtres.'),b)}return}
+const _imps=imps;imps=function(){_imps();const w=$('imp');if(impNone&&!$('ip').value){const n=el('p','imp-none');n.append(el('b',null,impNone),document.createTextNode(' n\'a aucune amélioration ouverte. Voici celles de tous les projets.'));w.prepend(n)}const rows=[...w.querySelectorAll('.imp')];if(!rows.length){if($('ip').value||$('ik').value){const b=el('button','jump','Voir toutes les améliorations');b.addEventListener('click',()=>{$('ik').value='';PA.set('');$('ip').value='';imps()});w.append(el('p','meta','Aucune amélioration ouverte avec ces filtres.'),b)}return}
  {const pf=$('ip').value,kf=$('ik').value,sd=$('idone').checked;D.improvements.filter(c=>(!pf||c.project===pf)&&(!kf||c.kind===kf)&&(sd||!DONE.has(c.id))).slice(0,rows.length).forEach((c,i)=>{rows[i].dataset.id=c.id})}
  const intro=w.querySelector(':scope>p.meta');if(intro){const n=parseInt(intro.textContent)||rows.length;intro.textContent=n+' amélioration'+(n>1?'s':'')+(n>rows.length?' (les '+rows.length+' premières affichées)':'')+'. Rien ne se lance sans ton clic : Claude Code s\'ouvre dans le projet et montre le diff avant tout commit. Touche ? pour les raccourcis clavier.'}
  if(!$('ip').value){const pj=d=>((d.querySelector(':scope>.meta')||{}).textContent||'').split(' · ')[0];const order=[...new Set(rows.map(pj))];const by=p=>rows.filter(d=>pj(d)===p);order.forEach(p=>by(p).forEach(d=>w.append(d)));let last=null;[...w.querySelectorAll('.imp')].forEach(d=>{const p=pj(d);if(p!==last){const n=by(p).length;const h=el('h3','imp-g');const b=el('button','imp-gn',p);b.title='Voir seulement '+p;b.addEventListener('click',()=>{PA.set(p)});h.append(b,el('span','meta',n+' ligne'+(n>1?'s':'')+' affichée'+(n>1?'s':'')));h.append(jumpBtns(p,'jumps imp-j'));h.querySelectorAll('.jump').forEach(x=>{if(x.textContent.startsWith('Améliorations'))x.remove()});d.before(h);last=p}const m=d.querySelector(':scope>.meta');if(m&&m.textContent.startsWith(p+' · '))m.textContent=m.textContent.slice(p.length+3)})}
@@ -82,9 +84,10 @@ imps();paSync();if(!$('q').value.trim())searchHome();
 
 // --- le titre de l'onglet du navigateur suit la vue et le projet actif
 const VTITLE={recherche:'Recherche',suivi:'Suivi',projets:'Projets',graphe:'Graphe',circuits:'Circuits',stats:'Statistiques',ameliorations:'Améliorations',rapport:'Rapport',styles:'Styles'};
-function setTitle(){const v=views.find(x=>$('v-'+x).classList.contains('on'))||'suivi';const p=PA.get();let t=VTITLE[v];
+function viewProj(v){return v==='rapport'?(arSel||''):v==='circuits'?$('circ').value:v==='ameliorations'?$('ip').value:''}
+function setTitle(){const v=views.find(x=>$('v-'+x).classList.contains('on'))||'suivi';const p=viewProj(v);let t=VTITLE[v];
  if(v==='recherche'){const q=$('q').value.trim();if(q.length>=2)t+=' « '+q+' »'}
- if(v==='recherche'){if($('qp').value)t+=' · '+$('qp').value}else if(p&&['rapport','circuits','ameliorations'].includes(v)&&!(v==='rapport'&&!arSel))t+=' · '+p;document.title=t+' — TwinCode'}
+ if(v==='recherche'){if($('qp').value)t+=' · '+$('qp').value}else if(p)t+=' · '+p;document.title=t+' — TwinCode'}
 const _show=show;show=function(v,nav){_show(v,nav);setTitle()};
 const _paSync=paSync;paSync=function(){_paSync();setTitle()};
 $('q').addEventListener('input',()=>{clearTimeout(setTitle.t);setTitle.t=setTimeout(setTitle,400)});
@@ -120,7 +123,7 @@ palq.placeholder='Projet, vue, méthode…  « @ » projets, « > » actions';
 
 // --- adresse : #vue/projet, pour revenir au même endroit et partager un lien
 const PVIEWS=['rapport','circuits','ameliorations'];
-function syncHash(){const v=views.find(x=>$('v-'+x).classList.contains('on'));const p=PA.get();if(!v)return;const h='#'+v+(p&&PVIEWS.includes(v)?'/'+encodeURIComponent(p):'');if(location.hash!==h)history.replaceState(null,'',h)}
+function syncHash(){const v=views.find(x=>$('v-'+x).classList.contains('on'));const p=v&&viewProj(v);if(!v)return;const h='#'+v+(p&&PVIEWS.includes(v)?'/'+encodeURIComponent(p):'');if(location.hash!==h)history.replaceState(null,'',h)}
 const _setTitle=setTitle;setTitle=function(){_setTitle();syncHash()};
 const hashIn=()=>{const m=location.hash.slice(1).split('/');if(m[1]&&PVIEWS.includes(m[0])){const p=decodeURIComponent(m[1]);if(ALLP.includes(p)&&p!==PA.get())PA.set(p)}if(views.includes(m[0])&&!$('v-'+m[0]).classList.contains('on'))show(m[0],true)};
 addEventListener('popstate',hashIn);
