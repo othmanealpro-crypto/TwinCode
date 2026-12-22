@@ -1079,6 +1079,18 @@ def _finish(A: Arch, nfiles: int) -> dict:
     for t in A.tables.values():
         t.pop("entity", None) if False else None
     tables = sorted(A.tables.values(), key=lambda t: t["name"].lower())
+    # Clés étrangères implicites : une colonne « user_id » ou « userId » vers la table « user »/« users »,
+    # seulement quand le nom correspond exactement à une table du projet.
+    by_name = {t["name"].lower(): t["name"] for t in tables}
+    for t in tables:
+        for c in t["columns"]:
+            m = re.match(r"(.+?)_?id$", c, re.I)
+            if not m or c.lower() == "id":
+                continue
+            base = m.group(1).rstrip("_").lower()
+            target = next((by_name[k] for k in (base, base + "s", base + "es") if k in by_name), None)
+            if target and target != t["name"] and target not in t["fks"]:
+                t["fks"].append(target)
     for t in tables:
         tid = "T:" + t["name"].lower()
         t["readers"] = sorted({A.nodes[e["from"]]["label"] for e in edges if e["to"] == tid and e["kind"] == "reads"})
