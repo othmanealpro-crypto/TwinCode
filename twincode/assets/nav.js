@@ -230,6 +230,10 @@ const _arRoutes=arRoutes;arRoutes=function(main,a){_arRoutes(main,a);const tb=ma
 
 $('report').addEventListener('mouseover',e=>{const c=e.target.closest&&e.target.closest('code.ar-f');if(c&&!c.title)c.title=c.textContent});
 
+// --- Circuits : boutons précédent / suivant à côté du choix du projet
+{const sel=$('circ');const mk=(t,d,lab)=>{const b=el('button','jump cstep',t);b.title=lab;b.setAttribute('aria-label',lab);b.addEventListener('click',()=>stepProj(d));return b};
+ sel.after(mk('›',1,'Projet suivant (n)'));sel.before(mk('‹',-1,'Projet précédent (p)'))}
+
 // --- Démarrage : l'adresse (#vue/projet) est lue en dernier, une fois tous les ajouts en place
 hashIn();
 {const on=v=>$('v-'+v).classList.contains('on');if(on('rapport'))rapport();if(on('projets'))projets();if(on('ameliorations'))imps()}
