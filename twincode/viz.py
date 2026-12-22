@@ -168,6 +168,13 @@ document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',
 thr.addEventListener('input',()=>{$('thrv').textContent=thr.value});thr.addEventListener('change',render);
 $('q').addEventListener('input',e=>{const q=e.target.value.toLowerCase();if(q.length<2)return;const pool=D.nodes.filter(n=>n.q.toLowerCase().includes(q));const hit=pool.find(n=>nodes.get(n.i))||pool[0];if(hit)focus(hit.i)});
 render();
+// survol d'un neurone : lui et ses voisins restent nets, le reste s'efface ; on quitte, tout revient
+let dimT,dimmed=false;function dim(id){if(HUGE||nodes.length>800||(id==null&&!dimmed))return;dimmed=id!=null;
+ const keep=new Set(id==null?[]:[id,...net.getConnectedNodes(id)]),ke=new Set(id==null?[]:net.getConnectedEdges(id));
+ nodes.update(nodes.getIds().map(n=>({id:n,opacity:id==null||keep.has(n)||String(n).startsWith('G:')?1:.15})));
+ edges.update(edges.get().map(e=>{const op=e._op!=null?e._op:((e.color&&e.color.opacity)!=null?e.color.opacity:.6);return {id:e.id,_op:op,color:Object.assign({},e.color,{opacity:id==null?op:ke.has(e.id)?1:.04})}}))}
+net.on('hoverNode',e=>{clearTimeout(dimT);dimT=setTimeout(()=>dim(e.node),70)});net.on('blurNode',()=>{clearTimeout(dimT);dimT=setTimeout(()=>dim(null),90)});
+net.on('dragStart',()=>{clearTimeout(dimT);dim(null)});
 
 // Panneau rétractable
 (()=>{const R=document.documentElement,P=$('panel'),T=$('ptog'),O=$('popen'),E=$('pedge'),mini=()=>R.classList.contains('pmini');

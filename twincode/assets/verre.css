@@ -21,3 +21,5 @@
 /* lumière au survol : un halo suit le curseur dans le bouton, le texte s'éclaire */
 :root[data-theme=glass] [data-lit="1"]:hover{background-image:radial-gradient(110px circle at var(--mx,50%) var(--my,50%),var(--lit),transparent 70%)}
 :root[data-theme=glass] [data-lit]:hover{text-shadow:var(--lit-text)}
+/* infobulle du graphe : même police et mêmes surfaces que le reste */
+div.vis-tooltip{font:12.5px/1.4 ui-sans-serif,-apple-system,system-ui,sans-serif!important;background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--glass-b,var(--line))!important;border-radius:6px!important;padding:6px 9px!important;box-shadow:0 8px 24px -12px rgba(0,0,0,.5)!important}
