@@ -1,5 +1,5 @@
 """Interface unique : une application qui réunit projets, graphe, circuits, recherche,
-rapport et styles. `nox app` écrit reports/app.html ; `nox serve` la sert en local
+rapport et styles. `twincode app` écrit reports/app.html ; `twincode serve` la sert en local
 avec la recherche neuronale (/api/search)."""
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from .index import Index
 
 
 def _styles_dir(root: Path) -> Path:
-    """Le répertoire de styles du hub, sinon celui livré avec Nox."""
+    """Le répertoire de styles du hub, sinon celui livré avec TwinCode."""
     d = root / "styles"
     return d if d.exists() else Path(__file__).resolve().parent.parent / "styles"
 
@@ -99,7 +99,7 @@ def collect(root: Path, ix: Index) -> dict:
 
 
 TEMPLATE = r"""<!DOCTYPE html>
-<html lang="fr" data-theme="glass"><head><meta charset="utf-8"><title>Nox</title><script>try{document.documentElement.dataset.theme=localStorage.getItem("nexus-theme")||"glass"}catch(e){}</script>
+<html lang="fr" data-theme="glass"><head><meta charset="utf-8"><title>TwinCode</title><script>try{document.documentElement.dataset.theme=localStorage.getItem("nexus-theme")||"glass"}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#f1eee6;--ink:#1c1b19;--card:#fbf9f4;--accent:#2f5d50;--line:#cfc8b8;--mute:#6f6a5e;--side:#e8e4d9;--series:#257de0;--series-h:#1b64be}
@@ -228,7 +228,7 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline
 __LEGO_CSS__
 __PROJ_CSS__
 __ARCHI_CSS__</style></head><body>
-<aside><div class="brand">Nox<small id="sub"></small></div>
+<aside><div class="brand">TwinCode<small id="sub"></small></div>
 <nav aria-label="Sections"><button data-v="recherche"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Recherche <kbd>1</kbd></button><button data-v="suivi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Suivi <kbd>2</kbd></button><button data-v="projets"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Projets <kbd>3</kbd></button><button data-v="graphe"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="18" r="2.5"/><path d="M8.3 7.2 15.6 8M7 8.4l1.4 7.2M10.9 16.4 16.6 10"/></svg>Graphe <kbd>4</kbd></button><button data-v="circuits"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h6v4h4V6h6M4 18h6v-4h4v4h6"/></svg>Circuits <kbd>5</kbd></button><button data-v="stats"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Statistiques <kbd>6</kbd></button><button data-v="ameliorations"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>Améliorations <kbd>7</kbd></button><button data-v="rapport"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/></svg>Rapport <kbd>8</kbd></button><button data-v="styles"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><path d="M12 21a3 3 0 0 1 0-6h1.5"/></svg>Styles <kbd>9</kbd></button></nav>
 <div class="foot" id="mode"></div><button class="themebtn" id="theme">Thème : verre</button></aside><div id="pal" role="dialog" aria-modal="true" aria-label="Recherche rapide"><div class="box"><input id="palq" placeholder="Chercher une méthode, un projet, une section…" autocomplete="off"><ul id="pall" role="listbox"></ul></div></div>
 <main>
@@ -271,7 +271,7 @@ function render(list,how){const r=$('results');r.replaceChildren();
   d.append(h,el('div','meta',s.p+' · '+s.f+':'+s.l+' · '+s.k));if(s.g)d.append(el('code',null,s.g));if(s.d)d.append(el('div','meta',s.d));r.append(d)})}
 let timer;async function search(){const q=$('q').value.trim(),p=$('qp').value;if(q.length<2){$('results').replaceChildren(el('p','empty','Tape au moins deux lettres. Astuce : touche / pour venir ici.'));return}
  if(api){try{const res=await fetch('/api/search?'+new URLSearchParams({q,project:p,k:30}));if(res.ok){const j=await res.json();render(j.map(x=>({s:x,sc:x.score})),'recherche neuronale');return}}catch(e){}}
- render(lexical(q,p),'recherche par mots (lance « nox serve » pour la recherche neuronale)')}
+ render(lexical(q,p),'recherche par mots (lance « twincode serve » pour la recherche neuronale)')}
 $('q').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(search,api?250:80)});$('qp').addEventListener('change',search);
 // --- markdown minimal (texte échappé)
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -328,13 +328,13 @@ function imps(){const p=$('ip').value,k=$('ik').value,sd=$('idone').checked,w=$(
  const list=D.improvements.filter(c=>(!p||c.project===p)&&(!k||c.kind===k)&&(sd||!DONE.has(c.id)));
  w.append(el('p','meta',list.length+' améliorations possibles. Rien ne se lance tout seul : tu choisis, Claude Code s\'ouvre dans le projet et te montre le diff avant tout commit.'));
  list.slice(0,150).forEach(c=>{const d=el('div','imp'+(DONE.has(c.id)?' done':''));const h=el('div');h.append(el('span','kind',c.kind),el('b',null,c.title));
-  const acts=el('div','acts');const go=el('button','go','Lancer');go.title=api?'Ouvre Claude Code dans le dossier du projet':'Lance « nox serve » pour activer ce bouton';go.disabled=!api;
+  const acts=el('div','acts');const go=el('button','go','Lancer');go.title=api?'Ouvre Claude Code dans le dossier du projet':'Lance « twincode serve » pour activer ce bouton';go.disabled=!api;
   go.addEventListener('click',async()=>{go.disabled=true;go.textContent='Ouverture…';try{const r=await fetch('/api/improve',{method:'POST',headers:{'Content-Type':'application/json','X-Nexus':'1'},body:JSON.stringify({id:c.id})});const j=await r.json();go.textContent=j.ok?'Ouvert dans le Terminal':'Échec';if(!j.ok)alert(j.error)}catch(e){go.textContent='Échec'}});
   const cp=el('button',null,'Copier la consigne');cp.addEventListener('click',async()=>{await navigator.clipboard.writeText(c.prompt);cp.textContent='Copiée'});
   const dn=el('button',null,DONE.has(c.id)?'Rouvrir':'Fait');dn.addEventListener('click',()=>{DONE.has(c.id)?DONE.delete(c.id):DONE.add(c.id);saveDone();imps()});
   acts.append(go,cp,dn);d.append(h,acts,el('div','meta',c.project+' · '+c.file+':'+c.line+' · '+c.detail));w.append(d)})}
 ['ip','ik','idone'].forEach(id=>$(id).addEventListener('change',imps));
-$('ianalyse').addEventListener('click',async()=>{if(!api){alert('Lance « nox serve » pour relancer l\'analyse depuis ici, ou « nox report » dans un terminal.');return}const b=$('ianalyse');b.textContent='Analyse…';
+$('ianalyse').addEventListener('click',async()=>{if(!api){alert('Lance « twincode serve » pour relancer l\'analyse depuis ici, ou « twincode report » dans un terminal.');return}const b=$('ianalyse');b.textContent='Analyse…';
  try{const r=await fetch('/api/analyse',{method:'POST',headers:{'X-Nexus':'1'}});const j=await r.json();if(j.ok){location.hash='ameliorations';location.reload()}else b.textContent='Échec'}catch(e){b.textContent='Échec'}});
 // --- thème
 const tb=$('theme');function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('nexus-theme',t)}catch(e){}tb.textContent='Thème : '+(t==='glass'?'verre':'archive');document.querySelectorAll('main iframe').forEach(f=>{if(f.src)f.src=f.src.replace(/\?theme=\w+|$/,'?theme='+t)})}
@@ -389,7 +389,7 @@ function suivi(){const w=$('suivi');w.replaceChildren();const C=D.cards,F=D.symb
  const nx=el('div','panel span6');nx.append(el('h2',null,'Prochaines actions'),el('p','sub','Les pistes les plus utiles. Rien ne part sans ton clic.'));
  todoL.slice(0,6).forEach(c=>{const r=el('div','next');const t=el('div');t.append(el('div','pn',c.title),el('div','pm',c.project+' · '+c.detail));const bx=el('div','pact');bx.style.margin='0';bx.style.flexWrap='nowrap';
   const cp=el('button',null,'Copier');cp.title='Copier la consigne pour Claude';cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(c.prompt);cp.textContent='Copiée'}catch(e){cp.textContent='Échec'}});
-  const b=el('button','go','Lancer');b.disabled=!api;b.title=api?'Ouvre Claude Code dans le projet':'Lance « nox serve » pour activer';b.addEventListener('click',async()=>{b.disabled=true;b.textContent='Ouverture…';const r2=await fetch('/api/improve',{method:'POST',headers:{'Content-Type':'application/json','X-Nexus':'1'},body:JSON.stringify({id:c.id})}).then(x=>x.json()).catch(()=>({ok:false}));b.textContent=r2.ok?'Ouvert':'Échec'});
+  const b=el('button','go','Lancer');b.disabled=!api;b.title=api?'Ouvre Claude Code dans le projet':'Lance « twincode serve » pour activer';b.addEventListener('click',async()=>{b.disabled=true;b.textContent='Ouverture…';const r2=await fetch('/api/improve',{method:'POST',headers:{'Content-Type':'application/json','X-Nexus':'1'},body:JSON.stringify({id:c.id})}).then(x=>x.json()).catch(()=>({ok:false}));b.textContent=r2.ok?'Ouvert':'Échec'});
   bx.append(cp,b);r.append(t,bx);nx.append(r)});if(!todoL.length)nx.append(el('p','pm','Tout est fait. Relance l\'analyse dans Améliorations pour en trouver d\'autres.'));g.append(nx);
  // langages
  const la=el('div','panel span6');la.append(el('h2',null,'Langages'),el('p','sub','Part des fichiers indexés, tous projets confondus'));const lt={};C.forEach(c=>Object.entries(c.languages).forEach(([k,n])=>lt[k]=(lt[k]||0)+n));const LT=Object.entries(lt).sort((a,b)=>b[1]-a[1]),ltot=LT.reduce((a,x)=>a+x[1],0)||1;
@@ -546,7 +546,7 @@ def serve(root: Path, port: int = 8765, open_browser: bool = True):
     _Handler.paths = {p.name: str(project_root(root, p)) for p in projects}
     httpd = ThreadingHTTPServer(("127.0.0.1", port), partial(_Handler, directory=str(root / "reports")))
     url = f"http://127.0.0.1:{port}/"
-    print(f"Nox est ouvert sur {url}  (Ctrl+C pour arrêter)")
+    print(f"TwinCode est ouvert sur {url}  (Ctrl+C pour arrêter)")
     if open_browser:
         threading.Timer(0.5, lambda: webbrowser.open(url)).start()
     try:

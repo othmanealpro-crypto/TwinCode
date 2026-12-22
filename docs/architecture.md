@@ -1,6 +1,6 @@
 # Le rapport d'architecture
 
-`nox archi <projet>` (et l'onglet **Rapport** de `nox serve`) décrit un projet en cinq couches,
+`twincode archi <projet>` (et l'onglet **Rapport** de `twincode serve`) décrit un projet en cinq couches,
 avec les liaisons entre elles :
 
 | Couche | Ce qu'on y trouve |
@@ -90,10 +90,10 @@ de tables.
 
 ## Le Markdown
 
-`nox archi <projet>` écrit le même contenu en Markdown : stack, résumé, puis une section par
+`twincode archi <projet>` écrit le même contenu en Markdown : stack, résumé, puis une section par
 couche avec chaque élément, son fichier:ligne et ses liaisons, les routes et les tables. C'est ce
 que lit le skill avant une modification qui traverse plusieurs couches. Sans argument,
-`nox archi` affiche une ligne par projet : type, nombre d'écrans, de routes, de tables et de liaisons.
+`twincode archi` affiche une ligne par projet : type, nombre d'écrans, de routes, de tables et de liaisons.
 
 ## Ajouter un framework
 

@@ -1,6 +1,6 @@
 # Boutons : types, formes et animations
 
-Galerie utilisée par l'onglet Styles de `nox serve`. Chaque bouton est autonome (une classe `b-<slug>`),
+Galerie utilisée par l'onglet Styles de `twincode serve`. Chaque bouton est autonome (une classe `b-<slug>`),
 accessible (focus visible, aria quand il faut) et respecte `prefers-reduced-motion`.
 
 Règles : un seul bouton primaire par zone ; un libellé qui commence par un verbe ; une animation

@@ -1,4 +1,4 @@
-"""Lecture de `nox.toml` (ou de l'ancien `nexus.toml`) : la liste de tes projets et les réglages."""
+"""Lecture de `twincode.toml` (ou d'un ancien `nox.toml` / `nexus.toml`) : tes projets et les réglages."""
 from __future__ import annotations
 
 import os
@@ -15,7 +15,7 @@ class Project:
     branch: str | None = None
     tags: tuple[str, ...] = ()
     skip: tuple[str, ...] = ()
-    reference: bool = False       # dépôt externe ajouté par `nox explore`
+    reference: bool = False       # dépôt externe ajouté par `twincode explore`
 
     def clone_url(self) -> str | None:
         if not self.repo:
@@ -25,28 +25,35 @@ class Project:
         return f"https://github.com/{self.repo}.git"
 
 
+# Le nom actuel d'abord, puis les anciens noms (TwinCode, Project Nexus), lus tels quels.
+CONFIG_NAMES = ("twincode.toml", "nox.toml", "nexus.toml")
+ENV_HOMES = ("TWINCODE_HOME", "NOX_HOME", "NEXUS_HOME")
+
+
 def home() -> Path:
-    env = os.environ.get("NOX_HOME") or os.environ.get("NEXUS_HOME")
+    env = next((os.environ[v] for v in ENV_HOMES if os.environ.get(v)), None)
     if env:
         return Path(env).expanduser().resolve()
     here = Path.cwd()
     for p in [here, *here.parents]:
-        if (p / "nox.toml").exists() or (p / "nexus.toml").exists():
+        if any((p / n).exists() for n in CONFIG_NAMES):
             return p
     return Path(__file__).resolve().parent.parent
 
 
 def config_file(root: Path) -> Path:
-    """`nox.toml`, ou l'ancien `nexus.toml` s'il est le seul présent."""
-    new, old = root / "nox.toml", root / "nexus.toml"
-    return old if old.exists() and not new.exists() else new
+    """`twincode.toml`, sinon un ancien `nox.toml` ou `nexus.toml` s'il existe (lu tel quel)."""
+    for n in CONFIG_NAMES:
+        if (root / n).exists():
+            return root / n
+    return root / CONFIG_NAMES[0]
 
 
 def load(root: Path | None = None) -> tuple[dict, list[Project]]:
     root = root or home()
     cfg_path = config_file(root)
     if not cfg_path.exists():
-        cfg_path = root / "nox.example.toml"   # réglages par défaut, aucun projet
+        cfg_path = root / "twincode.example.toml"   # réglages par défaut, aucun projet
     data = tomllib.loads(cfg_path.read_text()) if cfg_path.exists() else {}
     projects = [Project(name=p["name"], repo=p.get("repo"), path=p.get("path"),
                         branch=p.get("branch"), tags=tuple(p.get("tags", [])),

@@ -1,5 +1,5 @@
 [project]
-name = "nox-hub"
+name = "twincode"
 version = "0.2.0"
 description = "Hub de connaissance local qui relie tous tes projets : recherche sémantique, graphe des méthodes, architecture, styles et skill Claude Code"
 readme = "README.md"
@@ -13,11 +13,12 @@ dependencies = ["numpy>=1.26", "scikit-learn>=1.4"]
 fastembed = ["fastembed>=0.4"]
 
 [project.urls]
-Homepage = "https://github.com/othmanealpro-crypto/Nox"
+Homepage = "https://github.com/othmanealpro-crypto/TwinCode"
 
 [project.scripts]
-nox = "nexus.cli:main"
-nexus = "nexus.cli:main"   # ancien nom, gardé comme alias
+twincode = "nexus.cli:main"
+nox = "nexus.cli:main"     # anciens noms, gardés comme alias
+nexus = "nexus.cli:main"
 
 [build-system]
 requires = ["setuptools>=77"]

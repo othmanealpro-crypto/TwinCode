@@ -10,7 +10,7 @@ keywords: archive, index, liste, collection, portfolio
 
 Fiches cataloguées, métadonnées, numéros d'inventaire : un portfolio comme une collection.
 
-**Pour :** Portfolios avec beaucoup de projets, bases de connaissances, ce hub Nox.
+**Pour :** Portfolios avec beaucoup de projets, bases de connaissances, ce hub TwinCode.
 
 ## Typographie
 

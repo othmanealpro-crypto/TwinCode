@@ -1,10 +1,10 @@
 # Confidentialité
 
-Nox a été pensé pour du code privé. Voici exactement ce qui est lu, stocké et envoyé.
+TwinCode a été pensé pour du code privé. Voici exactement ce qui est lu, stocké et envoyé.
 
 ## Ce qui est lu
 
-- Les fichiers de code des projets listés dans `nox.toml` (Python, Java, Kotlin, Dart,
+- Les fichiers de code des projets listés dans `twincode.toml` (Python, Java, Kotlin, Dart,
   JavaScript, TypeScript, HTML), sauf les dossiers ignorés (voir [configuration](configuration.md)).
 - Pour l'analyse d'architecture, en plus : les manifestes (`package.json`, `pyproject.toml`,
   `requirements.txt`, `pom.xml`, `build.gradle`, `pubspec.yaml`…), les fichiers SQL, les schémas
@@ -24,7 +24,7 @@ n'apparaît jamais dans le rapport.
 
 | Dossier ou fichier | Contenu | Suivi par git |
 |---|---|---|
-| `nox.toml`, `references.toml` | La liste de tes projets | Non |
+| `twincode.toml`, `references.toml` | La liste de tes projets | Non |
 | `workspace/` | Les clones des dépôts listés en `repo` | Non |
 | `data/` | L'index : méthodes, extraits de code, vecteurs, graphe | Non |
 | `reports/` | Les pages HTML et le rapport d'amélioration | Non |
@@ -34,8 +34,8 @@ Ces fichiers contiennent des extraits de ton code. Ne les publie pas, ne les com
 
 ## Ce qui est écrit hors du hub
 
-- `install.sh` : le lien `~/.claude/skills/nox`, les liens `nox`, `nexus` (alias) et `graphify` dans
-  `~/.local/bin`, et `NOX_HOME` (et le `PATH` si besoin) dans ton `.zshrc` ou `.bashrc`.
+- `install.sh` : le lien `~/.claude/skills/twincode`, les liens `twincode`, `nexus` (alias) et `graphify` dans
+  `~/.local/bin`, et `TWINCODE_HOME` (et le `PATH` si besoin) dans ton `.zshrc` ou `.bashrc`.
 - graphify : un dossier `graphify-out/` dans les projets clonés dans `workspace/` (et dans tes
   dossiers locaux seulement si `graphify_in_local_folders = true`). graphify garde aussi son propre
   skill dans `~/.claude/skills/graphify` et le met à jour tout seul quand sa version change ;
@@ -45,12 +45,12 @@ Ces fichiers contiennent des extraits de ton code. Ne les publie pas, ne les com
 
 | Action | Ce qui part | Vers |
 |---|---|---|
-| `nox sync` / `nox index` | Un `git clone` ou `git pull` de tes dépôts | GitHub (ou ton hébergeur git) |
-| `nox explore` | Des mots-clés de technologies (`fastapi`, `supabase`…) | API de recherche GitHub |
+| `twincode sync` / `twincode index` | Un `git clone` ou `git pull` de tes dépôts | GitHub (ou ton hébergeur git) |
+| `twincode explore` | Des mots-clés de technologies (`fastapi`, `supabase`…) | API de recherche GitHub |
 | fastembed, premier usage | Le téléchargement du modèle | Hugging Face |
 | Ollama | Le texte des méthodes à vectoriser | Ton Ollama local |
 
-Nox n'envoie aucun extrait de code vers un service en ligne : les embeddings sont calculés sur ta
+TwinCode n'envoie aucun extrait de code vers un service en ligne : les embeddings sont calculés sur ta
 machine.
 
 **Et Claude ?** Quand le skill fait chercher Claude dans ton hub, les résultats qu'il lit (nom,
@@ -60,7 +60,7 @@ que Claude ne doit pas voir (code client sous accord de confidentialité, par ex
 
 ## Le serveur
 
-`nox serve` écoute sur `127.0.0.1` seulement, et refuse toute requête dont l'en-tête `Host` n'est
+`twincode serve` écoute sur `127.0.0.1` seulement, et refuse toute requête dont l'en-tête `Host` n'est
 pas `127.0.0.1` ou `localhost` : un site web malveillant ne peut donc pas lire ton index par
 « DNS rebinding ». Les actions qui écrivent (comme « Lancer » une
 amélioration) demandent un en-tête propre à l'interface, pour qu'une autre page web ouverte dans
@@ -68,6 +68,6 @@ ton navigateur ne puisse pas les déclencher.
 
 ## Publier ton propre fork
 
-Si tu forkes Nox pour le partager, vérifie que `git ls-files` ne liste ni `data/`, ni `reports/`,
-ni `nox.toml`, ni `workspace/`. Si l'un d'eux a été commité un jour, il reste dans l'historique :
+Si tu forkes TwinCode pour le partager, vérifie que `git ls-files` ne liste ni `data/`, ni `reports/`,
+ni `twincode.toml`, ni `workspace/`. Si l'un d'eux a été commité un jour, il reste dans l'historique :
 il faut réécrire l'historique (par exemple avec `git filter-repo`) avant de rendre le dépôt public.

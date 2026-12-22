@@ -1,6 +1,6 @@
 # Styles : le répertoire et l'atelier
 
-Nox aide à donner une vraie personnalité à une interface, au lieu du rendu générique qu'on
+TwinCode aide à donner une vraie personnalité à une interface, au lieu du rendu générique qu'on
 obtient par défaut. Trois outils, du plus simple au plus complet.
 
 ## 1. Le répertoire de fiches (`styles/*.md`)
@@ -11,9 +11,9 @@ donne les polices, la palette en variables CSS, la mise en page, le mouvement, c
 et éviter, et des références.
 
 ```bash
-nox styles                   # liste
-nox styles -q dashboard      # filtre par mot-clé
-nox styles neo-brutalism     # fiche complète
+twincode styles                   # liste
+twincode styles -q dashboard      # filtre par mot-clé
+twincode styles neo-brutalism     # fiche complète
 ```
 
 Dans Claude Code : « applique le style `editorial-magazine` du hub à cette page ». Le skill lit la
@@ -26,9 +26,9 @@ interface, quel que soit le style.
 
 27 boutons décrits avec leur code : types (primaire, fantôme, destructif, scindé…), formes
 (pilule, néo-brutal, coin coupé, tampon…) et animations (pression, remplissage, chargement,
-succès, erreur…). `nox styles boutons` les affiche.
+succès, erreur…). `twincode styles boutons` les affiche.
 
-## 3. L'atelier (onglet Styles de `nox serve`)
+## 3. L'atelier (onglet Styles de `twincode serve`)
 
 L'atelier compose un style **brique par brique**, avec un aperçu vivant.
 

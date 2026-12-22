@@ -1,7 +1,7 @@
 """Pont avec graphify (https://github.com/Graphify-Labs/graphify).
 
 graphify construit, par projet et sans LLM, un graphe de structure précis
-(appels, imports, héritage, sous-systèmes) grâce à tree-sitter. Nox s'en sert
+(appels, imports, héritage, sous-systèmes) grâce à tree-sitter. TwinCode s'en sert
 comme moteur de structure, puis ajoute par-dessus ses connexions sémantiques
 entre projets. Le résultat est exporté au format graphify dans
 `data/nexus-graph.json`, donc `graphify query/path/explain --graph data/nexus-graph.json`
@@ -45,7 +45,7 @@ def _clean(label: str) -> str:
 
 
 def map_nodes(graph: dict, symbols: list[dict], idx: list[int]) -> dict[str, int]:
-    """Associe chaque nœud graphify au symbole Nox qui le contient (même fichier, même ligne)."""
+    """Associe chaque nœud graphify au symbole TwinCode qui le contient (même fichier, même ligne)."""
     by_file = defaultdict(list)
     for i in idx:
         s = symbols[i]
@@ -90,7 +90,7 @@ def communities(graph: dict, nodemap: dict[str, int]) -> dict[int, str]:
 
 def export(root: Path, graphs: dict[str, Path], symbols: list[dict],
            nodemaps: dict[str, dict[str, int]], semantic: list, log=print) -> Path | None:
-    """Fusionne les graphes graphify et y injecte les connexions sémantiques de Nox."""
+    """Fusionne les graphes graphify et y injecte les connexions sémantiques de TwinCode."""
     out = root / "data" / "nexus-graph.json"
     if len(graphs) == 1:
         # merge-graphs demande au moins deux graphes : on préfixe nous-mêmes, au même format
@@ -148,5 +148,5 @@ def export(root: Path, graphs: dict[str, Path], symbols: list[dict],
         added += 1
     g.setdefault("graph", {})["nexus"] = {"semantic_edges": added}
     out.write_text(json.dumps(g, ensure_ascii=False))
-    log(f"  graphe graphify + Nox : {len(g['nodes'])} nœuds, {len(g['links'])} liens -> {out.relative_to(root)}")
+    log(f"  graphe graphify + TwinCode : {len(g['nodes'])} nœuds, {len(g['links'])} liens -> {out.relative_to(root)}")
     return out

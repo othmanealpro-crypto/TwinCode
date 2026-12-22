@@ -47,7 +47,7 @@ ul{padding-left:18px;margin:6px 0}li{margin:2px 0;cursor:pointer}li:hover{text-d
 @media (max-width:800px){body{grid-template-columns:1fr;grid-template-rows:55vh 45vh}#net{height:55vh}aside{border-left:0;border-top:1px solid var(--line)}}
 </style></head><body>
 <div id="net" role="img" aria-label="Graphe des connexions entre méthodes"></div>
-<aside><header><h1>Nox · __COUNT__ méthodes, __NPROJ__ projets</h1>
+<aside><header><h1>TwinCode · __COUNT__ méthodes, __NPROJ__ projets</h1>
 <div class="tabs" role="group" aria-label="Vue">
 <button data-mode="overview">Entre projets</button><button data-mode="cross">Connexions inter-projets</button><button data-mode="circuit">Circuit d'un projet</button></div>
 <p id="hint"></p>
@@ -173,7 +173,7 @@ def render(ix: Index, include_refs=False, max_code=2500, mode="overview", projec
     sem = [[pos[a], pos[b], w] for a, b, w in ix.edges["semantic"] if a in pos and b in pos]
     data = {"nodes": nodes, "calls": calls, "sem": sem,
             "hasCommunities": any(n["g"] for n in nodes)}
-    title = f"Nox · circuit de {project}" if project else "Nox · graphe de tes projets"
+    title = f"TwinCode · circuit de {project}" if project else "TwinCode · graphe de tes projets"
     js = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
     return (TEMPLATE.replace("__DATA__", js(data)).replace("__START__", js({"mode": mode, "project": project}))
             .replace("__COUNT__", str(len(nodes))).replace("__NPROJ__", str(len({n["p"] for n in nodes})))

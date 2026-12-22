@@ -59,7 +59,7 @@ def build(root: Path, log=print) -> dict:
     for p in projects:
         pr = project_root(root, p)
         if not pr.exists():
-            log(f"  -- {p.name} : introuvable ({pr}), lance `nox sync`")
+            log(f"  -- {p.name} : introuvable ({pr}), lance `twincode sync`")
             continue
         syms = extract_project(p.name, pr, set(p.skip))
         for s in syms:
@@ -68,7 +68,7 @@ def build(root: Path, log=print) -> dict:
             symbols.append(d)
         log(f"  {p.name:<22} {len(syms):>5} symboles" + ("  (référence)" if p.reference else ""))
     if not symbols:
-        raise SystemExit("Aucun symbole trouvé. Vérifie nox.toml puis lance `nox sync`.")
+        raise SystemExit("Aucun symbole trouvé. Vérifie twincode.toml puis lance `twincode sync`.")
 
     # Moteur de structure : graphify s'il est installé, sinon l'extracteur intégré
     use_gfy = settings.get("structure", {}).get("engine", "auto")
@@ -171,7 +171,7 @@ class Index:
     def __init__(self, root: Path):
         d = root / DATA
         if not (d / "symbols.json").exists():
-            raise SystemExit("Index absent : lance `nox index` d'abord.")
+            raise SystemExit("Index absent : lance `twincode index` d'abord.")
         self.root = root
         self.symbols = json.loads((d / "symbols.json").read_text())
         self.vecs = np.load(d / "vectors.npy")

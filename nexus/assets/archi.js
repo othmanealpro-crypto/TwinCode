@@ -9,16 +9,16 @@ function rapport(){const w=$('report');w.className='ar';w.replaceChildren();
  const list=el('div','ar-list');const fill=()=>{list.replaceChildren();const f=arSearch.toLowerCase();
   const ov=el('button','ar-item');ov.setAttribute('aria-current',arSel===null);ov.append(el('b',null,'Vue d\'ensemble'),el('small',null,'Pistes d\'amélioration de tous les projets'));ov.addEventListener('click',()=>{arSel=null;rapport()});list.append(ov);
   const P=arProjects().filter(a=>!f||(a.name+' '+a.summary).toLowerCase().includes(f));
-  if(!Object.keys(AR).length)list.append(el('p','ar-empty','Aucune analyse. Relance « nox app ».'));
+  if(!Object.keys(AR).length)list.append(el('p','ar-empty','Aucune analyse. Relance « twincode app ».'));
   P.forEach(a=>{const b=el('button','ar-item');b.setAttribute('aria-current',arSel===a.name);const t=el('b',null,a.name);const c=a.counts;b.append(t,el('small',null,a.kind+(c.links?' · '+c.links+' liaisons':'')));b.addEventListener('click',()=>{arSel=a.name;arNode=null;arGroup='';arMore={};rapport();const pd=$('report').closest('.pad');if(pd)pd.scrollTop=0});list.append(b)});
   if(f&&!P.length)list.append(el('p','ar-empty','Aucun projet ne correspond.'))};
  q.addEventListener('input',()=>{arSearch=q.value;fill()});side.append(q,list);fill();
  const main=el('div','ar-main');w.append(side,main);
- if(arSel===null||!AR[arSel]){const d=el('div','md');d.innerHTML=md(D.report||'# Pas encore de rapport\n\nLance `nox report`.');main.append(d);return}
+ if(arSel===null||!AR[arSel]){const d=el('div','md');d.innerHTML=md(D.report||'# Pas encore de rapport\n\nLance `twincode report`.');main.append(d);return}
  arPage(main,AR[arSel]);enter($('v-rapport'))}
 function arPage(main,a){
  const head=el('div','ar-head');const h=el('div');h.append(el('h2',null,a.name),el('p','ar-sum',a.summary+'. '+a.files+' fichiers lus.'));
- const acts=el('div','ar-acts');const cp=el('button','lg-btn go','Copier pour Claude');cp.title='Copie le rapport en Markdown, à coller dans Claude pour qu\'il comprenne le projet';cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('Voici l\'architecture du projet '+a.name+', générée par Nox. Sers-t\'en pour comprendre comment le projet est construit avant de le modifier.\n\n'+a.md);toast('Rapport de '+a.name+' copié')}catch(e){toast('Copie impossible ici')}});
+ const acts=el('div','ar-acts');const cp=el('button','lg-btn go','Copier pour Claude');cp.title='Copie le rapport en Markdown, à coller dans Claude pour qu\'il comprenne le projet';cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('Voici l\'architecture du projet '+a.name+', générée par TwinCode. Sers-t\'en pour comprendre comment le projet est construit avant de le modifier.\n\n'+a.md);toast('Rapport de '+a.name+' copié')}catch(e){toast('Copie impossible ici')}});
  const dl=el('button','lg-btn','.md');dl.title='Télécharger le rapport en Markdown';dl.addEventListener('click',()=>{const u=URL.createObjectURL(new Blob([a.md],{type:'text/markdown'}));const x=el('a');x.href=u;x.download='architecture-'+a.name+'.md';x.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});
  acts.append(cp,dl);head.append(h,acts);main.append(head);
  const st=el('div','ar-stack');[['front','Interface'],['back','Backend'],['db','Données']].forEach(([k,t])=>{if(!a.stack[k].length)return;const g=el('div');g.append(el('small',null,t));a.stack[k].forEach(x=>g.append(el('span','ar-chip',x)));st.append(g)});if(st.children.length)main.append(st);

@@ -1,27 +1,27 @@
 # Configuration
 
-Nox lit deux fichiers à la racine du hub (`$NOX_HOME`). Les deux sont ignorés par git : ils
+TwinCode lit deux fichiers à la racine du hub (`$TWINCODE_HOME`). Les deux sont ignorés par git : ils
 décrivent tes projets et restent sur ta machine.
 
 | Fichier | Rôle | Créé par |
 |---|---|---|
-| `nox.toml` | Tes projets et les réglages | `install.sh` (copie de `nox.example.toml`), puis `nox add` |
-| `references.toml` | Dépôts publics indexés pour t'en inspirer | `nox explore --add N` |
+| `twincode.toml` | Tes projets et les réglages | `install.sh` (copie de `twincode.example.toml`), puis `twincode add` |
+| `references.toml` | Dépôts publics indexés pour t'en inspirer | `twincode explore --add N` |
 
-Si `nox.toml` n'existe pas, Nox prend les réglages par défaut de `nox.example.toml`, sans
+Si `twincode.toml` n'existe pas, TwinCode prend les réglages par défaut de `twincode.example.toml`, sans
 aucun projet.
 
 ## Où est le hub ?
 
-Nox cherche son dossier dans cet ordre :
+TwinCode cherche son dossier dans cet ordre :
 
 1. l'option `--home <dossier>` de la commande ;
-2. la variable d'environnement `NOX_HOME` (ajoutée à ton shell par `install.sh`), ou `NEXUS_HOME`
+2. la variable d'environnement `TWINCODE_HOME` (ajoutée à ton shell par `install.sh`), ou `NEXUS_HOME`
    sur une ancienne installation ;
-3. le premier dossier parent qui contient un `nox.toml` (ou un ancien `nexus.toml`) ;
-4. le dossier du code de Nox.
+3. le premier dossier parent qui contient un `twincode.toml` (ou un ancien `nexus.toml`) ;
+4. le dossier du code de TwinCode.
 
-Un ancien `nexus.toml` est lu tel quel tant qu'il n'y a pas de `nox.toml` à côté.
+Un ancien `nexus.toml` est lu tel quel tant qu'il n'y a pas de `twincode.toml` à côté.
 
 ## Les projets : `[[project]]`
 
@@ -39,11 +39,11 @@ path = "~/code/mon-app"          # dossier local, prioritaire sur repo
 tags = ["flutter", "supabase"]
 ```
 
-- Avec `repo` seul, `nox sync` clone le dépôt dans `workspace/<name>` (clone léger, `--depth 1`)
-  et le met à jour à chaque `nox index`. Pour un dépôt privé, git utilise tes identifiants
+- Avec `repo` seul, `twincode sync` clone le dépôt dans `workspace/<name>` (clone léger, `--depth 1`)
+  et le met à jour à chaque `twincode index`. Pour un dépôt privé, git utilise tes identifiants
   habituels (clé SSH ou gestionnaire d'identifiants).
 - Avec `path`, le dossier est lu en place, jamais copié.
-- `nox add .` depuis un projet remplit tout ça pour toi. Il utilise le remote GitHub s'il en
+- `twincode add .` depuis un projet remplit tout ça pour toi. Il utilise le remote GitHub s'il en
   trouve un, sinon le chemin local (`--local` force le chemin local).
 
 Dossiers toujours ignorés : `.git`, `node_modules`, `build`, `dist`, `target`, `.dart_tool`,
@@ -68,7 +68,7 @@ lsa_dims = 192
 | `lsa` | Correcte, surtout sur le vocabulaire | Rien : marche hors ligne |
 
 `auto` prend Ollama s'il répond et a le modèle, sinon fastembed s'il est installé, sinon LSA.
-Changer de backend demande un `nox index` pour recalculer les vecteurs.
+Changer de backend demande un `twincode index` pour recalculer les vecteurs.
 
 ## La structure : `[settings.structure]`
 
@@ -98,7 +98,7 @@ Baisse les seuils si tu vois trop peu de connexions, monte-les s'il y en a trop.
 
 ## `references.toml`
 
-Écrit par `nox explore --add N`. Même format que les projets, avec un nom préfixé `ref-` :
+Écrit par `twincode explore --add N`. Même format que les projets, avec un nom préfixé `ref-` :
 
 ```toml
 [[project]]
@@ -108,12 +108,12 @@ tags = ["python", "fastapi"]
 ```
 
 Les références sont indexées comme les autres projets mais restent à part : `--no-refs` les exclut
-de `search` et `similar`, et `nox graph --refs` les inclut dans le graphe.
+de `search` et `similar`, et `twincode graph --refs` les inclut dans le graphe.
 
 ## Variables d'environnement
 
 | Variable | Rôle |
 |---|---|
-| `NOX_HOME` | Dossier du hub |
+| `TWINCODE_HOME` | Dossier du hub |
 | `OLLAMA_HOST` | Adresse d'Ollama si elle n'est pas `http://localhost:11434` |
-| `GITHUB_TOKEN` ou `GH_TOKEN` | Facultatif, pour `nox explore` : relève la limite de l'API de recherche GitHub |
+| `GITHUB_TOKEN` ou `GH_TOKEN` | Facultatif, pour `twincode explore` : relève la limite de l'API de recherche GitHub |
