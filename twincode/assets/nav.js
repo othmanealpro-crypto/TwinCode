@@ -206,6 +206,14 @@ const _rapport=rapport;rapport=function(){_rapport();if(arSel!==null)return;cons
  d.querySelectorAll('td').forEach(td=>{if(/^[\d\s ]+(\(\d+ %\))?$/.test(td.textContent.trim()))td.classList.add('n')});
  d.querySelectorAll('ul').forEach(ul=>{const L=[...ul.children];if(L.length<=8)return;L.slice(8).forEach(li=>li.hidden=true);const b=el('button','jump','Afficher les '+(L.length-8)+' autres');b.addEventListener('click',()=>{L.forEach(li=>li.hidden=false);b.remove()});ul.after(b)})};
 
+// --- Rapport et Circuits : n / p pour passer au projet suivant ou précédent
+function stepProj(d){const v=views.find(x=>$('v-'+x).classList.contains('on'));let L,cur;
+ if(v==='rapport'){L=arProjects().map(a=>a.name);cur=arSel}
+ else if(v==='circuits'){L=[...$('circ').options].map(o=>o.value).filter(Boolean);cur=$('circ').value}else return false;
+ if(!L.length)return false;const i=L.indexOf(cur);const p=L[(i<0?0:i+d+L.length)%L.length];openOn(v,p);toast(p);return true}
+document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||(e.target.matches&&e.target.matches('input,select,textarea')))return;if((e.key==='n'||e.key==='p')&&stepProj(e.key==='n'?1:-1))e.preventDefault()});
+KEYS.splice(KEYS.findIndex(k=>k[0]==='Échap'),0,['n / p','projet suivant, précédent (Rapport, Circuits)']);
+
 // --- Démarrage : l'adresse (#vue/projet) est lue en dernier, une fois tous les ajouts en place
 hashIn();
 {const on=v=>$('v-'+v).classList.contains('on');if(on('rapport'))rapport();if(on('projets'))projets();if(on('ameliorations'))imps()}
