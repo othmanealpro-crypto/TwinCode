@@ -139,8 +139,9 @@ function settle(){const n=nodes.length,big=n>300,huge=n>900;
  HUGE=false;
  net.setOptions({physics:{enabled:true,solver:'forceAtlas2Based',forceAtlas2Based:{gravitationalConstant:mode==='overview'?-140:-45,centralGravity:mode==='overview'?.02:.012,springLength:mode==='overview'?220:80,springConstant:.06,damping:.7,avoidOverlap:.6},
   stabilization:{enabled:true,iterations:big?160:500,updateInterval:50,fit:true},minVelocity:1.2,maxVelocity:40}});
- net.once('stabilizationIterationsDone',()=>{net.setOptions({physics:{enabled:false}});net.fit({animation:{duration:350,easingFunction:'easeOutQuad'}})});
- net.stabilize(big?160:500);
+ let fitted=false;const fitNow=()=>{if(fitted)return;fitted=true;net.setOptions({physics:{enabled:false}});net.fit({animation:false});const sc=net.getScale();if(sc>1.3)net.moveTo({scale:1.3,animation:false})};
+ net.once('stabilizationIterationsDone',fitNow);
+ net.stabilize(big?160:500);setTimeout(fitNow,1200);
 }
 $('relayout').addEventListener('click',settle);$('refit').addEventListener('click',()=>net.fit({animation:{duration:350}}));
 function intro(t){det.replaceChildren();const p=document.createElement('p');p.className='meta';p.textContent=t;det.append(p)}
@@ -215,7 +216,7 @@ def render(ix: Index, include_refs=False, max_code=2500, mode="overview", projec
             "hasCommunities": any(n["g"] for n in nodes)}
     title = f"TwinCode · circuit de {project}" if project else "TwinCode · graphe de tes projets"
     nm, npj = len(nodes), len({n["p"] for n in nodes})
-    pl = lambda n, w: f"{n} {w}{'s' if n > 1 else ''}"
+    pl = lambda n, w: f"{n:,} {w}{'s' if n > 1 else ''}".replace(",", "\u202f")
     if project:  # la page montre le projet et ses voisins : le dire, pour ne pas confondre avec le hub entier
         own_all = [n for n in nodes if n["p"] == project]
         own = sum(1 for n in own_all if n.get("k") != "class")

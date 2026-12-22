@@ -18,10 +18,11 @@ def build_report(ix: Index, long_lines=50, dup_thr=None, top=12) -> str:
     backend = ix.meta["embedder"]["backend"]
     dup_thr = dup_thr or (0.80 if backend == "lsa" else 0.90)
     today = dt.date.today().isoformat()
+    fr = lambda n: f"{n:,}".replace(",", "\u202f")  # milliers comme dans l'app (7 958)
+    n_fn = sum(1 for i in own if S[i]["kind"] != "class")
     L = [f"# Rapport TwinCode du {today}", "",
-         f"Index : {sum(1 for i in own if S[i]['kind'] != 'class')} méthodes et "
-         f"{sum(1 for i in own if S[i]['kind'] == 'class')} classes dans {len({S[i]['project'] for i in own})} projets "
-         f"(moteur d'embeddings : {backend}).", ""]
+         f"Index : {fr(n_fn)} méthodes et {fr(len(own) - n_fn)} classes dans "
+         f"{len({S[i]['project'] for i in own})} projets (moteur d'embeddings : {backend}).", ""]
 
     # 1. Résumé par projet
     L += ["## Vue par projet", "", "| Projet | Langages | Fonctions | Sans doc | > %d lignes |" % long_lines,
