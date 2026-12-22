@@ -241,6 +241,9 @@ function statTiles(){const T={'projets':['projets'],'méthodes':['recherche'],'d
   const f=()=>{if(go[1]){PA.set('');$('ip').value='';$('ik').value=go[1];impMax=150;imps()}show(go[0])};d.addEventListener('click',f);d.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();f()}})})}
 statTiles();new MutationObserver(statTiles).observe($('tiles'),{childList:true});
 
+// --- Clavier : lien d'évitement vers le contenu de la vue ouverte
+{const m=document.querySelector('main');m.id=m.id||'contenu';m.tabIndex=-1;const a=el('a','skip','Aller au contenu');a.href='#';a.addEventListener('click',e=>{e.preventDefault();const v=document.querySelector('main section.on');const f=v&&v.querySelector('input,select,button,[tabindex="0"],a[href]');(f||m).focus()});document.body.prepend(a)}
+
 // --- Démarrage : l'adresse (#vue/projet) est lue en dernier, une fois tous les ajouts en place
 hashIn();
 {const on=v=>$('v-'+v).classList.contains('on');if(on('rapport'))rapport();if(on('projets'))projets();if(on('ameliorations'))imps()}
