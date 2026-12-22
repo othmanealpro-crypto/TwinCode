@@ -94,3 +94,9 @@ nav button[aria-current=page]::before{transform:scaleY(1)}
 @media (max-width:1000px){.prj.prj-h{display:none}}
 :root[data-theme] .prj.prj-h{background:none;box-shadow:none;border-color:transparent;backdrop-filter:none;white-space:nowrap}
 .prj-h .r{justify-self:end}
+/* Améliorations : une liste par projet, lignes séparées par un filet, plutôt qu'une pile de cartes */
+:root[data-theme] #imp .imp{background:transparent;box-shadow:none;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:12px 12px;backdrop-filter:none}
+:root[data-theme] #imp .imp:hover,:root[data-theme] #imp .imp:focus,:root[data-theme] #imp .imp:focus-within{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+:root[data-theme] #imp .imp:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#imp h3.imp-g{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:0}
+#imp h3.imp-g:not(:first-child){margin-top:28px}
