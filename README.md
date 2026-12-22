@@ -40,9 +40,6 @@ Claude regarde si tu l'as déjà écrit ailleurs.**
 
 Tout tourne sur ta machine. Aucune ligne de code n'est envoyée en ligne.
 
-> Nox est le nouveau nom de Project Nexus. La commande `nexus` et le skill `project-nexus`
-> gardent ce nom.
-
 ---
 
 ## En 30 secondes

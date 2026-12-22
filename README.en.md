@@ -38,8 +38,7 @@ whether you already wrote it somewhere else.**
 
 Everything runs on your machine. No code is sent anywhere.
 
-> The interface and the detailed docs are in French. The command is `nexus` and the skill is
-> `project-nexus` (Nox was formerly called Project Nexus).
+> The interface and the detailed docs are in French.
 
 ---
 
