@@ -126,3 +126,8 @@ const rowProject=r=>{const n=r.querySelector('.pn');if(!n)return null;const t=n.
 ['click','keydown'].forEach(ev=>$('suivi').addEventListener(ev,e=>{if(ev==='keydown'&&e.key!=='Enter')return;const r=e.target.closest('.prow');if(!r||e.target.closest('button,a'))return;const p=rowProject(r);if(!p)return;e.stopPropagation();e.preventDefault();openOn('rapport',p)},true));
 new MutationObserver(()=>{document.querySelectorAll('#suivi .prow').forEach(r=>{const p=rowProject(r);if(p&&!r.title)r.title='Ouvrir le rapport de '+p})}).observe($('suivi'),{childList:true,subtree:true});
 document.querySelectorAll('#suivi .prow').forEach(r=>{const p=rowProject(r);if(p&&!r.title)r.title='Ouvrir le rapport de '+p});
+
+// --- Circuits : depuis le circuit, aller au rapport ou aux améliorations du même projet
+const cbar=$('circ').closest('.bar');const cj=el('span','cjumps');cbar.append(cj);
+function circJumps(){const p=$('circ').value;cj.replaceChildren();if(!p)return;const j=jumpBtns(p);[...j.querySelectorAll('.jump')].filter(b=>b.textContent==='Circuit').forEach(b=>b.remove());cj.append(j)}
+$('circ').addEventListener('change',circJumps);const _loadCircuit=loadCircuit;loadCircuit=function(){_loadCircuit();circJumps()};circJumps();

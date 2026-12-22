@@ -168,6 +168,8 @@ document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',
 thr.addEventListener('input',()=>{$('thrv').textContent=thr.value});thr.addEventListener('change',render);
 $('q').addEventListener('input',e=>{const q=e.target.value.toLowerCase();if(q.length<2)return;const pool=D.nodes.filter(n=>n.q.toLowerCase().includes(q));const hit=pool.find(n=>nodes.get(n.i))||pool[0];if(hit)focus(hit.i)});
 render();
+// dans l'onglet Circuits de l'app, le projet se choisit dans la barre du haut : pas de second sélecteur
+try{if(window.top!==window&&/\/circuits\//.test(location.pathname))$('projbox').hidden=true}catch(e){}
 // survol d'un neurone : lui et ses voisins restent nets, le reste s'efface ; on quitte, tout revient
 let dimT,dimmed=false;function dim(id){if(HUGE||nodes.length>800||(id==null&&!dimmed))return;dimmed=id!=null;
  const keep=new Set(id==null?[]:[id,...net.getConnectedNodes(id)]),ke=new Set(id==null?[]:net.getConnectedEdges(id));

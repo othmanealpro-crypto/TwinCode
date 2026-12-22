@@ -42,3 +42,4 @@ nav button[aria-current=page]::before{transform:scaleY(1)}
 .kh-box dd{margin:0;color:var(--mute)}
 .imp,.ar-item,.res{scroll-margin-top:64px}
 .lg-toast.on{pointer-events:auto;z-index:150}
+.cjumps{margin-left:auto}
