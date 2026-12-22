@@ -34,9 +34,15 @@ SKIP_DIRS = {"node_modules", ".git", "build", "graphify-out", ".venv", "venv", "
              ".dart_tool", "Pods", ".gradle"}
 
 
+# extension -> langage, pour les projets sans manifeste
+EXT_LANG = {".py": "Python", ".java": "Java", ".kt": "Kotlin", ".dart": "Dart", ".js": "JavaScript",
+            ".jsx": "JavaScript", ".mjs": "JavaScript", ".ts": "TypeScript", ".tsx": "TypeScript"}
+
+
 def _walk(root: Path):
-    """Un seul parcours du projet, sans descendre dans SKIP_DIRS : (manifestes trouvés, premier .html)."""
-    found, html = {mf: [] for mf in MANIFESTS}, None
+    """Un seul parcours du projet, sans descendre dans SKIP_DIRS :
+    (manifestes trouvés, premier .html, nombre de fichiers par langage)."""
+    found, html, exts = {mf: [] for mf in MANIFESTS}, None, {}
     for d, dirs, files in os.walk(root):
         dirs[:] = sorted(x for x in dirs if x not in SKIP_DIRS)
         for f in sorted(files):
@@ -44,12 +50,15 @@ def _walk(root: Path):
                 found[f].append(Path(d) / f)
             elif html is None and f.endswith(".html"):
                 html = Path(d) / f
-    return found, html
+            lang = EXT_LANG.get(os.path.splitext(f)[1])
+            if lang:
+                exts[lang] = exts.get(lang, 0) + 1
+    return found, html, exts
 
 
 def detect_stack(root: Path) -> dict:
     langs, deps = set(), set()
-    found, html = _walk(root)
+    found, html, exts = _walk(root)
     for mf, lang in MANIFESTS.items():
         for f in found[mf]:
             langs.add(lang)
@@ -69,6 +78,9 @@ def detect_stack(root: Path) -> dict:
                     pass
             else:
                 deps |= set(re.findall(r"[\"']([A-Za-z0-9_.\-]+)", txt))
+    if not langs and exts:  # pas de manifeste : les langages qui font au moins 20 % des fichiers
+        total = sum(exts.values())
+        langs |= {l for l, n in exts.items() if n >= 0.2 * total}
     if not langs and html:
         langs.add("JavaScript" if "<script" in html.read_text(errors="replace") else "HTML")
     keywords = sorted({NOTABLE[d] for d in deps if d in NOTABLE})
