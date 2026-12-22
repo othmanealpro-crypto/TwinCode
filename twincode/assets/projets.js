@@ -2,7 +2,7 @@
 let pjPick=false,pjMsg='';const pjChanged=new Set();
 let pjView=(()=>{try{return localStorage.getItem('twincode-pjview')||'cartes'}catch(e){return 'cartes'}})(),pjSort='last',pjRev=false,pjQ='',pjLang='';
 function langBar(c){const tot=Object.values(c.languages).reduce((a,b)=>a+b,0)||1;const b=el('div','lbar');Object.entries(c.languages).sort((a,b)=>b[1]-a[1]).forEach(([l,n])=>{const i=el('i');i.style.flex=n/tot;i.style.background=LANGC[l]||'#999';i.title=l+' · '+Math.round(100*n/tot)+' %';b.append(i)});return b}
-function hbadge(c){const h=health(c);const s=el('span','hb '+(h>=70?'ok':h>=45?'mid':'low'),h+'');s.title='Santé '+h+'/100 : '+c.doc+' % documenté, '+c.long+' fonction'+(c.long>1?'s':'')+' à découper';return s}
+function hbadge(c){const h=health(c);const s=el('span','hb '+(h>=70?'ok':h>=45?'mid':'low'),h+'');s.title='Santé '+h+'/100 : '+c.doc+' % documenté, '+c.long+' fonction'+(c.long>1?'s':'')+' de plus de 50 lignes';return s}
 function pjActions(c){const a=el('div','pact');const mk=(t,f)=>{const b=el('button',null,t);b.addEventListener('click',e=>{e.stopPropagation();f()});return b};
  a.append(mk('Circuit',()=>{show('circuits');$('circ').value=c.name;loadCircuit()}),mk('Améliorations',()=>{show('ameliorations');$('ip').value=c.name;imps()}));
  if(api&&(D.hub||[]).some(h=>h.name===c.name)){const o=mk('Retirer de l\'index',()=>pjSave({[c.name]:true}));o.className='out';o.title='Garde le projet dans ta liste, mais hors de la recherche, du graphe et de ce que Claude peut lire';a.append(o)}
