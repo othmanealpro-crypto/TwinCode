@@ -111,7 +111,7 @@ def search_similar(stack: dict, per_query=5, min_stars=30) -> list[dict]:
 
 def add_references(root: Path, repos: list[str], tags: list[str]) -> list[str]:
     f = root / "references.toml"
-    existing = f.read_text() if f.exists() else "# Dépôts externes indexés pour s'en inspirer (ajoutés par `nexus explore --add`).\n"
+    existing = f.read_text() if f.exists() else "# Dépôts externes indexés pour s'en inspirer (ajoutés par `nox explore --add`).\n"
     added = []
     for r in repos:
         name = "ref-" + r.replace("/", "__")

@@ -95,8 +95,8 @@ def build_report(ix: Index, long_lines=50, dup_thr=None, top=12) -> str:
         L.append("")
 
     L += ["## Comment s'en servir", "",
-          "Dans Claude Code : « utilise le skill project-nexus et traite la première ligne du rapport ».",
-          "Ou en ligne de commande : `nexus similar <nom>` puis `nexus show <nom>`.", ""]
+          "Dans Claude Code : « utilise le skill nox et traite la première ligne du rapport ».",
+          "Ou en ligne de commande : `nox similar <nom>` puis `nox show <nom>`.", ""]
     return "\n".join(L)
 
 
@@ -139,7 +139,7 @@ def candidates(ix: Index, long_lines=50, dup_thr=None, limit=300) -> list[dict]:
             add("jumeau", sa["project"], a, f"Comparer {sa['qualname']} avec {sb['project']}",
                 f"Jumeau dans {sb['project']} : {sb['qualname']} ({w:.2f})",
                 f"`{sa['qualname']}` ({sa['file']}:{sa['start']}) ressemble à `{sb['qualname']}` du projet "
-                f"{sb['project']} ({sb['file']}:{sb['start']}, similarité {w:.2f}). Lance `nexus show \"{sb['id']}\"` "
+                f"{sb['project']} ({sb['file']}:{sb['start']}, similarité {w:.2f}). Lance `nox show \"{sb['id']}\"` "
                 "pour lire l'autre version, compare les deux et reprends dans ce projet ce que l'autre fait mieux "
                 "(gestion d'erreurs, clarté, performance). S'il n'y a rien à reprendre, dis-le et arrête-toi.", w * 0.9)
 

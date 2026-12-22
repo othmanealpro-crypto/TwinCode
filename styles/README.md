@@ -7,16 +7,16 @@ Ils complètent tes skills UX (anti-slop, typography, spacing, colour-palette, m
 Utilisation :
 
 ```bash
-nexus styles                 # liste
-nexus styles -q dashboard    # filtre par mot-clé
-nexus styles zellige-moroccan  # fiche complète
+nox styles                 # liste
+nox styles -q dashboard    # filtre par mot-clé
+nox styles zellige-moroccan  # fiche complète
 ```
 
 Dans Claude Code : « applique le style `editorial-magazine` du hub à cette page ».
 
 ## Boutons
 
-La galerie [boutons.md](boutons.md) décrit 27 boutons : types (primaire, fantôme, destructif, scindé…), formes (pilule, néo-brutal, coin coupé, tampon…) et animations (pression, remplissage, chargement, succès, erreur…). Aperçu vivant dans l'onglet Styles de `nexus serve`.
+La galerie [boutons.md](boutons.md) décrit 27 boutons : types (primaire, fantôme, destructif, scindé…), formes (pilule, néo-brutal, coin coupé, tampon…) et animations (pression, remplissage, chargement, succès, erreur…). Aperçu vivant dans l'onglet Styles de `nox serve`.
 
 ## Humaniser une interface, quel que soit le style
 

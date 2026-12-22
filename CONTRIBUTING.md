@@ -16,10 +16,10 @@ python3.12 -m venv .venv
 Pour essayer l'interface sur un hub de test sans toucher au tien :
 
 ```bash
-mkdir -p /tmp/demo && cp nexus.example.toml /tmp/demo/nexus.toml
-# ajoute 2 ou 3 dépôts publics dans /tmp/demo/nexus.toml, puis :
-nexus --home /tmp/demo index
-nexus --home /tmp/demo serve
+mkdir -p /tmp/demo && cp nox.example.toml /tmp/demo/nox.toml
+# ajoute 2 ou 3 dépôts publics dans /tmp/demo/nox.toml, puis :
+nox --home /tmp/demo index
+nox --home /tmp/demo serve
 ```
 
 ## Où est quoi
@@ -27,7 +27,7 @@ nexus --home /tmp/demo serve
 | Fichier | Rôle |
 |---|---|
 | `nexus/cli.py` | Les commandes |
-| `nexus/config.py` | Lecture de `nexus.toml` et `references.toml` |
+| `nexus/config.py` | Lecture de `nox.toml` et `references.toml` |
 | `nexus/extract.py` | Découpage en méthodes et classes |
 | `nexus/graphify_bridge.py` | Pont vers graphify |
 | `nexus/embed.py` | Embeddings : Ollama, fastembed, LSA |
@@ -37,7 +37,7 @@ nexus --home /tmp/demo serve
 | `nexus/viz.py`, `nexus/dashboard.py` | Graphe, circuits, tableau de bord |
 | `nexus/app.py`, `nexus/assets/` | Interface unique et serveur local |
 | `styles/` | Fiches de styles, briques et boutons de l'atelier |
-| `skill/project-nexus/SKILL.md` | Le skill Claude Code |
+| `skill/nox/SKILL.md` | Le skill Claude Code |
 
 ## Proposer un changement
 
@@ -52,7 +52,7 @@ nexus --home /tmp/demo serve
 
 - **Jamais de code privé** dans une issue, une PR ou une fixture : réduis le cas à quelques
   lignes inventées.
-- **Ne commite jamais** `nexus.toml`, `references.toml`, `data/`, `reports/` ni `workspace/`.
+- **Ne commite jamais** `nox.toml`, `references.toml`, `data/`, `reports/` ni `workspace/`.
   Ils sont dans le `.gitignore` : si `git status` les montre, quelque chose ne va pas.
 - **Les secrets** : l'analyse ne doit jamais lire un `.env` ni recopier une URL de connexion.
   Un test le vérifie, garde-le vert.

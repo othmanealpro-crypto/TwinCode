@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installe Nox : la CLI `nexus` dans un environnement virtuel, graphify, et le skill Claude Code.
+# Installe Nox : la commande `nox` dans un environnement virtuel, graphify, et le skill Claude Code.
 set -euo pipefail
 cd "$(dirname "$0")"
 HERE="$(pwd)"
@@ -20,28 +20,42 @@ fi
 # 2. Environnement virtuel local (.venv) et dépendances
 "$PY" -m venv .venv
 .venv/bin/pip install -q --upgrade pip
+.venv/bin/pip uninstall -q -y project-nexus 2>/dev/null || true   # ancien nom du paquet
 .venv/bin/pip install -q -e ".[fastembed]" graphifyy || .venv/bin/pip install -q -e .
 
-# 3. Commande `nexus` disponible partout
-mkdir -p "$HOME/.local/bin"
-ln -sfn "$HERE/.venv/bin/nexus" "$HOME/.local/bin/nexus"
-[ -x .venv/bin/graphify ] && ln -sfn "$HERE/.venv/bin/graphify" "$HOME/.local/bin/graphify"
+# 3. Commandes `nox` (et l'ancien alias `nexus`) disponibles partout
+BIN="$HOME/.local/bin"
+mkdir -p "$BIN"
+link_bin() {  # n'écrase jamais une commande du même nom qui vient d'ailleurs
+  local name="$1" target="$HERE/.venv/bin/$1"
+  if [ -e "$BIN/$name" ] && [ "$(readlink "$BIN/$name" 2>/dev/null)" != "$target" ]; then
+    echo "  $BIN/$name existe déjà et ne vient pas de Nox : je n'y touche pas."
+    return 1
+  fi
+  ln -sfn "$target" "$BIN/$name"
+}
+NOX_CMD=nox
+link_bin nox || NOX_CMD=nexus
+link_bin nexus || true
+[ -x .venv/bin/graphify ] && { link_bin graphify || true; }
 
-# 4. Ta configuration (jamais suivie par git)
-[ -f nexus.toml ] || cp nexus.example.toml nexus.toml
+# 4. Ta configuration (jamais suivie par git). Un ancien nexus.toml reste lu tel quel.
+[ -f nox.toml ] || [ -f nexus.toml ] || cp nox.example.toml nox.toml
 
-# 5. Le skill Claude Code
+# 5. Le skill Claude Code (et retrait de l'ancien lien project-nexus s'il venait d'ici)
 mkdir -p "$HOME/.claude/skills"
-ln -sfn "$HERE/skill/project-nexus" "$HOME/.claude/skills/project-nexus"
+ln -sfn "$HERE/skill/nox" "$HOME/.claude/skills/nox"
+OLD="$HOME/.claude/skills/project-nexus"
+if [ -L "$OLD" ] && case "$(readlink "$OLD")" in "$HERE"/*) true;; *) false;; esac; then rm "$OLD"; fi
 
 # 6. Variables d'environnement
 SHELL_RC="$HOME/.zshrc"; [ -n "${BASH_VERSION:-}" ] && [ ! -f "$HOME/.zshrc" ] && SHELL_RC="$HOME/.bashrc"
-grep -q "NEXUS_HOME" "$SHELL_RC" 2>/dev/null || echo "export NEXUS_HOME=\"$HERE\"" >> "$SHELL_RC"
-case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$SHELL_RC" ;; esac
+grep -q "NOX_HOME" "$SHELL_RC" 2>/dev/null || echo "export NOX_HOME=\"$HERE\"" >> "$SHELL_RC"
+case ":$PATH:" in *":$BIN:"*) ;; *) grep -q '.local/bin' "$SHELL_RC" 2>/dev/null || echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$SHELL_RC" ;; esac
 
 echo
 echo "Nox est installé."
 echo "Ouvre un nouveau terminal, puis :"
-echo "  cd ~/code/un-de-tes-projets && nexus add .     # ajoute un projet"
-echo "  nexus index && nexus graph --all && nexus serve"
+echo "  cd ~/code/un-de-tes-projets && $NOX_CMD add .     # ajoute un projet"
+echo "  $NOX_CMD graph --all && $NOX_CMD serve"
 echo "Astuce : avec Ollama, 'ollama pull nomic-embed-text' donne de meilleures connexions."

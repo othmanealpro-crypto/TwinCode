@@ -13,7 +13,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2f6fd6" alt="Licence MIT"></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-3776ab" alt="Python 3.11+">
   <a href="https://github.com/othmanealpro-crypto/Nox/actions/workflows/tests.yml"><img src="https://github.com/othmanealpro-crypto/Nox/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
-  <a href="skill/project-nexus/SKILL.md"><img src="https://img.shields.io/badge/Claude%20Code-skill-d97757" alt="Skill Claude Code"></a>
+  <a href="skill/nox/SKILL.md"><img src="https://img.shields.io/badge/Claude%20Code-skill-d97757" alt="Skill Claude Code"></a>
   <img src="https://img.shields.io/badge/100%25-local-12b886" alt="100 % local">
 </p>
 
@@ -45,9 +45,9 @@ Tout tourne sur ta machine. Aucune ligne de code n'est envoyée en ligne.
 ## En 30 secondes
 
 ```bash
-git clone https://github.com/othmanealpro-crypto/Nox ~/project-nexus
-cd ~/project-nexus && ./install.sh        # Python 3.11+, macOS ou Linux
-cd ~/code/ton-projet && nexus add . && nexus serve
+git clone https://github.com/othmanealpro-crypto/Nox ~/nox
+cd ~/nox && ./install.sh        # Python 3.11+, macOS ou Linux
+cd ~/code/ton-projet && nox add . && nox serve
 ```
 
 Ouvre ensuite Claude Code dans n'importe quel projet et demande :
@@ -100,7 +100,7 @@ Langages : Python, Java, Kotlin, Dart, JavaScript, TypeScript (et le JS dans le 
 
 ## Le skill Claude Code
 
-Le dossier [`skill/project-nexus`](skill/project-nexus/SKILL.md) est un
+Le dossier [`skill/nox`](skill/nox/SKILL.md) est un
 [skill Claude Code](https://code.claude.com/docs/en/skills). `install.sh` le relie dans
 `~/.claude/skills/`, et Claude le charge tout seul dans **n'importe quel projet**.
 
@@ -117,9 +117,9 @@ Le dossier [`skill/project-nexus`](skill/project-nexus/SKILL.md) est un
 
 | Moment | Ce que Claude fait |
 |---|---|
-| **Au début d'une session** | Lance `nexus status`. Si le projet n'est pas dans le hub, il **te demande** s'il peut l'ajouter. Oui : le projet est découpé, indexé et relié aux autres. Non : il n'insiste pas. |
-| **Avant d'écrire une fonction** | Cherche dans tous tes projets (`nexus search`, `nexus similar`). S'il trouve une méthode proche, il te la montre avec son fichier et sa ligne. |
-| **Avant une modification sur plusieurs couches** | Lit l'architecture du projet (`nexus archi`). |
+| **Au début d'une session** | Lance `nox status`. Si le projet n'est pas dans le hub, il **te demande** s'il peut l'ajouter. Oui : le projet est découpé, indexé et relié aux autres. Non : il n'insiste pas. |
+| **Avant d'écrire une fonction** | Cherche dans tous tes projets (`nox search`, `nox similar`). S'il trouve une méthode proche, il te la montre avec son fichier et sa ligne. |
+| **Avant une modification sur plusieurs couches** | Lit l'architecture du projet (`nox archi`). |
 | **Pour comprendre la structure** | Interroge le graphe avec graphify : chemin entre deux méthodes, même dans deux projets différents. |
 | **Pendant un travail frontend** | Te propose un style du répertoire et l'applique. |
 | **Quand tu demandes une passe d'amélioration** | Prend **une** ligne du rapport, crée une branche, fait le plus petit changement, lance les tests et ouvre une PR. Il ne fusionne jamais lui-même. |
@@ -130,7 +130,7 @@ Le dossier [`skill/project-nexus`](skill/project-nexus/SKILL.md) est un
 ```text
 Toi     : ajoute une route qui génère le PDF d'une facture
 
-Claude  : nexus search "générer un pdf de facture" -k 5
+Claude  : nox search "générer un pdf de facture" -k 5
           → facturation-api · src/pdf/invoice.py:18 · InvoicePdf.render()   0.86
 
           Avant d'écrire, j'ai cherché dans ton hub : facturation-api a déjà
@@ -151,7 +151,7 @@ Le détail du skill, et comment le personnaliser : [docs/skill.md](docs/skill.md
 
 ## Captures
 
-`nexus serve` ouvre une interface unique sur `http://127.0.0.1:8765`. Ces captures viennent d'un
+`nox serve` ouvre une interface unique sur `http://127.0.0.1:8765`. Ces captures viennent d'un
 hub de démonstration construit avec trois dépôts publics :
 [full-stack-fastapi-template](https://github.com/fastapi/full-stack-fastapi-template),
 [spring-petclinic](https://github.com/spring-projects/spring-petclinic) et
@@ -197,8 +197,8 @@ hub de démonstration construit avec trois dépôts publics :
 ### Avec le script
 
 ```bash
-git clone https://github.com/othmanealpro-crypto/Nox ~/project-nexus
-cd ~/project-nexus && ./install.sh
+git clone https://github.com/othmanealpro-crypto/Nox ~/nox
+cd ~/nox && ./install.sh
 ```
 
 <details>
@@ -207,10 +207,10 @@ cd ~/project-nexus && ./install.sh
 1. trouve un Python 3.11+ ;
 2. crée un environnement virtuel `.venv` et installe Nox, fastembed et
    [graphify](https://github.com/Graphify-Labs/graphify) ;
-3. rend les commandes `nexus` et `graphify` disponibles partout (`~/.local/bin`) ;
-4. crée ta configuration `nexus.toml` à partir de `nexus.example.toml` ;
-5. relie le skill dans `~/.claude/skills/project-nexus` ;
-6. ajoute `NEXUS_HOME` (et `~/.local/bin` au `PATH` si besoin) à ton `.zshrc` ou `.bashrc`.
+3. rend les commandes `nox` (et l'alias `nexus`) et `graphify` disponibles partout (`~/.local/bin`) ;
+4. crée ta configuration `nox.toml` à partir de `nox.example.toml` ;
+5. relie le skill dans `~/.claude/skills/nox` ;
+6. ajoute `NOX_HOME` (et `~/.local/bin` au `PATH` si besoin) à ton `.zshrc` ou `.bashrc`.
 
 Ouvre ensuite un nouveau terminal.
 </details>
@@ -221,9 +221,9 @@ Ouvre ensuite un nouveau terminal.
 ```bash
 python3.12 -m venv .venv
 .venv/bin/pip install -e ".[fastembed]" graphifyy
-cp nexus.example.toml nexus.toml
-ln -s "$PWD/skill/project-nexus" ~/.claude/skills/project-nexus
-export NEXUS_HOME="$PWD"
+cp nox.example.toml nox.toml
+ln -s "$PWD/skill/nox" ~/.claude/skills/nox
+export NOX_HOME="$PWD"
 ```
 
 Sans fastembed ni Ollama, Nox marche quand même avec LSA (hors ligne, sans modèle à
@@ -233,7 +233,7 @@ télécharger), mais relie surtout des méthodes au vocabulaire proche.
 ### Mettre à jour
 
 ```bash
-cd ~/project-nexus && git pull && nexus index
+cd ~/nox && git pull && nox index
 ```
 
 ---
@@ -242,33 +242,33 @@ cd ~/project-nexus && git pull && nexus index
 
 ```bash
 # 1. Ajoute tes projets (dossier local ou dépôt GitHub)
-cd ~/code/mon-api   && nexus add .
-cd ~/code/mon-app   && nexus add .
-nexus add mon-compte/un-autre-depot          # cloné dans workspace/
+cd ~/code/mon-api   && nox add .
+cd ~/code/mon-app   && nox add .
+nox add mon-compte/un-autre-depot          # cloné dans workspace/
 
 # 2. Construis les vues
-nexus graph --all       # graphe, circuits et tableau de bord
-nexus report            # pistes d'amélioration
+nox graph --all       # graphe, circuits et tableau de bord
+nox report            # pistes d'amélioration
 
 # 3. Ouvre l'interface
-nexus serve             # http://127.0.0.1:8765
+nox serve             # http://127.0.0.1:8765
 ```
 
 ---
 
 ## Commandes
 
-Toutes les commandes acceptent `--home <dossier>` pour viser un autre hub que `$NEXUS_HOME`.
+Toutes les commandes acceptent `--home <dossier>` pour viser un autre hub que `$NOX_HOME`.
 
 <details open>
 <summary><b>Gérer les projets</b></summary>
 
 | Commande | Ce qu'elle fait |
 |---|---|
-| `nexus status` | Le dossier courant est-il dans le hub ? (JSON, utilisé par le skill) |
-| `nexus add <dossier\|owner/repo>` | Ajoute un projet et l'indexe. Options : `--name`, `--tags`, `--local` (garde le chemin local), `--no-index` |
-| `nexus sync` | Clone ou met à jour les dépôts GitHub de `nexus.toml` dans `workspace/` |
-| `nexus index` | Synchronise puis indexe tous les projets. Options : `--project <nom>`, `--no-sync` |
+| `nox status` | Le dossier courant est-il dans le hub ? (JSON, utilisé par le skill) |
+| `nox add <dossier\|owner/repo>` | Ajoute un projet et l'indexe. Options : `--name`, `--tags`, `--local` (garde le chemin local), `--no-index` |
+| `nox sync` | Clone ou met à jour les dépôts GitHub de `nox.toml` dans `workspace/` |
+| `nox index` | Synchronise puis indexe tous les projets. Options : `--project <nom>`, `--no-sync` |
 </details>
 
 <details>
@@ -276,10 +276,10 @@ Toutes les commandes acceptent `--home <dossier>` pour viser un autre hub que `$
 
 | Commande | Ce qu'elle fait |
 |---|---|
-| `nexus search "<texte>"` | Recherche en langage naturel. Options : `-k 8`, `--project`, `--lang`, `--no-refs`, `--json` |
-| `nexus similar <méthode>` | Méthodes proches d'une méthode donnée. Options : `--other-projects`, `-k`, `--no-refs` |
-| `nexus show <méthode>` | Code, appels, appelants et connexions d'une méthode |
-| `nexus links` | Les connexions sémantiques les plus fortes. Options : `--cross` (entre projets seulement), `--project`, `-k` |
+| `nox search "<texte>"` | Recherche en langage naturel. Options : `-k 8`, `--project`, `--lang`, `--no-refs`, `--json` |
+| `nox similar <méthode>` | Méthodes proches d'une méthode donnée. Options : `--other-projects`, `-k`, `--no-refs` |
+| `nox show <méthode>` | Code, appels, appelants et connexions d'une méthode |
+| `nox links` | Les connexions sémantiques les plus fortes. Options : `--cross` (entre projets seulement), `--project`, `-k` |
 </details>
 
 <details>
@@ -287,10 +287,10 @@ Toutes les commandes acceptent `--home <dossier>` pour viser un autre hub que `$
 
 | Commande | Ce qu'elle fait |
 |---|---|
-| `nexus archi [projet]` | Architecture d'un projet en Markdown : écrans, routes, services, tables, liaisons. Sans argument : une ligne par projet |
-| `nexus report` | Rapport d'amélioration dans `reports/latest.md` |
-| `nexus stack` | Technologies détectées du projet courant |
-| `nexus explore` | Dépôts GitHub publics avec la même stack. Options : `--project`, `--keywords`, `--min-stars`, `-k`, `--add 3` (les ajoute comme références) |
+| `nox archi [projet]` | Architecture d'un projet en Markdown : écrans, routes, services, tables, liaisons. Sans argument : une ligne par projet |
+| `nox report` | Rapport d'amélioration dans `reports/latest.md` |
+| `nox stack` | Technologies détectées du projet courant |
+| `nox explore` | Dépôts GitHub publics avec la même stack. Options : `--project`, `--keywords`, `--min-stars`, `-k`, `--add 3` (les ajoute comme références) |
 </details>
 
 <details>
@@ -298,11 +298,11 @@ Toutes les commandes acceptent `--home <dossier>` pour viser un autre hub que `$
 
 | Commande | Ce qu'elle fait |
 |---|---|
-| `nexus serve` | Ouvre l'interface avec la recherche neuronale. Options : `--port`, `--no-open`, `--refresh` (régénère d'abord les vues) |
-| `nexus graph --all` | Écrit `reports/graph.html`, un circuit par projet et le tableau de bord. Options : `--project`, `--refs`, `--out` |
-| `nexus dashboard` | Tableau de bord seul (`reports/index.html`) |
-| `nexus app` | Interface statique (`reports/app.html`), qui s'ouvre aussi sans serveur |
-| `nexus styles [slug] [-q mot]` | Répertoire de styles frontend, ou la fiche d'un style |
+| `nox serve` | Ouvre l'interface avec la recherche neuronale. Options : `--port`, `--no-open`, `--refresh` (régénère d'abord les vues) |
+| `nox graph --all` | Écrit `reports/graph.html`, un circuit par projet et le tableau de bord. Options : `--project`, `--refs`, `--out` |
+| `nox dashboard` | Tableau de bord seul (`reports/index.html`) |
+| `nox app` | Interface statique (`reports/app.html`), qui s'ouvre aussi sans serveur |
+| `nox styles [slug] [-q mot]` | Répertoire de styles frontend, ou la fiche d'un style |
 </details>
 
 <details>
@@ -311,9 +311,9 @@ Toutes les commandes acceptent `--home <dossier>` pour viser un autre hub que `$
 Le hub exporte `data/nexus-graph.json` au format graphify, enrichi des connexions sémantiques :
 
 ```bash
-graphify path "login" "authenticate" --graph $NEXUS_HOME/data/nexus-graph.json
-graphify explain "PdfService" --graph $NEXUS_HOME/data/nexus-graph.json
-graphify query "où est gérée l'authentification ?" --graph $NEXUS_HOME/data/nexus-graph.json
+graphify path "login" "authenticate" --graph $NOX_HOME/data/nexus-graph.json
+graphify explain "PdfService" --graph $NOX_HOME/data/nexus-graph.json
+graphify query "où est gérée l'authentification ?" --graph $NOX_HOME/data/nexus-graph.json
 ```
 
 Donne le nom seul de la méthode ou de la classe (`OwnerController`, `login`) : les identifiants
@@ -324,7 +324,7 @@ complets du graphe sont longs.
 
 ## Configuration
 
-Tout se règle dans `nexus.toml` (créé par `install.sh`, jamais suivi par git) :
+Tout se règle dans `nox.toml` (créé par `install.sh`, jamais suivi par git) :
 
 ```toml
 [settings.embeddings]
@@ -351,7 +351,7 @@ Toutes les options : [docs/configuration.md](docs/configuration.md).
 ## Comment ça marche
 
 ```
-        nexus.toml (tes projets)            references.toml (dépôts d'inspiration)
+        nox.toml (tes projets)            references.toml (dépôts d'inspiration)
                  │                                     │
    sync ─────────┴──── clone / pull dans workspace/ ───┘   (les dossiers locaux sont lus en place)
                  │
@@ -364,7 +364,7 @@ Toutes les options : [docs/configuration.md](docs/configuration.md).
    architecture ─ écrans, routes, services, entités, tables et liaisons (analyse statique)
                  │
    ┌─────────────┼──────────────┬──────────────┬─────────────────┐
- search       graph.html     report.md      nexus serve      nexus-graph.json
+ search       graph.html     report.md      nox serve      nexus-graph.json
  similar      circuits       (pistes)       (interface)      (graphify query)
 ```
 
@@ -383,9 +383,9 @@ Toutes les options : [docs/configuration.md](docs/configuration.md).
 ## Confidentialité
 
 - **Tout reste local.** L'index (`data/`), les rapports (`reports/`), la liste de tes projets
-  (`nexus.toml`) et les clones (`workspace/`) sont ignorés par git.
+  (`nox.toml`) et les clones (`workspace/`) sont ignorés par git.
 - **Aucun code n'est envoyé en ligne.** Les embeddings sont calculés sur ta machine (Ollama,
-  fastembed ou LSA). Seul `nexus explore` interroge l'API publique de GitHub, avec des mots-clés
+  fastembed ou LSA). Seul `nox explore` interroge l'API publique de GitHub, avec des mots-clés
   de technologies.
 - **Les secrets ne sont pas lus.** Les fichiers `.env*`, `*.pem`, `*.key` et autres clés sont
   ignorés par l'analyse d'architecture. Pour une base de données, seul son type est retenu.
@@ -408,15 +408,15 @@ mieux deux méthodes écrites différemment.
 <details>
 <summary><b>Et mes dépôts privés ?</b></summary>
 
-Ajoute-les en dossier local (`nexus add . --local`) : ils sont lus en place, jamais copiés. En
-`repo`, `nexus sync` les clone avec tes identifiants git habituels.
+Ajoute-les en dossier local (`nox add . --local`) : ils sont lus en place, jamais copiés. En
+`repo`, `nox sync` les clone avec tes identifiants git habituels.
 </details>
 
 <details>
 <summary><b>Est-ce que mon code part quelque part ?</b></summary>
 
 Non. Tout est calculé sur ta machine. Les seules connexions sortantes : `git clone`/`pull` de tes
-dépôts, la recherche GitHub de `nexus explore` (des mots-clés de technos), et le téléchargement
+dépôts, la recherche GitHub de `nox explore` (des mots-clés de technos), et le téléchargement
 du modèle fastembed la première fois.
 </details>
 
@@ -424,7 +424,7 @@ du modèle fastembed la première fois.
 <summary><b>Ça consomme des tokens ?</b></summary>
 
 Nox lui-même n'appelle aucun modèle de langage : graphify tourne sans LLM et les embeddings sont
-locaux. Le skill fait lancer à Claude quelques commandes `nexus` dont il lit les résultats, ce qui
+locaux. Le skill fait lancer à Claude quelques commandes `nox` dont il lit les résultats, ce qui
 coûte peu à côté d'une fonction réécrite de zéro.
 </details>
 
@@ -446,11 +446,11 @@ d'écrire » à Claude, et le bouton « Lancer » des améliorations ouvre Claud
 <summary><b>Comment désinstaller ?</b></summary>
 
 ```bash
-rm ~/.claude/skills/project-nexus ~/.local/bin/nexus ~/.local/bin/graphify
-rm -rf ~/project-nexus      # supprime aussi ton index et tes rapports
+rm ~/.claude/skills/nox ~/.local/bin/nox ~/.local/bin/nexus ~/.local/bin/graphify
+rm -rf ~/nox      # supprime aussi ton index et tes rapports
 ```
 
-Retire ensuite la ligne `NEXUS_HOME` de ton `.zshrc` ou `.bashrc`.
+Retire ensuite la ligne `NOX_HOME` de ton `.zshrc` ou `.bashrc`.
 </details>
 
 Autres problèmes : [docs/depannage.md](docs/depannage.md).
@@ -484,7 +484,7 @@ Des pistes, pas des promesses. Les contributions sont bienvenues.
 
 | Page | Contenu |
 |---|---|
-| [Configuration](docs/configuration.md) | Toutes les options de `nexus.toml` et de `references.toml` |
+| [Configuration](docs/configuration.md) | Toutes les options de `nox.toml` et de `references.toml` |
 | [Le skill](docs/skill.md) | Déclencheurs, déroulé, personnalisation |
 | [Architecture](docs/architecture.md) | Ce qui est détecté, par framework, et comment lire le schéma |
 | [Styles](docs/styles.md) | Le répertoire, l'atelier et les briques |

@@ -1,5 +1,5 @@
 [project]
-name = "project-nexus"
+name = "nox-hub"
 version = "0.2.0"
 description = "Hub de connaissance local qui relie tous tes projets : recherche sémantique, graphe des méthodes, architecture, styles et skill Claude Code"
 readme = "README.md"
@@ -16,7 +16,8 @@ fastembed = ["fastembed>=0.4"]
 Homepage = "https://github.com/othmanealpro-crypto/Nox"
 
 [project.scripts]
-nexus = "nexus.cli:main"
+nox = "nexus.cli:main"
+nexus = "nexus.cli:main"   # ancien nom, gardé comme alias
 
 [build-system]
 requires = ["setuptools>=77"]

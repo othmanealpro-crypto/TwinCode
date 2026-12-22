@@ -1,9 +1,9 @@
-# Configuration de ton hub Nexus. Copie ce fichier en `nexus.toml` (install.sh le fait pour toi).
-# `nexus.toml` reste sur ta machine : il est ignoré par git.
+# Configuration de ton hub Nexus. Copie ce fichier en `nox.toml` (install.sh le fait pour toi).
+# `nox.toml` reste sur ta machine : il est ignoré par git.
 #
 # Liste des projets reliés par le hub.
 # `repo` = dépôt GitHub (owner/nom ou URL), `path` = dossier local (prioritaire).
-# Ajoute un projet avec `nexus add <dossier|owner/repo>` ou à la main.
+# Ajoute un projet avec `nox add <dossier|owner/repo>` ou à la main.
 
 [settings.embeddings]
 # auto : Ollama s'il tourne (modèle ci-dessous), sinon fastembed s'il est installé, sinon LSA (hors ligne).
@@ -21,11 +21,11 @@ graphify_in_local_folders = false
 neighbors = 6        # voisins sémantiques gardés par méthode
 # threshold = 0.75   # similarité minimale (par défaut 0.55 en LSA, 0.75 sinon)
 
-# Exemples : décommente et adapte, ou utilise `nexus add` depuis le dossier d'un projet.
+# Exemples : décommente et adapte, ou utilise `nox add` depuis le dossier d'un projet.
 #
 # [[project]]
 # name = "mon-api"
-# repo = "mon-compte/mon-api"          # cloné dans workspace/ par `nexus sync`
+# repo = "mon-compte/mon-api"          # cloné dans workspace/ par `nox sync`
 # tags = ["python", "fastapi"]
 #
 # [[project]]

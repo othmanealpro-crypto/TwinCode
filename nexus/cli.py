@@ -1,4 +1,4 @@
-"""Ligne de commande `nexus`. Lance `nexus -h` pour la liste des commandes."""
+"""Ligne de commande `nox` (alias : `nexus`). Lance `nox -h` pour la liste des commandes."""
 from __future__ import annotations
 
 import argparse
@@ -25,7 +25,7 @@ def _fmt(s, score=None):
 def _pick(ix: Index, ref: str) -> int:
     hits = ix.find(ref)
     if not hits:
-        sys.exit(f"Symbole introuvable : {ref}. Essaie `nexus search \"{ref}\"`.")
+        sys.exit(f"Symbole introuvable : {ref}. Essaie `nox search \"{ref}\"`.")
     if len(hits) > 1:
         print(f"{len(hits)} symboles portent ce nom, j'utilise le premier. Précise avec l'id :", file=sys.stderr)
         for i in hits[:8]:
@@ -184,8 +184,8 @@ def cmd_archi(a):
     root = _root(a)
     res = analyse_all(root)
     if not res:
-        sys.exit("Aucun projet à analyser. Ajoute-en un avec `nexus add <dossier|owner/repo>`, "
-                 "ou lance `nexus sync` si tes dépôts ne sont pas encore clonés.")
+        sys.exit("Aucun projet à analyser. Ajoute-en un avec `nox add <dossier|owner/repo>`, "
+                 "ou lance `nox sync` si tes dépôts ne sont pas encore clonés.")
     if a.project:
         if a.project not in res:
             sys.exit(f"Projet inconnu ou introuvable : {a.project}")
@@ -224,7 +224,7 @@ def cmd_explore(a):
         picked = [r["repo"] for _, r in sorted(found, key=lambda x: -x[1]["stars"])][:a.add]
         added = add_references(root, picked, ["reference"])
         print(f"\nAjoutés à references.toml : {', '.join(added) or 'déjà présents'}")
-        print("Lance `nexus index` pour les cloner et les relier à tes méthodes.")
+        print("Lance `nox index` pour les cloner et les relier à tes méthodes.")
 
 
 def _git(path: Path, *args) -> str:
@@ -255,7 +255,7 @@ def cmd_status(a):
 
 
 def cmd_add(a):
-    """Ajoute un projet à nexus.toml (le skill demande confirmation avant)."""
+    """Ajoute un projet à nox.toml (le skill demande confirmation avant)."""
     root = _root(a)
     _, projects = cfgmod.load(root)
     target = a.target
@@ -281,9 +281,9 @@ def cmd_add(a):
     block = "\n[[project]]\n" + "".join(f'{k} = "{v}"\n' for k, v in entry.items())
     if a.tags:
         block += f"tags = {json.dumps(a.tags.split(','))}\n"
-    cfg = root / "nexus.toml"
-    if not cfg.exists() and (root / "nexus.example.toml").exists():
-        cfg.write_text((root / "nexus.example.toml").read_text())
+    cfg = cfgmod.config_file(root)
+    if not cfg.exists() and (root / "nox.example.toml").exists():
+        cfg.write_text((root / "nox.example.toml").read_text())
     with open(cfg, "a") as f:
         f.write(block)
     print(f"Ajouté : {entry}")
@@ -323,8 +323,8 @@ def cmd_styles(a):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="nexus", description="Hub de connaissance de tes projets")
-    ap.add_argument("--home", help="dossier du hub (sinon $NEXUS_HOME ou le dossier courant)")
+    ap = argparse.ArgumentParser(prog="nox", description="Hub de connaissance de tes projets")
+    ap.add_argument("--home", help="dossier du hub (sinon $NOX_HOME ou le dossier courant)")
     sp = ap.add_subparsers(dest="cmd", required=True)
 
     s = sp.add_parser("sync", help="cloner / mettre à jour les dépôts");

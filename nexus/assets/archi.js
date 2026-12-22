@@ -9,12 +9,12 @@ function rapport(){const w=$('report');w.className='ar';w.replaceChildren();
  const list=el('div','ar-list');const fill=()=>{list.replaceChildren();const f=arSearch.toLowerCase();
   const ov=el('button','ar-item');ov.setAttribute('aria-current',arSel===null);ov.append(el('b',null,'Vue d\'ensemble'),el('small',null,'Pistes d\'amélioration de tous les projets'));ov.addEventListener('click',()=>{arSel=null;rapport()});list.append(ov);
   const P=arProjects().filter(a=>!f||(a.name+' '+a.summary).toLowerCase().includes(f));
-  if(!Object.keys(AR).length)list.append(el('p','ar-empty','Aucune analyse. Relance « nexus app ».'));
+  if(!Object.keys(AR).length)list.append(el('p','ar-empty','Aucune analyse. Relance « nox app ».'));
   P.forEach(a=>{const b=el('button','ar-item');b.setAttribute('aria-current',arSel===a.name);const t=el('b',null,a.name);const c=a.counts;b.append(t,el('small',null,a.kind+(c.links?' · '+c.links+' liaisons':'')));b.addEventListener('click',()=>{arSel=a.name;arNode=null;arGroup='';arMore={};rapport();const pd=$('report').closest('.pad');if(pd)pd.scrollTop=0});list.append(b)});
   if(f&&!P.length)list.append(el('p','ar-empty','Aucun projet ne correspond.'))};
  q.addEventListener('input',()=>{arSearch=q.value;fill()});side.append(q,list);fill();
  const main=el('div','ar-main');w.append(side,main);
- if(arSel===null||!AR[arSel]){const d=el('div','md');d.innerHTML=md(D.report||'# Pas encore de rapport\n\nLance `nexus report`.');main.append(d);return}
+ if(arSel===null||!AR[arSel]){const d=el('div','md');d.innerHTML=md(D.report||'# Pas encore de rapport\n\nLance `nox report`.');main.append(d);return}
  arPage(main,AR[arSel]);enter($('v-rapport'))}
 function arPage(main,a){
  const head=el('div','ar-head');const h=el('div');h.append(el('h2',null,a.name),el('p','ar-sum',a.summary+'. '+a.files+' fichiers lus.'));

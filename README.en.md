@@ -13,7 +13,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2f6fd6" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-3776ab" alt="Python 3.11+">
   <a href="https://github.com/othmanealpro-crypto/Nox/actions/workflows/tests.yml"><img src="https://github.com/othmanealpro-crypto/Nox/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
-  <a href="skill/project-nexus/SKILL.md"><img src="https://img.shields.io/badge/Claude%20Code-skill-d97757" alt="Claude Code skill"></a>
+  <a href="skill/nox/SKILL.md"><img src="https://img.shields.io/badge/Claude%20Code-skill-d97757" alt="Claude Code skill"></a>
   <img src="https://img.shields.io/badge/100%25-local-12b886" alt="100% local">
 </p>
 
@@ -45,17 +45,17 @@ Everything runs on your machine. No code is sent anywhere.
 ## Quick start
 
 ```bash
-git clone https://github.com/othmanealpro-crypto/Nox ~/project-nexus
-cd ~/project-nexus && ./install.sh        # Python 3.11+, macOS or Linux
-cd ~/code/your-project && nexus add . && nexus serve
+git clone https://github.com/othmanealpro-crypto/Nox ~/nox
+cd ~/nox && ./install.sh        # Python 3.11+, macOS or Linux
+cd ~/code/your-project && nox add . && nox serve
 ```
 
 Then open Claude Code in any project and ask: "did I already write a function that sends an email?"
 
 `install.sh` creates a `.venv`, installs Nox, fastembed and
-[graphify](https://github.com/Graphify-Labs/graphify), puts `nexus` and `graphify` in
-`~/.local/bin`, creates `nexus.toml` from `nexus.example.toml`, links the skill into
-`~/.claude/skills/project-nexus`, and adds `NEXUS_HOME` to your shell rc file.
+[graphify](https://github.com/Graphify-Labs/graphify), puts `nox` (and the `nexus` alias) and `graphify` in
+`~/.local/bin`, creates `nox.toml` from `nox.example.toml`, links the skill into
+`~/.claude/skills/nox`, and adds `NOX_HOME` to your shell rc file.
 
 ---
 
@@ -80,7 +80,7 @@ Languages: Python, Java, Kotlin, Dart, JavaScript, TypeScript (and JS inside HTM
 
 ## The Claude Code skill
 
-[`skill/project-nexus`](skill/project-nexus/SKILL.md) is a
+[`skill/nox`](skill/nox/SKILL.md) is a
 [Claude Code skill](https://code.claude.com/docs/en/skills). Once linked into `~/.claude/skills/`,
 Claude loads it in **any project**.
 
@@ -93,11 +93,11 @@ Claude loads it in **any project**.
 
 What it does:
 
-- **At the start of a session**, it runs `nexus status`. If the project is not in the hub, it
+- **At the start of a session**, it runs `nox status`. If the project is not in the hub, it
   **asks you** before adding it.
-- **Before writing a function**, it searches all your projects (`nexus search`, `nexus similar`)
+- **Before writing a function**, it searches all your projects (`nox search`, `nox similar`)
   and shows you close matches with file and line.
-- **Before a change across layers**, it reads `nexus archi <project>`.
+- **Before a change across layers**, it reads `nox archi <project>`.
 - **For frontend work**, it suggests a style from the directory and applies it.
 - **When you ask for an improvement pass**, it takes **one** line of the report, creates a branch,
   makes the smallest change, runs the tests and opens a PR. It never merges by itself.
@@ -109,7 +109,7 @@ not proof; never commit your index, reports or project list.
 
 ## Screenshots
 
-`nexus serve` opens one interface at `http://127.0.0.1:8765`. These screenshots come from a demo
+`nox serve` opens one interface at `http://127.0.0.1:8765`. These screenshots come from a demo
 hub built from three public repositories:
 [full-stack-fastapi-template](https://github.com/fastapi/full-stack-fastapi-template),
 [spring-petclinic](https://github.com/spring-projects/spring-petclinic) and
@@ -141,27 +141,27 @@ hub built from three public repositories:
 
 | Command | What it does |
 |---|---|
-| `nexus add <folder\|owner/repo>` | Add a project and index it (`--local` keeps the local path) |
-| `nexus index` | Sync and index all projects (`--project <name>`) |
-| `nexus search "<text>"` | Natural-language search (`-k`, `--project`, `--lang`, `--json`) |
-| `nexus similar <method>` | Methods close to a given one (`--other-projects`) |
-| `nexus show <method>` | Code, calls, callers and links of a method |
-| `nexus links --cross` | Strongest links between projects |
-| `nexus archi [project]` | Architecture as Markdown: screens, routes, services, tables, links |
-| `nexus report` | Improvement report in `reports/latest.md` |
-| `nexus explore` | Public GitHub repos with the same stack (`--add 3` indexes them) |
-| `nexus graph --all` | Graph, per-project circuits and dashboard |
-| `nexus serve` | The interface, with neural search (`--port`, `--refresh`) |
-| `nexus styles [slug]` | Frontend style directory |
+| `nox add <folder\|owner/repo>` | Add a project and index it (`--local` keeps the local path) |
+| `nox index` | Sync and index all projects (`--project <name>`) |
+| `nox search "<text>"` | Natural-language search (`-k`, `--project`, `--lang`, `--json`) |
+| `nox similar <method>` | Methods close to a given one (`--other-projects`) |
+| `nox show <method>` | Code, calls, callers and links of a method |
+| `nox links --cross` | Strongest links between projects |
+| `nox archi [project]` | Architecture as Markdown: screens, routes, services, tables, links |
+| `nox report` | Improvement report in `reports/latest.md` |
+| `nox explore` | Public GitHub repos with the same stack (`--add 3` indexes them) |
+| `nox graph --all` | Graph, per-project circuits and dashboard |
+| `nox serve` | The interface, with neural search (`--port`, `--refresh`) |
+| `nox styles [slug]` | Frontend style directory |
 
 ---
 
 ## Privacy
 
 - **Everything stays local.** Your index (`data/`), reports (`reports/`), project list
-  (`nexus.toml`) and clones (`workspace/`) are git-ignored.
+  (`nox.toml`) and clones (`workspace/`) are git-ignored.
 - **No code is sent anywhere.** Embeddings are computed on your machine (Ollama, fastembed or
-  LSA). Only `nexus explore` calls the public GitHub search API, with technology keywords.
+  LSA). Only `nox explore` calls the public GitHub search API, with technology keywords.
 - **Secrets are not read.** `.env*`, `*.pem`, `*.key` and other key files are skipped. For a
   database, only its type is kept.
 - **The server listens on `127.0.0.1`** only.
@@ -179,15 +179,15 @@ Yes: Ollama if running, else fastembed, else LSA, fully offline.
 <details>
 <summary><b>Private repositories?</b></summary>
 
-Add them as local folders (`nexus add . --local`): read in place, never
-copied. As `repo`, `nexus sync` clones them with your usual git credentials.
+Add them as local folders (`nox add . --local`): read in place, never
+copied. As `repo`, `nox sync` clones them with your usual git credentials.
 </details>
 
 <details>
 <summary><b>Does it use tokens?</b></summary>
 
 Nox itself calls no language model: graphify runs without an LLM and
-embeddings are local. The skill has Claude run a few `nexus` commands and read their output.
+embeddings are local. The skill has Claude run a few `nox` commands and read their output.
 </details>
 
 <details>
