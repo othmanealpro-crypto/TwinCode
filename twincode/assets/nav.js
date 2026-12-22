@@ -64,3 +64,13 @@ $('imp').addEventListener('keydown',e=>{const d=e.target.closest&&e.target.close
 new MutationObserver(()=>{const p=PA.get();document.querySelectorAll('#projets [data-name]').forEach(k=>k.classList.toggle('pa',k.dataset.name===p))}).observe($('projets'),{childList:true,subtree:true});
 // --- état initial
 imps();paSync();if(!$('q').value.trim())searchHome();
+
+// --- le titre de l'onglet du navigateur suit la vue et le projet actif
+const VTITLE={recherche:'Recherche',suivi:'Suivi',projets:'Projets',graphe:'Graphe',circuits:'Circuits',stats:'Statistiques',ameliorations:'Améliorations',rapport:'Rapport',styles:'Styles'};
+function setTitle(){const v=views.find(x=>$('v-'+x).classList.contains('on'))||'suivi';const p=PA.get();let t=VTITLE[v];
+ if(v==='recherche'){const q=$('q').value.trim();if(q.length>=2)t+=' « '+q+' »'}
+ if(p&&['rapport','circuits','ameliorations','recherche'].includes(v)&&!(v==='rapport'&&!arSel))t+=' · '+p;document.title=t+' — TwinCode'}
+const _show=show;show=function(v,nav){_show(v,nav);setTitle()};
+const _paSync=paSync;paSync=function(){_paSync();setTitle()};
+$('q').addEventListener('input',()=>{clearTimeout(setTitle.t);setTitle.t=setTimeout(setTitle,400)});
+setTitle();

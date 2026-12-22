@@ -27,3 +27,6 @@ nav button[aria-current=page]::before{transform:scaleY(1)}
 @media (prefers-reduced-motion:reduce){nav button::before{transition:none}}
 @media (max-width:760px){nav button::before{display:none}}
 .qhome>.meta{font-size:13px;color:var(--mute);margin:0}
+/* moins de « tics » : le monospace reste au code, aux chemins et aux chiffres alignés ; pas de capitales espacées */
+.brand small,.foot,.themebtn{font-family:ui-sans-serif,-apple-system,system-ui,sans-serif!important}.foot,.themebtn{font-size:12px!important}.brand small{font-size:11px;line-height:13px}
+.ar-stack small,.ar-col h4,.ar-dg b,.lg-cat,.slot b{text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-weight:600}

@@ -135,7 +135,7 @@ function lgSwitch(){const t=el('div','wz-steps');t.setAttribute('role','navigati
   b.addEventListener('click',()=>n===4?goStudio():wzGo(n));t.append(b)});return t}
 function wizard(w){const box=el('div','wz');const head=(h,p)=>box.append(el('h2',null,h),el('p','wz-lead',p));const nav=el('div','wz-nav');
  const back=el('button','lg-btn','← Retour');back.addEventListener('click',()=>wzGo(lgStep-1));
- const skip=el('button','lg-btn','Garder « '+combo.name+' » et ouvrir le studio →');skip.addEventListener('click',()=>goStudio());
+ const skip=el('button','lg-btn','Garder « '+combo.name+' » et ouvrir le studio');skip.addEventListener('click',()=>goStudio());
  if(lgStep===1){head('Qu\'est-ce que tu veux styler ?','Choisis une partie du front. Tu pourras passer d\'une partie à l\'autre dans le studio.');
   const g=el('div','wz-grid');Object.entries(FORMATS).forEach(([k,f])=>{const b=el('button','wz-tile');b.setAttribute('aria-pressed',k===lgFmt);b.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+FICO[k]+'</svg>';b.append(el('b',null,f.name),el('small',null,f.desc));
    b.addEventListener('click',()=>{lgFmt=k;try{localStorage.setItem('twincode-lgfmt',k)}catch(e){}wzGo(2)});g.append(b)});box.append(g);nav.append(el('span'),skip)}
