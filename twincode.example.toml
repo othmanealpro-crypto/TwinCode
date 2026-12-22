@@ -17,6 +17,10 @@ engine = "auto"
 # graphify écrit un dossier graphify-out/ dans le projet. Pour les projets en `path` local, mets true pour l'autoriser.
 graphify_in_local_folders = false
 
+[settings.privacy]
+# remplace par ••• les clés et mots de passe écrits en dur dans le code, avant l'indexation
+mask_secrets = true
+
 [settings.graph]
 neighbors = 6        # voisins sémantiques gardés par méthode
 # threshold = 0.75   # similarité minimale (par défaut 0.55 en LSA, 0.75 sinon)
@@ -33,3 +37,4 @@ neighbors = 6        # voisins sémantiques gardés par méthode
 # path = "~/code/mon-app"              # dossier local, jamais copié
 # tags = ["flutter", "supabase"]
 # skip = ["generated", "assets"]       # dossiers à ignorer
+# exclude = true                      # garder dans la liste mais hors de l'index

@@ -17,6 +17,10 @@ TwinCode a été pensé pour du code privé. Voici exactement ce qui est lu, sto
 - Dans les fichiers de configuration, seul le **type** de base de données est retenu
   (`postgresql`, `mysql`…), jamais l'URL, l'utilisateur ni le mot de passe.
 
+- Les projets exclus (`exclude = true`) et les fichiers listés dans un `.twincodeignore`.
+- Les clés et mots de passe écrits en dur dans le code : ils sont remplacés par `•••` avant
+  l'indexation (voir [la configuration](configuration.md#les-secrets--settingsprivacy)).
+
 Un test de la suite (`tests/test_architecture.py`) vérifie qu'une valeur placée dans un `.env`
 n'apparaît jamais dans le rapport.
 

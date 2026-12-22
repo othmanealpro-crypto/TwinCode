@@ -45,3 +45,18 @@ section.enter :is(.tile,.panel,.pcard,.prj,.chart,.imp,.res,.bc,.st,.tiles>div,.
 [data-theme=glass] .md h1,[data-theme=glass] .md h2{font-family:ui-sans-serif,-apple-system,system-ui,sans-serif;letter-spacing:-.01em}
 [data-theme=glass] :is(.meta,input,select,.acts button,.tbtn,.kind,.num,.pm,.score,.chart .sub,.md p,label){font-family:ui-sans-serif,-apple-system,system-ui,sans-serif}
 [data-theme=glass] .bar input,[data-theme=glass] .bar select{border-radius:10px}
+/* ===== Choix des projets indexés ===== */
+.pick{padding:16px 18px;border-radius:18px;background:var(--card);border:1px solid var(--glass-b,var(--line));box-shadow:var(--glass-s,none);margin:0 0 16px;display:flex;flex-direction:column;gap:12px}
+.pick h2{margin:0;font:600 15px/1.3 ui-sans-serif,-apple-system,system-ui,sans-serif}.pick .sub{margin:0;font-size:12.5px;color:var(--mute)}
+.pick .ptools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pick .ptools input{flex:1;min-width:180px}
+.pick .plist2{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px;max-height:340px;overflow:auto;padding:2px}
+.pick label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;font:500 13px/1.3 ui-sans-serif,system-ui,sans-serif;cursor:pointer;min-width:0}
+.pick label:hover{background:rgba(127,127,160,.10)}.pick label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick label.off span{color:var(--mute);text-decoration:line-through}
+.pick input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;flex:none}
+.pbtn{all:unset;cursor:pointer;padding:7px 12px;border-radius:10px;border:1px solid var(--glass-b,var(--line));background:var(--card);font:500 12.5px/1 ui-sans-serif,system-ui,sans-serif;color:var(--ink)}
+.pbtn:hover{border-color:var(--accent)}.pbtn:focus-visible{outline:2px solid var(--accent)}.pbtn[disabled]{opacity:.5;cursor:default}
+.pbtn.go{background:var(--accent);border-color:var(--accent);color:#fff}
+.pbanner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;margin:0 0 16px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--card));font:500 13px/1.4 ui-sans-serif,system-ui,sans-serif}
+.pbanner span{flex:1;min-width:200px}
+.pact button.out{color:var(--mute)}

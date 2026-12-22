@@ -30,6 +30,7 @@ repo = "mon-compte/mon-api"      # owner/nom GitHub, URL https ou git@...
 branch = "develop"               # facultatif, branche à cloner
 tags = ["python", "fastapi"]     # facultatif, affichés dans l'interface
 skip = ["generated", "fixtures"] # facultatif, dossiers à ignorer
+exclude = true                   # facultatif, reste dans la liste mais hors de l'index
 
 [[project]]
 name = "mon-app"
@@ -44,9 +45,50 @@ tags = ["flutter", "supabase"]
 - `twincode add .` depuis un projet remplit tout ça pour toi. Il utilise le remote GitHub s'il en
   trouve un, sinon le chemin local (`--local` force le chemin local).
 
+### Choisir les projets indexés
+
+Un projet avec `exclude = true` reste dans ta liste, mais il n'est plus indexé : il n'apparaît plus
+dans la recherche, le graphe ni le rapport, et Claude ne peut plus lire son code. Trois façons de
+le régler :
+
+- dans l'interface, onglet **Projets** : **Choisir les projets** ouvre la liste à cocher (filtre,
+  tout cocher, tout décocher), et chaque carte a un bouton **Retirer de l'index** ; le bandeau
+  **Réindexer maintenant** applique le choix ;
+- en ligne de commande : `twincode exclude <projet>…` et `twincode include <projet>…`, puis
+  `twincode index --no-sync` ;
+- à la main dans `twincode.toml`.
+
+### Ignorer des fichiers : `.twincodeignore`
+
+Pour ignorer une partie d'un projet, pose un fichier `.twincodeignore` à sa racine, un motif par
+ligne, comme un `.gitignore` simple :
+
+```
+# code du client, jamais indexé
+client/
+src/legacy/*.py
+generated.ts
+```
+
+Un motif sans `/` vaut pour un nom de dossier ou de fichier à n'importe quel niveau.
+
 Dossiers toujours ignorés : `.git`, `node_modules`, `build`, `dist`, `target`, `.dart_tool`,
 `.idea`, `__pycache__`, `.venv`, `venv`, `env`, `.gradle`, `Pods`, `ios`, `android`, `macos`,
 `windows`, `linux`, `web`, `.next`, `coverage`, `vendor`, `graphify-out`, `workspace`.
+
+## Les secrets : `[settings.privacy]`
+
+```toml
+[settings.privacy]
+mask_secrets = true   # par défaut
+```
+
+Avant l'indexation, TwinCode remplace par `•••` les clés et mots de passe écrits en dur dans le
+code : clés d'API (`sk-…`, `sk_live_…`, `AKIA…`, `AIza…`), tokens GitHub et Slack, jetons JWT
+(comme les clés Supabase), mot de passe dans une URL de connexion (`postgres://user:•••@…`),
+clés privées PEM, et les chaînes affectées à `password`, `secret`, `api_key`, `token`… Tes
+fichiers ne sont pas modifiés : seul l'index est masqué, donc l'interface, le rapport, le graphe
+et ce que lit Claude. Relance `twincode index --no-sync` après avoir changé ce réglage.
 
 ## Les embeddings : `[settings.embeddings]`
 

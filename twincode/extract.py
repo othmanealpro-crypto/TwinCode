@@ -7,6 +7,7 @@ repère les signatures et suit les accolades. Pas de dépendance externe.
 from __future__ import annotations
 
 import ast
+import fnmatch
 import re
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
@@ -23,6 +24,51 @@ SKIP_DIRS = {
     "graphify-out", "workspace",
 }
 MAX_FILE_BYTES = 400_000
+IGNORE_FILE = ".twincodeignore"   # à la racine d'un projet : un motif par ligne, comme .gitignore
+
+# Secrets écrits en dur : remplacés par ••• avant l'indexation (le projet lui-même n'est pas touché)
+MASK = "•••"
+_SECRET_TOKENS = re.compile(
+    r"sk-(?:proj-|ant-)?[A-Za-z0-9_\-]{16,}"          # OpenAI, Anthropic
+    r"|(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{16,}"    # Stripe
+    r"|AKIA[0-9A-Z]{16}"                               # AWS
+    r"|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}"
+    r"|xox[abprs]-[A-Za-z0-9\-]{10,}"                  # Slack
+    r"|AIza[0-9A-Za-z_\-]{35}"                         # Google
+    r"|eyJ[A-Za-z0-9_\-]{10,}\.eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}"  # JWT (clés Supabase…)
+)
+_SECRET_ASSIGN = re.compile(
+    r"""((?:password|passwd|pwd|secret|api[_-]?key|apikey|access[_-]?key|auth[_-]?token|token|private[_-]?key|client[_-]?secret)\w*["']?\s*[:=]>?\s*)(["'])([^"'\n]{6,})\2""",
+    re.IGNORECASE)
+_URL_CREDS = re.compile(r"(\b[a-z][a-z0-9+.\-]*://[^/\s:@\"']+:)([^@\s/\"']+)(@)", re.IGNORECASE)
+_PEM = re.compile(r"(-----BEGIN [A-Z ]*PRIVATE KEY-----)(.*?)(-----END [A-Z ]*PRIVATE KEY-----)", re.DOTALL)
+
+
+def mask_secrets(src: str) -> str:
+    """Remplace les clés, jetons et mots de passe écrits en dur par •••, sans changer le nombre de lignes."""
+    src = _PEM.sub(lambda m: m.group(1) + "\n" * m.group(2).count("\n") + MASK + m.group(3), src)
+    src = _SECRET_TOKENS.sub(MASK, src)
+    src = _URL_CREDS.sub(lambda m: m.group(1) + MASK + m.group(3), src)
+    return _SECRET_ASSIGN.sub(lambda m: m.group(1) + m.group(2) + MASK + m.group(2), src)
+
+
+def load_ignore(root: Path) -> list[str]:
+    f = root / IGNORE_FILE
+    if not f.is_file():
+        return []
+    return [l.strip().strip("/") for l in f.read_text(errors="replace").splitlines()
+            if l.strip() and not l.lstrip().startswith("#")]
+
+
+def ignored(rel: str, patterns: list[str]) -> bool:
+    """`rel` (chemin relatif, avec /) correspond-il à un motif de .twincodeignore ?"""
+    parts = rel.split("/")
+    for pat in patterns:
+        if fnmatch.fnmatch(rel, pat) or rel.startswith(pat + "/"):
+            return True
+        if "/" not in pat and any(fnmatch.fnmatch(part, pat) for part in parts):
+            return True
+    return False
 
 KEYWORDS = {
     "if", "for", "while", "switch", "catch", "return", "new", "else", "do",
@@ -316,7 +362,7 @@ def _extract_html(project: str, rel: str, src: str) -> list[Symbol]:
     return out
 
 
-def extract_file(project: str, root: Path, path: Path) -> list[Symbol]:
+def extract_file(project: str, root: Path, path: Path, mask: bool = True) -> list[Symbol]:
     lang = LANG_BY_EXT.get(path.suffix.lower())
     if not lang or path.stat().st_size > MAX_FILE_BYTES:
         return []
@@ -325,6 +371,8 @@ def extract_file(project: str, root: Path, path: Path) -> list[Symbol]:
     except OSError:
         return []
     rel = path.relative_to(root).as_posix()
+    if mask:
+        src = mask_secrets(src)
     if lang == "python":
         return _extract_python(project, rel, src)
     if lang == "html":
@@ -334,8 +382,12 @@ def extract_file(project: str, root: Path, path: Path) -> list[Symbol]:
 
 def iter_source_files(root: Path, extra_skip: set[str] | None = None):
     skip = SKIP_DIRS | (extra_skip or set())
+    patterns = load_ignore(root)
     for p in sorted(root.rglob("*")):
-        if any(part in skip for part in p.relative_to(root).parts[:-1]):
+        rel = p.relative_to(root)
+        if any(part in skip for part in rel.parts[:-1]):
+            continue
+        if patterns and ignored(rel.as_posix(), patterns):
             continue
         if p.is_file() and p.suffix.lower() in LANG_BY_EXT:
             if p.name.endswith((".min.js", ".g.dart", ".freezed.dart")):
@@ -343,8 +395,9 @@ def iter_source_files(root: Path, extra_skip: set[str] | None = None):
             yield p
 
 
-def extract_project(project: str, root: Path, extra_skip: set[str] | None = None) -> list[Symbol]:
+def extract_project(project: str, root: Path, extra_skip: set[str] | None = None,
+                    mask: bool = True) -> list[Symbol]:
     syms = []
     for p in iter_source_files(root, extra_skip):
-        syms += extract_file(project, root, p)
+        syms += extract_file(project, root, p, mask)
     return syms

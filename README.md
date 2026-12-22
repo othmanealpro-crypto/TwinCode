@@ -268,6 +268,7 @@ Toutes les commandes acceptent `--home <dossier>` pour viser un autre hub que `$
 |---|---|
 | `twincode status` | Le dossier courant est-il dans le hub ? (JSON, utilisé par le skill) |
 | `twincode add <dossier\|owner/repo>` | Ajoute un projet et l'indexe. Options : `--name`, `--tags`, `--local` (garde le chemin local), `--no-index` |
+| `twincode exclude <projet>…` | Garde un projet dans la liste mais hors de l'index (`twincode include` le remet). Aussi dans l'onglet Projets |
 | `twincode sync` | Clone ou met à jour les dépôts GitHub de `twincode.toml` dans `workspace/` |
 | `twincode index` | Synchronise puis indexe tous les projets. Options : `--project <nom>`, `--no-sync` |
 </details>
@@ -392,6 +393,10 @@ Toutes les options : [docs/configuration.md](docs/configuration.md).
   de technologies.
 - **Les secrets ne sont pas lus.** Les fichiers `.env*`, `*.pem`, `*.key` et autres clés sont
   ignorés par l'analyse d'architecture. Pour une base de données, seul son type est retenu.
+- **Les clés écrites en dur sont masquées.** Une clé d'API, un token ou un mot de passe trouvé dans
+  le code est remplacé par `•••` avant l'indexation (`[settings.privacy]`).
+- **Tu choisis ce qui est indexé.** Décoche un projet dans l'onglet Projets (ou `exclude = true`),
+  et ajoute un `.twincodeignore` pour ignorer une partie d'un projet.
 - **Le serveur écoute sur `127.0.0.1`** uniquement et refuse les requêtes venues d'un autre nom
   d'hôte (protection contre le « DNS rebinding »).
 

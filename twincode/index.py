@@ -56,12 +56,17 @@ def project_root(root: Path, p) -> Path:
 def build(root: Path, log=print) -> dict:
     settings, projects = cfgmod.load(root)
     symbols = []
+    excluded = [p.name for p in projects if p.exclude]
+    projects = [p for p in projects if not p.exclude]
+    if excluded:
+        log(f"  hors de l'index : {', '.join(excluded)}")
+    mask = settings.get("privacy", {}).get("mask_secrets", True)
     for p in projects:
         pr = project_root(root, p)
         if not pr.exists():
             log(f"  -- {p.name} : introuvable ({pr}), lance `twincode sync`")
             continue
-        syms = extract_project(p.name, pr, set(p.skip))
+        syms = extract_project(p.name, pr, set(p.skip), mask)
         for s in syms:
             d = s.to_dict()
             d["reference"] = p.reference

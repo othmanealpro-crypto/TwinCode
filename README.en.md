@@ -164,7 +164,10 @@ hub built from three public repositories:
 - **No code is sent anywhere.** Embeddings are computed on your machine (Ollama, fastembed or
   LSA). Only `twincode explore` calls the public GitHub search API, with technology keywords.
 - **Secrets are not read.** `.env*`, `*.pem`, `*.key` and other key files are skipped. For a
-  database, only its type is kept.
+  database, only its type is kept. Keys and passwords hard-coded in source files are replaced
+  by `•••` before indexing.
+- **You choose what is indexed.** Mark a project `exclude = true` (or untick it in the Projects
+  tab) and add a `.twincodeignore` file to skip parts of a project.
 - **The server listens on `127.0.0.1`** only and rejects requests for any other host name
   (DNS rebinding protection).
 

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,6 +17,7 @@ class Project:
     tags: tuple[str, ...] = ()
     skip: tuple[str, ...] = ()
     reference: bool = False       # dépôt externe ajouté par `twincode explore`
+    exclude: bool = False         # gardé dans la liste mais jamais indexé
 
     def clone_url(self) -> str | None:
         if not self.repo:
@@ -51,7 +53,7 @@ def load(root: Path | None = None) -> tuple[dict, list[Project]]:
     data = tomllib.loads(cfg_path.read_text()) if cfg_path.exists() else {}
     projects = [Project(name=p["name"], repo=p.get("repo"), path=p.get("path"),
                         branch=p.get("branch"), tags=tuple(p.get("tags", [])),
-                        skip=tuple(p.get("skip", [])))
+                        skip=tuple(p.get("skip", [])), exclude=bool(p.get("exclude", False)))
                 for p in data.get("project", [])]
     refs_file = root / "references.toml"
     if refs_file.exists():
@@ -61,3 +63,22 @@ def load(root: Path | None = None) -> tuple[dict, list[Project]]:
     settings = data.get("settings", {})
     settings.setdefault("embeddings", {})
     return settings, projects
+
+
+def set_excluded(root: Path, name: str, excluded: bool) -> bool:
+    """Ajoute ou retire `exclude = true` dans le bloc [[project]] de ce projet. Faux si introuvable."""
+    cfg = config_file(root)
+    if not cfg.exists():
+        return False
+    blocks = re.split(r"(?m)^(?=\[\[project\]\]\s*$)", cfg.read_text())
+    name_re = re.compile(r"""(?m)^name\s*=\s*["']%s["']\s*$""" % re.escape(name))
+    for i, b in enumerate(blocks):
+        if not b.startswith("[[project]]") or not name_re.search(b):
+            continue
+        b = re.sub(r"(?m)^exclude\s*=.*(?:\n|$)", "", b)
+        if excluded:
+            b = re.sub(r"(?m)^(name\s*=.*\n)", r"\1exclude = true\n", b, count=1)
+        blocks[i] = b
+        cfg.write_text("".join(blocks))
+        return True
+    return False

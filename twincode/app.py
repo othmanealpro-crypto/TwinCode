@@ -95,7 +95,18 @@ def collect(root: Path, ix: Index) -> dict:
         cards = []
     return {"cards": cards, "improvements": candidates(ix), "pairs": [[a, b, n] for (a, b), n in pairs.most_common(15)], "symbols": syms, "circuits": circuits, "report": report, "styles": _styles(root),
             "styleGuide": guide, "buttons": buttons, "bricks": bricks, "styleButtons": STYLE_BUTTONS, "meta": ix.meta,
-            "archi": _archi(root)}
+            "archi": _archi(root), "hub": _hub(root)}
+
+
+def _hub(root: Path) -> list[dict]:
+    """Tous les projets de twincode.toml, indexés ou non, pour le choix des projets."""
+    from . import config as cfgmod
+    try:
+        _, projects = cfgmod.load(root)
+    except Exception:
+        return []
+    return [{"name": p.name, "exclude": p.exclude, "where": p.path or p.repo or ""}
+            for p in projects if not p.reference]
 
 
 TEMPLATE = r"""<!DOCTYPE html>
@@ -515,6 +526,8 @@ class _Handler(SimpleHTTPRequestHandler):
             return self._json([{"n": S[i]["qualname"], "p": S[i]["project"], "f": S[i]["file"], "l": S[i]["start"],
                                 "k": S[i]["kind"], "g": S[i]["signature"][:160], "d": S[i]["doc"][:160],
                                 "score": round(s, 3)} for i, s in res])
+        if u.path == "/api/reindex":
+            return self._json(dict(REINDEX))
         if u.path == "/api/improve":
             return self._json({"ok": False, "error": "POST attendu"}, 405)
         if u.path in ("/", ""):
@@ -526,11 +539,29 @@ class _Handler(SimpleHTTPRequestHandler):
         if not self._host_ok():
             return self._refuse()
         route = urlparse(self.path).path
-        if route not in ("/api/improve", "/api/analyse"):
+        if route not in ("/api/improve", "/api/analyse", "/api/exclude", "/api/reindex"):
             return self._json({"ok": False, "error": "inconnu"}, 404)
         # En-tête personnalisé : un autre site ne peut pas l'envoyer sans pré-vérification CORS, que ce serveur refuse.
         if self.headers.get("X-TwinCode") != "1":
             return self._json({"ok": False, "error": "requête refusée"}, 403)
+        if route == "/api/reindex":
+            return self._json(start_reindex(Path(self.directory).parent))
+        if route == "/api/exclude":  # {"exclude": {"nom": true|false, ...}} : écrit dans twincode.toml
+            from . import config as cfgmod
+            try:
+                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0)) or 0) or b"{}")
+                wanted = dict(body.get("exclude") or {})
+            except (ValueError, TypeError):
+                return self._json({"ok": False, "error": "JSON invalide"}, 400)
+            root = Path(self.directory).parent
+            with self.lock:
+                known = {p.name for p in cfgmod.load(root)[1] if not p.reference}
+                bad = [n for n in wanted if n not in known]
+                if bad:
+                    return self._json({"ok": False, "error": "projet inconnu : " + ", ".join(bad)}, 404)
+                for n, ex in wanted.items():
+                    cfgmod.set_excluded(root, n, bool(ex))
+            return self._json({"ok": True, "hub": _hub(root)})
         if route == "/api/analyse":  # relance l'analyse sur l'index actuel (pas de réindexation)
             from .report import build_report, candidates
             with self.lock:
@@ -562,6 +593,40 @@ class _Handler(SimpleHTTPRequestHandler):
                 return self._json({"ok": False, "error": "aucun terminal trouvé. Copie la consigne à la place."})
             subprocess.Popen([term, "--", "bash", "-lc", cmd])
         return self._json({"ok": True})
+
+
+REINDEX = {"running": False, "done": False, "error": ""}
+
+
+def start_reindex(root: Path) -> dict:
+    """Réindexe en arrière-plan (sans synchroniser les dépôts), puis recharge l'index et les pages."""
+    if REINDEX["running"]:
+        return {"ok": False, "error": "une indexation est déjà en cours"}
+    REINDEX.update(running=True, done=False, error="")
+
+    def run():
+        from argparse import Namespace
+        from .index import build
+        from .report import candidates
+        from . import cli
+        try:
+            build(root, log=lambda *a: None)
+            ix = Index(root)
+            ix.embedder()
+            a = Namespace(home=str(root), all=True, refs=False, out=None, project=None)
+            import contextlib, io
+            with contextlib.redirect_stdout(io.StringIO()):
+                cli.cmd_graph(a)
+            with _Handler.lock:
+                _Handler.ix = ix
+                _Handler.cands = {c["id"]: c for c in candidates(ix)}
+                (root / "reports" / "app.html").write_text(render(root, ix))
+            REINDEX.update(running=False, done=True)
+        except BaseException as e:  # SystemExit compris (hub vide)
+            REINDEX.update(running=False, done=False, error=str(e) or type(e).__name__)
+
+    threading.Thread(target=run, daemon=True).start()
+    return {"ok": True}
 
 
 def serve(root: Path, port: int = 8765, open_browser: bool = True):

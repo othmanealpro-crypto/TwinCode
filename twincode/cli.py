@@ -294,6 +294,18 @@ def cmd_add(a):
         build(root)
 
 
+def cmd_exclude(a, excluded=True):
+    """Garde un projet dans twincode.toml mais hors de l'index (ou l'y remet)."""
+    root = _root(a)
+    known = [p.name for p in cfgmod.load(root)[1] if not p.reference]
+    for name in a.names:
+        if name not in known:
+            sys.exit(f"Projet inconnu : {name}. Projets du hub : {', '.join(known)}")
+        cfgmod.set_excluded(root, name, excluded)
+        print(f"{name} : {'hors de l’index' if excluded else 'remis dans l’index'}")
+    print("Relance `twincode index --no-sync` pour appliquer.")
+
+
 def cmd_styles(a):
     root = _root(a)
     from .app import _styles_dir
@@ -374,6 +386,10 @@ def main(argv=None):
     s.add_argument("target"); s.add_argument("--name"); s.add_argument("--tags")
     s.add_argument("--local", action="store_true", help="garder le chemin local même si un remote GitHub existe")
     s.add_argument("--no-index", action="store_true"); s.set_defaults(f=cmd_add)
+    s = sp.add_parser("exclude", help="garder un projet dans la liste mais hors de l'index")
+    s.add_argument("names", nargs="+", metavar="projet"); s.set_defaults(f=cmd_exclude)
+    s = sp.add_parser("include", help="remettre un projet exclu dans l'index")
+    s.add_argument("names", nargs="+", metavar="projet"); s.set_defaults(f=lambda a: cmd_exclude(a, False))
     s = sp.add_parser("styles", help="répertoire de styles frontend")
     s.add_argument("name", nargs="?"); s.add_argument("-q", "--query"); s.set_defaults(f=cmd_styles)
 
