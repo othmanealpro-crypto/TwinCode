@@ -122,3 +122,4 @@ nav button[aria-current=page]::before{transform:scaleY(1)}
 #v-ameliorations .bar #ianalyse{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:6px 12px;color:var(--ink);background:transparent;font-size:13px}
 #v-ameliorations .bar #ianalyse:hover{border-color:var(--accent)}
 #v-ameliorations .bar label.meta{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+#report .md-tw{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:6px;display:inline-block;max-width:100%}#report .md-tw table{border:0}#report .md-tw th{position:sticky;top:0;background:var(--bg);z-index:1}
