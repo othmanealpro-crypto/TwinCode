@@ -1,0 +1,5 @@
+name: lecteur
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0

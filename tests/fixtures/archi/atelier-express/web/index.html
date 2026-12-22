@@ -1,0 +1,8 @@
+<!doctype html><html><body><button id="b">Confirmer</button><script>
+fetch('/api/reservations').then(r => r.json());
+document.getElementById('b').onclick = () => fetch(`/api/reservations/${id}/confirmer`, { method: 'POST' });
+</script></body></html>
+<script>
+async function api(path, opts) { return fetch(path, opts); }
+api('/api/reservations/' + resa.id + '/confirmer', { method: 'POST' });
+</script>
