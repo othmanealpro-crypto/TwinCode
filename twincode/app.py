@@ -110,7 +110,7 @@ def _hub(root: Path) -> list[dict]:
 
 
 TEMPLATE = r"""<!DOCTYPE html>
-<html lang="fr" data-theme="glass"><head><meta charset="utf-8"><title>TwinCode</title><script>try{const L=localStorage,O="nex"+"us-";Object.keys(L).forEach(k=>{if(k.startsWith(O)){const n="twincode-"+k.slice(O.length);if(L.getItem(n)===null)L.setItem(n,L.getItem(k));L.removeItem(k)}});document.documentElement.dataset.theme=L.getItem("twincode-theme")||"glass";if((L.getItem("twincode-side")||(innerWidth<1024?"mini":"full"))==="mini")document.documentElement.classList.add("side-mini")}catch(e){}</script>
+<html lang="fr" data-theme="glass"><head><meta charset="utf-8"><title>TwinCode</title><script>try{const L=localStorage,O="nex"+"us-";Object.keys(L).forEach(k=>{if(k.startsWith(O)){const n="twincode-"+k.slice(O.length);if(L.getItem(n)===null)L.setItem(n,L.getItem(k));L.removeItem(k)}});document.documentElement.dataset.theme=L.getItem("twincode-theme")||"glass";if((L.getItem("twincode-rail")||"mini")==="mini")document.documentElement.classList.add("side-mini")}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#f1eee6;--ink:#1c1b19;--card:#fbf9f4;--accent:#2f5d50;--line:#cfc8b8;--mute:#6f6a5e;--side:#e8e4d9;--series:#257de0;--series-h:#1b64be}
@@ -249,6 +249,8 @@ nav button,.sidetog,.themebtn,.brand{white-space:nowrap}
 .sidetog:hover{background:rgba(127,127,160,.12);color:var(--ink)}.sidetog:focus-visible{outline:2px solid var(--accent)}
 .sidetog svg{flex:none;transition:transform .3s var(--ease-side)}
 html.side-mini aside{width:68px;overflow:hidden}
+/* repliée, le contenu garde sa mise en page dépliée (coupée au bord) : rien ne bouge au survol */
+html.side-mini aside>:is(.brand,.foot){width:204px;flex:none}
 html.side-mini aside.peek{width:232px;box-shadow:0 24px 60px -18px rgba(20,24,50,.45),0 0 0 1px var(--glass-b,var(--line))}
 html.side-mini:not([data-theme=glass]) aside.peek{background:var(--bg)}
 html.side-mini aside:not(.peek) .lbl{opacity:0;transform:translateX(-8px);transition-delay:0s}
@@ -286,9 +288,9 @@ document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()
 // Barre latérale : repliée en rail d'icônes, elle se déploie au survol
 (()=>{const R=document.documentElement,A=$('side'),T=$('sidetog'),mini=()=>R.classList.contains('side-mini');
  A.querySelectorAll('nav button').forEach(b=>{[...b.childNodes].forEach(n=>{if(n.nodeType===3&&n.textContent.trim()){const s=document.createElement('span');s.className='lbl';s.textContent=n.textContent.trim();n.replaceWith(s)}});const l=b.querySelector('.lbl');if(l)b.setAttribute('aria-label',l.textContent)});
- const set=(m,save)=>{R.classList.toggle('side-mini',m);A.classList.remove('peek');T.setAttribute('aria-expanded',String(!m));T.querySelector('.lbl').textContent=m?'Épingler':'Réduire';T.title=(m?'Épingler la barre':'Réduire la barre')+' ( [ )';if(save)try{localStorage.setItem('twincode-side',m?'mini':'full')}catch(e){}};
- let pref=null;try{pref=localStorage.getItem('twincode-side')}catch(e){}
- set(pref?pref==='mini':innerWidth<1024,false);
+ const set=(m,save)=>{R.classList.toggle('side-mini',m);A.classList.remove('peek');T.setAttribute('aria-expanded',String(!m));T.querySelector('.lbl').textContent=m?'Épingler':'Réduire';T.title=(m?'Épingler la barre':'Réduire la barre')+' ( [ )';if(save)try{localStorage.setItem('twincode-rail',m?'mini':'full')}catch(e){}};
+ let pref=null;try{pref=localStorage.getItem('twincode-rail')}catch(e){}
+ set((pref||'mini')==='mini',false);
  let tIn,tOut;const peek=on=>{clearTimeout(tIn);clearTimeout(tOut);if(!mini())return;if(on)tIn=setTimeout(()=>A.classList.add('peek'),110);else tOut=setTimeout(()=>A.classList.remove('peek'),220)};
  A.addEventListener('mouseenter',()=>peek(true));A.addEventListener('mouseleave',()=>peek(false));
  A.addEventListener('focusin',()=>{if(mini())A.classList.add('peek')});A.addEventListener('focusout',e=>{if(!A.contains(e.relatedTarget))A.classList.remove('peek')});
