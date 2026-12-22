@@ -141,3 +141,10 @@ const _render=render;render=function(list,how){_render(list,how);const rows=[...
   if(D.circuits.includes(s.p)){const b=el('button','jump','Voir dans le circuit');b.title='Ouvre le circuit de '+s.p+' sur cette méthode';b.addEventListener('click',()=>circuitOn(s.p,s.n));a.append(b)}
   if(AR[s.p]){const b=el('button','jump','Rapport du projet');b.addEventListener('click',()=>openOn('rapport',s.p));a.append(b)}
   if(a.children.length)d.append(a)})};
+
+// --- Statistiques : une barre de projet ouvre son rapport
+function statsLinks(){document.querySelectorAll('#charts svg g').forEach(g=>{if(g.dataset.p)return;const t=g.querySelector('text:not(.v)');if(!t)return;const lab=t.textContent.replace(/…$/,'');
+ const p=ALLP.find(x=>x===lab)||(t.textContent.endsWith('…')&&ALLP.find(x=>x.startsWith(lab)));if(!p||!AR[p])return;g.dataset.p=p;g.classList.add('plink');g.setAttribute('tabindex','0');g.setAttribute('role','link');g.setAttribute('aria-label','Rapport de '+p);
+ const tt=document.createElementNS('http://www.w3.org/2000/svg','title');tt.textContent='Ouvrir le rapport de '+p;g.prepend(tt);
+ g.addEventListener('click',()=>openOn('rapport',p));g.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();openOn('rapport',p)}})})}
+statsLinks();new MutationObserver(statsLinks).observe($('charts'),{childList:true,subtree:true});
