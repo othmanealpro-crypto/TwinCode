@@ -215,13 +215,17 @@ def render(ix: Index, include_refs=False, max_code=2500, mode="overview", projec
             "hasCommunities": any(n["g"] for n in nodes)}
     title = f"TwinCode · circuit de {project}" if project else "TwinCode · graphe de tes projets"
     nm, npj = len(nodes), len({n["p"] for n in nodes})
+    pl = lambda n, w: f"{n} {w}{'s' if n > 1 else ''}"
     if project:  # la page montre le projet et ses voisins : le dire, pour ne pas confondre avec le hub entier
-        own = sum(1 for n in nodes if n["p"] == project)
-        k, m = nm - own, npj - 1
-        pl = lambda n, w: f"{n} {w}{'s' if n > 1 else ''}"
-        head = f"{project} · {pl(own, 'méthode')}" + (f", {pl(k, 'voisine')} dans {pl(m, 'autre projet').replace('autre projets', 'autres projets')}" if m else "")
+        own_all = [n for n in nodes if n["p"] == project]
+        own = sum(1 for n in own_all if n.get("k") != "class")
+        cl = len(own_all) - own
+        k, m = nm - len(own_all), npj - 1
+        head = f"{project} · {pl(own, 'méthode')}" + (f" et {pl(cl, 'classe')}" if cl else "") \
+            + (f", {pl(k, 'voisine')} dans {pl(m, 'autre projet').replace('autre projets', 'autres projets')}" if m else "")
     else:
-        head = f"TwinCode · {nm} méthodes, {npj} projets"
+        nf = sum(1 for n in nodes if n.get("k") != "class")
+        head = f"TwinCode · {pl(nf, 'méthode')}" + (f" et {pl(nm - nf, 'classe')}" if nm > nf else "") + f", {pl(npj, 'projet')}"
     js = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
     return (TEMPLATE.replace("__DATA__", js(data)).replace("__START__", js({"mode": mode, "project": project}))
             .replace("__HEAD__", html.escape(head))

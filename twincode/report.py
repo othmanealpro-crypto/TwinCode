@@ -19,7 +19,8 @@ def build_report(ix: Index, long_lines=50, dup_thr=None, top=12) -> str:
     dup_thr = dup_thr or (0.80 if backend == "lsa" else 0.90)
     today = dt.date.today().isoformat()
     L = [f"# Rapport TwinCode du {today}", "",
-         f"Index : {len(own)} symboles dans {len({S[i]['project'] for i in own})} projets "
+         f"Index : {sum(1 for i in own if S[i]['kind'] != 'class')} méthodes et "
+         f"{sum(1 for i in own if S[i]['kind'] == 'class')} classes dans {len({S[i]['project'] for i in own})} projets "
          f"(moteur d'embeddings : {backend}).", ""]
 
     # 1. Résumé par projet
