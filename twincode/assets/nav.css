@@ -71,3 +71,4 @@ nav button[aria-current=page]::before{transform:scaleY(1)}
  .ar-list{max-height:200px;overflow:auto;overscroll-behavior:contain}.ar-acts{justify-content:flex-start}
  .ar-tabs{overflow-x:auto;flex-wrap:nowrap}.ar-tabs button{white-space:nowrap}
 }
+#results .res:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}

@@ -155,3 +155,12 @@ function kpiLinks(){const T={'projets suivis':'projets','méthodes indexées':'r
  document.querySelectorAll('#suivi .tile').forEach(d=>{if(d.dataset.go)return;const k=Object.keys(T).find(x=>d.textContent.includes(x));if(!k)return;const v=T[k];d.dataset.go=v;d.classList.add('golink');d.tabIndex=0;d.setAttribute('role','link');d.title='Ouvrir '+VTITLE[v];
   const go=()=>{if(v==='ameliorations'){PA.set('');impMax=150;imps()}show(v)};d.addEventListener('click',go);d.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}})})}
 kpiLinks();new MutationObserver(kpiLinks).observe($('suivi'),{childList:true,subtree:true});
+
+// --- Recherche au clavier : ↓ depuis le champ, ↑/↓ ou j/k entre les résultats, Entrée = voir dans le circuit
+const _render2=render;render=function(list,how){_render2(list,how);$('results').querySelectorAll('.res').forEach(d=>{d.tabIndex=0})};
+$('q').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){const r=$('results').querySelector('.res');if(r){e.preventDefault();r.focus()}}});
+$('results').addEventListener('keydown',e=>{const d=e.target.closest&&e.target.closest('.res');if(!d||e.target!==d||e.metaKey||e.ctrlKey||e.altKey)return;const rows=[...$('results').querySelectorAll('.res')],i=rows.indexOf(d);
+ const go=j=>{if(j<0){$('q').focus();return}const r=rows[Math.min(rows.length-1,j)];r.focus();r.scrollIntoView({block:'nearest'})};
+ if(e.key==='ArrowDown'||e.key==='j'){e.preventDefault();go(i+1)}else if(e.key==='ArrowUp'||e.key==='k'){e.preventDefault();go(i-1)}
+ else if(e.key==='Enter'){const b=d.querySelector('.res-acts .jump');if(b){e.preventDefault();b.click()}}});
+KEYS.splice(5,0,['↓ / ↑','résultats de recherche ; Entrée ouvre la méthode dans son circuit']);
