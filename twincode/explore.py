@@ -29,12 +29,29 @@ NOTABLE = {  # dépendance -> mot-clé de recherche (topic GitHub)
 }
 
 
+# dossiers de dépendances ou générés : leurs manifestes ne sont pas ceux du projet
+SKIP_DIRS = {"node_modules", ".git", "build", "graphify-out", ".venv", "venv", "__pycache__",
+             ".dart_tool", "Pods", ".gradle"}
+
+
+def _walk(root: Path):
+    """Un seul parcours du projet, sans descendre dans SKIP_DIRS : (manifestes trouvés, premier .html)."""
+    found, html = {mf: [] for mf in MANIFESTS}, None
+    for d, dirs, files in os.walk(root):
+        dirs[:] = sorted(x for x in dirs if x not in SKIP_DIRS)
+        for f in sorted(files):
+            if f in found:
+                found[f].append(Path(d) / f)
+            elif html is None and f.endswith(".html"):
+                html = Path(d) / f
+    return found, html
+
+
 def detect_stack(root: Path) -> dict:
     langs, deps = set(), set()
+    found, html = _walk(root)
     for mf, lang in MANIFESTS.items():
-        for f in root.rglob(mf):
-            if any(x in f.relative_to(root).parts for x in ("node_modules", ".git", "build", "graphify-out")):
-                continue
+        for f in found[mf]:
             langs.add(lang)
             txt = f.read_text(errors="replace")
             if mf == "requirements.txt":
@@ -52,11 +69,8 @@ def detect_stack(root: Path) -> dict:
                     pass
             else:
                 deps |= set(re.findall(r"[\"']([A-Za-z0-9_.\-]+)", txt))
-    if not langs:
-        for f in root.rglob("*.html"):
-            if "graphify-out" not in f.relative_to(root).parts and "node_modules" not in f.parts:
-                langs.add("JavaScript" if "<script" in f.read_text(errors="replace") else "HTML")
-                break
+    if not langs and html:
+        langs.add("JavaScript" if "<script" in html.read_text(errors="replace") else "HTML")
     keywords = sorted({NOTABLE[d] for d in deps if d in NOTABLE})
     if "Dart" in langs:
         keywords = sorted(set(keywords) | {"flutter"})
