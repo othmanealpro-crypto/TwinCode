@@ -59,3 +59,15 @@ nav button[aria-current=page]::before{transform:scaleY(1)}
 #styles:has(.studio) .wz-steps button{padding:4px 10px 4px 4px;gap:7px}
 #styles:has(.studio) .wz-steps button i{width:20px;height:20px;font-size:11px}
 #styles:has(.studio) .wz-steps button span{flex-direction:row;align-items:baseline;gap:6px}
+/* téléphone : la barre devient une bande en haut, le contenu prend le reste */
+@media (max-width:760px){
+ :root[data-theme=glass] body{grid-template-columns:1fr!important;grid-template-rows:auto 1fr}
+ :root[data-theme=glass] aside{height:auto!important;width:auto!important;position:sticky;top:0;z-index:30;flex-direction:row;align-items:center;overflow-x:auto;padding:8px 10px;gap:10px;border-right:0;border-bottom:1px solid var(--glass-b,var(--line))}
+ :root[data-theme=glass] aside .brand{width:auto!important}
+ :root[data-theme=glass] main{height:auto;min-height:calc(100vh - 56px);overflow:visible}
+ .cjumps{margin-left:0}
+ #imp .imp{grid-template-columns:1fr}#imp .imp .acts{flex-wrap:wrap;order:3}h3.imp-g .jumps{margin-left:0}
+ #results .res-acts{position:static;opacity:1}
+ .ar-list{max-height:200px;overflow:auto;overscroll-behavior:contain}.ar-acts{justify-content:flex-start}
+ .ar-tabs{overflow-x:auto;flex-wrap:nowrap}.ar-tabs button{white-space:nowrap}
+}
