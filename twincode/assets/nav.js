@@ -207,4 +207,6 @@ const _rapport=rapport;rapport=function(){_rapport();if(arSel!==null)return;cons
  d.querySelectorAll('ul').forEach(ul=>{const L=[...ul.children];if(L.length<=8)return;L.slice(8).forEach(li=>li.hidden=true);const b=el('button','jump','Afficher les '+(L.length-8)+' autres');b.addEventListener('click',()=>{L.forEach(li=>li.hidden=false);b.remove()});ul.after(b)})};
 
 // --- Démarrage : l'adresse (#vue/projet) est lue en dernier, une fois tous les ajouts en place
-hashIn();setTitle();
+hashIn();
+{const on=v=>$('v-'+v).classList.contains('on');if(on('rapport'))rapport();if(on('projets'))projets();if(on('ameliorations'))imps()}
+setTitle();
