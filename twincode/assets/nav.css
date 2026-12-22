@@ -101,3 +101,6 @@ nav button[aria-current=page]::before{transform:scaleY(1)}
 #imp h3.imp-g{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:0}
 #imp h3.imp-g:not(:first-child){margin-top:28px}
 .chart text{font:10.5px ui-sans-serif,-apple-system,system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+@media (min-width:1001px){#projets .plist .prj,#projets .prj.prj-h{grid-template-columns:minmax(0,1.4fr) 110px 100px 80px 44px var(--pactw,auto)}#projets .plist .prj .pact{width:max-content;justify-self:end}
+#projets .plist .prj .pact{justify-content:flex-end}}
+.prj-h button.on::after{content:' ↓'}.prj-h button.on[aria-sort=ascending]::after{content:' ↑'}

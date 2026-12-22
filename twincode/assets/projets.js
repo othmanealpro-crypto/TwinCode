@@ -1,6 +1,6 @@
 // --- projets (vue native, cartes ou liste)
 let pjPick=false,pjMsg='';const pjChanged=new Set();
-let pjView=(()=>{try{return localStorage.getItem('twincode-pjview')||'cartes'}catch(e){return 'cartes'}})(),pjSort='last',pjQ='',pjLang='';
+let pjView=(()=>{try{return localStorage.getItem('twincode-pjview')||'cartes'}catch(e){return 'cartes'}})(),pjSort='last',pjRev=false,pjQ='',pjLang='';
 function langBar(c){const tot=Object.values(c.languages).reduce((a,b)=>a+b,0)||1;const b=el('div','lbar');Object.entries(c.languages).sort((a,b)=>b[1]-a[1]).forEach(([l,n])=>{const i=el('i');i.style.flex=n/tot;i.style.background=LANGC[l]||'#999';i.title=l+' · '+Math.round(100*n/tot)+' %';b.append(i)});return b}
 function hbadge(c){const h=health(c);const s=el('span','hb '+(h>=70?'ok':h>=45?'mid':'low'),h+'');s.title='Santé '+h+'/100 : '+c.doc+' % documenté, '+c.long+' fonction'+(c.long>1?'s':'')+' à découper';return s}
 function pjActions(c){const a=el('div','pact');const mk=(t,f)=>{const b=el('button',null,t);b.addEventListener('click',e=>{e.stopPropagation();f()});return b};
@@ -17,7 +17,7 @@ function projets(){const w=$('projets');w.replaceChildren();const C=D.cards;
  const langs=[...new Set(C.flatMap(c=>Object.keys(c.languages)))];const chips=el('div','lchips');[['','Tous']].concat(langs.map(x=>[x,x])).forEach(([k,t])=>{const b=el('button',null);if(k){const d=el('i','dotlang');d.style.background=LANGC[k]||'#999';b.append(d)}b.append(document.createTextNode(t));b.setAttribute('aria-pressed',pjLang===k);b.addEventListener('click',()=>{pjLang=k;projets()});chips.append(b)});w.append(chips);
  const box=el('div',pjView==='cartes'?'pgrid':'plist');w.append(box);
  const render=()=>{box.replaceChildren();const f=pjQ.toLowerCase();let L=C.filter(c=>(!pjLang||c.languages[pjLang])&&(!f||(c.name+' '+c.tags.join(' ')+' '+c.stack.join(' ')+' '+Object.keys(c.languages).join(' ')+' '+c.intro).toLowerCase().includes(f)));
-  const key={last:c=>c.last||'',methods:c=>c.methods,health:c=>-health(c),cross:c=>c.cross,name:c=>c.name.toLowerCase()}[pjSort];L.sort((a,b)=>{const x=key(a),y=key(b);return pjSort==='name'?x.localeCompare(y):(x<y?1:x>y?-1:0)});
+  const key={last:c=>c.last||'',methods:c=>c.methods,health:c=>-health(c),cross:c=>c.cross,name:c=>c.name.toLowerCase()}[pjSort];L.sort((a,b)=>{const x=key(a),y=key(b);return pjSort==='name'?x.localeCompare(y):(x<y?1:x>y?-1:0)});if(pjRev)L.reverse();
   if(!L.length){box.append(el('p','empty','Aucun projet ne correspond. Efface le filtre pour tout revoir.'));return}
   L.forEach((c,i)=>{const lang=Object.keys(c.languages).sort((a,b)=>c.languages[b]-c.languages[a])[0];
    if(pjView==='liste'){const r=el('div','prj');r.dataset.name=c.name;r.style.setProperty('--i',Math.min(i,16));const n=el('div','pn');const d=el('i','dotlang');d.style.background=LANGC[lang]||'#999';n.append(d,el('b',null,c.name));

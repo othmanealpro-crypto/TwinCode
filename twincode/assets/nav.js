@@ -40,6 +40,9 @@ function searchHome(){const r=$('results');r.replaceChildren();const w=el('div',
  row('Exemples',['connexion utilisateur','hacher un mot de passe','envoyer un email','lire un fichier pdf','appel à la base de données','gestion des erreurs'],ask);
  const P=(D.cards||[]).filter(c=>c.last).sort((a,b)=>b.last.localeCompare(a.last)).slice(0,6).map(c=>c.name);
  row('Chercher dans un projet récent',P,p=>{$('qp').value=p;PA.set(p);$('q').focus()});
+ const HP={};(D.cards||[]).slice().sort((a,b)=>(b.last||'').localeCompare(a.last||'')).forEach(c=>(c.hubs||[]).slice(0,3).forEach(h=>{if(!(h in HP)&&h.length>2)HP[h]=c.name}));
+ row('Méthodes clés de tes projets, à ouvrir dans leur circuit',Object.keys(HP).slice(0,12),h=>circuitOn(HP[h],h));
+ w.lastChild&&w.lastChild.querySelectorAll('.jump').forEach(b=>b.title='Dans '+HP[b.textContent]);
  w.append(el('p','meta','Décris ce que fait le code, en français ou en anglais. Touche / pour revenir ici, ⌘K pour tout chercher.'));r.append(w)}
 const _search=search;search=async function(){const q=$('q').value.trim();if(q.length<2){searchHome();return}await _search();if($('qp').value&&!$('results').querySelector('.res')){const b=el('button','jump','Chercher dans tous les projets');b.addEventListener('click',()=>{$('qp').value='';search()});$('results').append(b)}clearTimeout(search.t);search.t=setTimeout(()=>{if($('q').value.trim()===q&&$('results').querySelector('.res'))remember(q)},1500)};
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const q=$('q').value.trim();if(q.length>=2)remember(q)}});
@@ -166,27 +169,32 @@ $('results').addEventListener('keydown',e=>{const d=e.target.closest&&e.target.c
 KEYS.splice(5,0,['↓ / ↑','résultats de recherche ; Entrée ouvre la méthode dans son circuit']);
 
 // --- Rapport > Aperçu : la santé du projet et ses pistes, par type, à un clic des Améliorations
-const KIND_T={doublon:'doublons à factoriser',jumeau:'jumeaux dans d\'autres projets','découper':'fonctions à découper',documenter:'méthodes à documenter'};
+const KIND_T={doublon:['doublon à factoriser','doublons à factoriser'],jumeau:['jumeau dans un autre projet','jumeaux dans d\'autres projets'],'découper':['fonction à découper','fonctions à découper'],documenter:['méthode à documenter','méthodes à documenter']};
+const kindT=(k,n,c)=>{const t=KIND_T[k];if(!t)return n+' '+k;if(k==='découper'&&c&&n<c.long)return 'Les '+n+' plus longues à découper';return n+' '+t[n>1?1:0]};
 const _arOverview=arOverview;arOverview=function(body,a){_arOverview(body,a);const c=(D.cards||[]).find(x=>x.name===a.name);
  const open=D.improvements.filter(x=>x.project===a.name&&!DONE.has(x.id));if(!c&&!open.length)return;
  const s=el('section','ar-card ar-health');s.append(el('h3',null,'Santé et pistes'));
  if(c){const h=health(c);const row=el('div','ah-row');const m=el('div','ah-meter');const i=el('i');i.style.width=h+'%';i.className=h>=70?'ok':h>=45?'mid':'low';m.append(i);
   row.append(el('b','ah-score',h+'/100'),m,el('span','ah-sub',c.doc+' % documenté · '+c.long+' fonction'+(c.long>1?'s':'')+' de plus de 50 lignes'));s.append(row)}
  const by={};open.forEach(x=>by[x.kind]=(by[x.kind]||0)+1);const ks=Object.keys(by).sort((x,y)=>by[y]-by[x]);
- if(ks.length){const l=el('div','ar-qlist');ks.forEach(k=>{const b=el('button','ar-qi');b.append(el('b',null,by[k]+' '+(KIND_T[k]||k)),el('small',null,'Voir dans Améliorations'));b.addEventListener('click',()=>{PA.set(a.name);$('ip').value=a.name;$('ik').value=k;impMax=150;imps();show('ameliorations')});l.append(b)});s.append(l)}
+ if(ks.length){const l=el('div','ar-qlist');ks.forEach(k=>{const b=el('button','ar-qi');b.append(el('b',null,kindT(k,by[k],c)),el('small',null,'Voir dans Améliorations'));b.addEventListener('click',()=>{PA.set(a.name);$('ip').value=a.name;$('ik').value=k;impMax=150;imps();show('ameliorations')});l.append(b)});s.append(l)}
  else s.append(el('p','ar-hint','Aucune amélioration ouverte pour ce projet.'));
  const q=body.querySelector('.ar-quick');if(q)q.before(s);else body.append(s)};
 
 // --- Téléphone : l'onglet actif de la bande du haut reste visible
 const _show4=show;show=function(v,...r){const o=_show4(v,...r);if(matchMedia('(max-width:760px)').matches){const b=document.querySelector('aside nav button[data-v="'+v+'"]')||document.querySelector('aside nav button.on');b&&b.scrollIntoView({inline:'nearest',block:'nearest'})}return o};
 
-// --- Projets en liste : en-têtes de colonnes qui trient
-const _projets=projets;projets=function(){_projets();if(pjView!=='liste')return;const box=$('projets').querySelector('.plist');if(!box)return;
- const h=el('div','prj prj-h');h.setAttribute('role','row');
- [['name','Projet'],['last','Activité'],['methods','Méthodes'],[null,'Doc'],['health','Santé'],[null,'']].forEach(([k,t])=>{
-  if(!k){h.append(el('span',t==='Doc'?'r':null,t));return}const b=el('button',k==='methods'?'r':null,t);const on=pjSort===k;b.setAttribute('aria-sort',on?(k==='name'?'ascending':'descending'):'none');
-  b.title='Trier par '+t.toLowerCase();if(on)b.className='on';b.addEventListener('click',()=>{pjSort=k;projets()});h.append(b)});
- box.before(h);const fit=()=>{const a=box.querySelector('.pact');if(a)h.lastChild.style.width=a.offsetWidth+'px'};requestAnimationFrame(fit);addEventListener('resize',fit,{once:true})};
+// --- Projets en liste : en-têtes de colonnes qui trient (2e clic = ordre inverse), colonnes alignées
+const PJ_COLS=[['name','Projet'],['last','Activité'],['methods','Méthodes'],[null,'Doc'],['health','Santé'],[null,'']];
+function pjHead(){const h=$('projets').querySelector('.prj-h');if(!h)return;[...h.children].forEach((b,i)=>{const k=PJ_COLS[i][0];if(!k||b.tagName!=='BUTTON')return;const on=pjSort===k;
+ const asc=(k==='name')!==pjRev;b.setAttribute('aria-sort',on?(asc?'ascending':'descending'):'none');b.classList.toggle('on',on)})}
+function pjFit(){const w=$('projets');const L=[...w.querySelectorAll('.plist .prj .pact')];if(!L.length)return;w.style.setProperty('--pactw','auto');const m=Math.max(...L.map(a=>a.offsetWidth));w.style.setProperty('--pactw',m+'px');const h=w.querySelector('.prj-h');if(h)h.lastChild.style.width=''}
+const _projets=projets;projets=function(){_projets();if(pjView!=='liste')return;const w=$('projets');const box=w.querySelector('.plist');if(!box)return;
+ const h=el('div','prj prj-h');PJ_COLS.forEach(([k,t])=>{if(!k){h.append(el('span',t==='Doc'?'r':null,t));return}const b=el('button',k==='methods'?'r':null,t);b.title='Trier par '+t.toLowerCase()+' (2e clic : ordre inverse)';
+  b.addEventListener('click',()=>{pjRev=pjSort===k?!pjRev:false;pjSort=k;projets()});h.append(b)});box.before(h);pjHead();requestAnimationFrame(pjFit);
+ const so=w.querySelector('.hello select');if(so)so.addEventListener('change',()=>{if(pjRev){pjRev=false;projets()}else{pjHead();requestAnimationFrame(pjFit)}});
+ const q=w.querySelector('.hello input[type=search]');if(q)q.addEventListener('input',()=>requestAnimationFrame(pjFit))};
+addEventListener('resize',()=>{if(pjView==='liste')pjFit()});
 
 // --- Démarrage : l'adresse (#vue/projet) est lue en dernier, une fois tous les ajouts en place
 hashIn();setTitle();
