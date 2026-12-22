@@ -131,3 +131,13 @@ document.querySelectorAll('#suivi .prow').forEach(r=>{const p=rowProject(r);if(p
 const cbar=$('circ').closest('.bar');const cj=el('span','cjumps');cbar.append(cj);
 function circJumps(){const p=$('circ').value;cj.replaceChildren();if(!p)return;const j=jumpBtns(p);[...j.querySelectorAll('.jump')].filter(b=>b.textContent==='Circuit').forEach(b=>b.remove());cj.append(j)}
 $('circ').addEventListener('change',circJumps);const _loadCircuit=loadCircuit;loadCircuit=function(){_loadCircuit();circJumps()};circJumps();
+
+// --- Recherche : chaque résultat mène à sa méthode dans le circuit, ou au rapport du projet
+function circuitOn(p,name){openOn('circuits',p);const f=$('circframe');let tries=0;
+ const go=()=>{try{const w=f.contentWindow;const N=w.eval('D').nodes;const n=N.find(x=>x.p===p&&(x.q===name||x.q.endsWith('.'+name)))||N.find(x=>x.p===p&&x.q.toLowerCase().includes(name.toLowerCase()));if(n){w.focus(n.i);return}}catch(e){}if(++tries<20)setTimeout(go,250)};
+ setTimeout(go,400)}
+const _render=render;render=function(list,how){_render(list,how);const rows=[...$('results').querySelectorAll('.res')];
+ rows.forEach((d,i)=>{const s=list[i]&&list[i].s;if(!s)return;const a=el('div','res-acts');
+  if(D.circuits.includes(s.p)){const b=el('button','jump','Voir dans le circuit');b.title='Ouvre le circuit de '+s.p+' sur cette méthode';b.addEventListener('click',()=>circuitOn(s.p,s.n));a.append(b)}
+  if(AR[s.p]){const b=el('button','jump','Rapport du projet');b.addEventListener('click',()=>openOn('rapport',s.p));a.append(b)}
+  if(a.children.length)d.append(a)})};

@@ -43,3 +43,9 @@ nav button[aria-current=page]::before{transform:scaleY(1)}
 .imp,.ar-item,.res{scroll-margin-top:64px}
 .lg-toast.on{pointer-events:auto;z-index:150}
 .cjumps{margin-left:auto}
+/* Recherche : une liste plutôt qu'une pile de cartes identiques */
+#results .res{position:relative;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:12px 8px;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#results .res:hover,#results .res:focus-within{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+#results .res-acts{display:flex;gap:6px;margin-top:8px}
+@media (hover:hover){#results .res-acts{position:absolute;top:10px;right:8px;margin:0;opacity:0;transition:opacity .15s}#results .res:hover .res-acts,#results .res:focus-within .res-acts{opacity:1}}
+@media (prefers-reduced-motion:reduce){#results .res-acts{transition:none}}
