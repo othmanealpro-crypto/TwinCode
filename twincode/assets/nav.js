@@ -120,7 +120,7 @@ const PVIEWS=['rapport','circuits','ameliorations'];
 function syncHash(){const v=views.find(x=>$('v-'+x).classList.contains('on'));const p=PA.get();if(!v)return;const h='#'+v+(p&&PVIEWS.includes(v)?'/'+encodeURIComponent(p):'');if(location.hash!==h)history.replaceState(null,'',h)}
 const _setTitle=setTitle;setTitle=function(){_setTitle();syncHash()};
 const hashIn=()=>{const m=location.hash.slice(1).split('/');if(m[1]&&PVIEWS.includes(m[0])){const p=decodeURIComponent(m[1]);if(ALLP.includes(p)&&p!==PA.get())PA.set(p)}if(views.includes(m[0])&&!$('v-'+m[0]).classList.contains('on'))show(m[0],true)};
-addEventListener('popstate',hashIn);hashIn();setTitle();
+addEventListener('popstate',hashIn);
 
 // --- Suivi : un nom de projet ouvre son rapport (et en fait le projet actif)
 const rowProject=r=>{const n=r.querySelector('.pn');if(!n)return null;const t=n.textContent.trim();return ALLP.includes(t)&&AR[t]?t:null};
@@ -164,3 +164,21 @@ $('results').addEventListener('keydown',e=>{const d=e.target.closest&&e.target.c
  if(e.key==='ArrowDown'||e.key==='j'){e.preventDefault();go(i+1)}else if(e.key==='ArrowUp'||e.key==='k'){e.preventDefault();go(i-1)}
  else if(e.key==='Enter'){const b=d.querySelector('.res-acts .jump');if(b){e.preventDefault();b.click()}}});
 KEYS.splice(5,0,['↓ / ↑','résultats de recherche ; Entrée ouvre la méthode dans son circuit']);
+
+// --- Rapport > Aperçu : la santé du projet et ses pistes, par type, à un clic des Améliorations
+const KIND_T={doublon:'doublons à factoriser',jumeau:'jumeaux dans d\'autres projets','découper':'fonctions à découper',documenter:'méthodes à documenter'};
+const _arOverview=arOverview;arOverview=function(body,a){_arOverview(body,a);const c=(D.cards||[]).find(x=>x.name===a.name);
+ const open=D.improvements.filter(x=>x.project===a.name&&!DONE.has(x.id));if(!c&&!open.length)return;
+ const s=el('section','ar-card ar-health');s.append(el('h3',null,'Santé et pistes'));
+ if(c){const h=health(c);const row=el('div','ah-row');const m=el('div','ah-meter');const i=el('i');i.style.width=h+'%';i.className=h>=70?'ok':h>=45?'mid':'low';m.append(i);
+  row.append(el('b','ah-score',h+'/100'),m,el('span','ah-sub',c.doc+' % documenté · '+c.long+' fonction'+(c.long>1?'s':'')+' de plus de 50 lignes'));s.append(row)}
+ const by={};open.forEach(x=>by[x.kind]=(by[x.kind]||0)+1);const ks=Object.keys(by).sort((x,y)=>by[y]-by[x]);
+ if(ks.length){const l=el('div','ar-qlist');ks.forEach(k=>{const b=el('button','ar-qi');b.append(el('b',null,by[k]+' '+(KIND_T[k]||k)),el('small',null,'Voir dans Améliorations'));b.addEventListener('click',()=>{PA.set(a.name);$('ip').value=a.name;$('ik').value=k;impMax=150;imps();show('ameliorations')});l.append(b)});s.append(l)}
+ else s.append(el('p','ar-hint','Aucune amélioration ouverte pour ce projet.'));
+ const q=body.querySelector('.ar-quick');if(q)q.before(s);else body.append(s)};
+
+// --- Téléphone : l'onglet actif de la bande du haut reste visible
+const _show4=show;show=function(v,...r){const o=_show4(v,...r);if(matchMedia('(max-width:760px)').matches){const b=document.querySelector('aside nav button[data-v="'+v+'"]')||document.querySelector('aside nav button.on');b&&b.scrollIntoView({inline:'nearest',block:'nearest'})}return o};
+
+// --- Démarrage : l'adresse (#vue/projet) est lue en dernier, une fois tous les ajouts en place
+hashIn();setTitle();
