@@ -36,7 +36,8 @@ project's architecture from screen to database table, and gives you one interfac
 The Claude Code skill plugs this hub into every session: **before writing code, Claude checks
 whether you already wrote it somewhere else.**
 
-Everything runs on your machine. No code is sent anywhere.
+Nox runs entirely on your machine and sends your code nowhere. Only the snippets Claude reads
+during your session go through Claude, like anything else it reads.
 
 > The interface and the detailed docs are in French.
 
@@ -164,7 +165,8 @@ hub built from three public repositories:
   LSA). Only `nox explore` calls the public GitHub search API, with technology keywords.
 - **Secrets are not read.** `.env*`, `*.pem`, `*.key` and other key files are skipped. For a
   database, only its type is kept.
-- **The server listens on `127.0.0.1`** only.
+- **The server listens on `127.0.0.1`** only and rejects requests for any other host name
+  (DNS rebinding protection).
 
 ---
 

@@ -449,7 +449,24 @@ class _Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _host_ok(self) -> bool:
+        """Protège du « DNS rebinding » : un site tiers dont le nom pointe vers 127.0.0.1 arrive avec
+        son propre nom dans l'en-tête Host. Seuls localhost et 127.0.0.1 sont acceptés."""
+        host = (self.headers.get("Host") or "").strip().lower()
+        name = host.rsplit(":", 1)[0] if not host.startswith("[") else host.split("]")[0] + "]"
+        return name in ("127.0.0.1", "localhost", "[::1]")
+
+    def _refuse(self):
+        return self._json({"ok": False, "error": "hôte refusé"}, 403)
+
+    def do_HEAD(self):
+        if not self._host_ok():
+            return self._refuse()
+        return super().do_HEAD()
+
     def do_GET(self):
+        if not self._host_ok():
+            return self._refuse()
         u = urlparse(self.path)
         if u.path == "/api/ping":
             return self._json({"ok": True})
@@ -474,6 +491,8 @@ class _Handler(SimpleHTTPRequestHandler):
 
 
     def do_POST(self):
+        if not self._host_ok():
+            return self._refuse()
         route = urlparse(self.path).path
         if route not in ("/api/improve", "/api/analyse"):
             return self._json({"ok": False, "error": "inconnu"}, 404)

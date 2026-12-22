@@ -50,12 +50,19 @@ Ces fichiers contiennent des extraits de ton code. Ne les publie pas, ne les com
 | fastembed, premier usage | Le téléchargement du modèle | Hugging Face |
 | Ollama | Le texte des méthodes à vectoriser | Ton Ollama local |
 
-Aucun extrait de code ne part vers un service en ligne : les embeddings sont calculés sur ta
+Nox n'envoie aucun extrait de code vers un service en ligne : les embeddings sont calculés sur ta
 machine.
+
+**Et Claude ?** Quand le skill fait chercher Claude dans ton hub, les résultats qu'il lit (nom,
+fichier, extrait de code) font partie de ta session Claude, comme un fichier qu'il ouvre. Un projet
+que Claude ne doit pas voir (code client sous accord de confidentialité, par exemple) ne doit pas
+être ajouté au hub.
 
 ## Le serveur
 
-`nox serve` écoute sur `127.0.0.1` seulement. Les actions qui écrivent (comme « Lancer » une
+`nox serve` écoute sur `127.0.0.1` seulement, et refuse toute requête dont l'en-tête `Host` n'est
+pas `127.0.0.1` ou `localhost` : un site web malveillant ne peut donc pas lire ton index par
+« DNS rebinding ». Les actions qui écrivent (comme « Lancer » une
 amélioration) demandent un en-tête propre à l'interface, pour qu'une autre page web ouverte dans
 ton navigateur ne puisse pas les déclencher.
 

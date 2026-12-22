@@ -38,7 +38,8 @@ parcourir.
 Le skill Claude Code branche ce hub dans chacune de tes sessions : **avant d'écrire du code,
 Claude regarde si tu l'as déjà écrit ailleurs.**
 
-Tout tourne sur ta machine. Aucune ligne de code n'est envoyée en ligne.
+Nox tourne entièrement sur ta machine et n'envoie ton code nulle part. Seuls les extraits que
+Claude lit pendant ta session passent par Claude, comme tout ce qu'il lit.
 
 ---
 
@@ -384,12 +385,15 @@ Toutes les options : [docs/configuration.md](docs/configuration.md).
 
 - **Tout reste local.** L'index (`data/`), les rapports (`reports/`), la liste de tes projets
   (`nox.toml`) et les clones (`workspace/`) sont ignorés par git.
-- **Aucun code n'est envoyé en ligne.** Les embeddings sont calculés sur ta machine (Ollama,
-  fastembed ou LSA). Seul `nox explore` interroge l'API publique de GitHub, avec des mots-clés
+- **Nox n'envoie aucun code en ligne.** Les embeddings sont calculés sur ta machine (Ollama,
+  fastembed ou LSA). Quand le skill montre un résultat à Claude, cet extrait fait partie de ta
+  session Claude, comme un fichier qu'il ouvre : n'ajoute pas au hub un projet que Claude ne doit
+  pas voir. Seul `nox explore` interroge l'API publique de GitHub, avec des mots-clés
   de technologies.
 - **Les secrets ne sont pas lus.** Les fichiers `.env*`, `*.pem`, `*.key` et autres clés sont
   ignorés par l'analyse d'architecture. Pour une base de données, seul son type est retenu.
-- **Le serveur écoute sur `127.0.0.1`** uniquement.
+- **Le serveur écoute sur `127.0.0.1`** uniquement et refuse les requêtes venues d'un autre nom
+  d'hôte (protection contre le « DNS rebinding »).
 
 Le détail : [docs/confidentialite.md](docs/confidentialite.md).
 
