@@ -199,5 +199,12 @@ const _projets=projets;projets=function(){_projets();if(pjView!=='liste')return;
  const q=w.querySelector('.hello input[type=search]');if(q)q.addEventListener('input',()=>requestAnimationFrame(pjFit))};
 addEventListener('resize',()=>{if(pjView==='liste')pjFit()});
 
+// --- Rapport > Vue d'ensemble : sommaire, projets cliquables, longues listes repliées
+const _rapport=rapport;rapport=function(){_rapport();if(arSel!==null)return;const d=$('report').querySelector('.md');if(!d)return;
+ const hs=[...d.querySelectorAll('h2')];if(hs.length>2){const toc=el('div','md-toc');toc.setAttribute('role','navigation');toc.setAttribute('aria-label','Sur cette page');hs.forEach((h,i)=>{h.id='ov-'+i;const b=el('button','jump',h.textContent);b.addEventListener('click',()=>h.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));toc.append(b)});const h1=d.querySelector('h1');(h1&&h1.nextElementSibling||d.firstChild).after(toc)}
+ d.querySelectorAll('table tr').forEach(tr=>{const c=tr.cells[0];if(!c||c.tagName!=='TD')return;const p=c.textContent.trim();if(!AR[p])return;const b=el('button','md-p',p);b.title='Ouvrir le rapport de '+p;b.addEventListener('click',()=>openOn('rapport',p));c.replaceChildren(b)});
+ d.querySelectorAll('td').forEach(td=>{if(/^[\d\s ]+(\(\d+ %\))?$/.test(td.textContent.trim()))td.classList.add('n')});
+ d.querySelectorAll('ul').forEach(ul=>{const L=[...ul.children];if(L.length<=8)return;L.slice(8).forEach(li=>li.hidden=true);const b=el('button','jump','Afficher les '+(L.length-8)+' autres');b.addEventListener('click',()=>{L.forEach(li=>li.hidden=false);b.remove()});ul.after(b)})};
+
 // --- Démarrage : l'adresse (#vue/projet) est lue en dernier, une fois tous les ajouts en place
 hashIn();setTitle();
