@@ -1,0 +1,1 @@
+<project><artifactId>livraison</artifactId><dependencies><dependency><artifactId>spring-boot-starter-webmvc</artifactId></dependency><dependency><artifactId>spring-cloud-starter-openfeign</artifactId></dependency></dependencies></project>

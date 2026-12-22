@@ -1,0 +1,1 @@
+<project><artifactId>entrepot</artifactId><dependencies><dependency><artifactId>spring-boot-starter-webmvc</artifactId></dependency><dependency><artifactId>spring-boot-starter-data-jpa</artifactId></dependency></dependencies></project>
