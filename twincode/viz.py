@@ -173,7 +173,9 @@ render();
 
 // Panneau rétractable
 (()=>{const R=document.documentElement,P=$('panel'),T=$('ptog'),O=$('popen'),E=$('pedge'),mini=()=>R.classList.contains('pmini');
- const refit=()=>setTimeout(()=>{try{net.redraw();net.fit({animation:{duration:300,easingFunction:'easeOutQuad'}})}catch(e){}},340);
+ let rt;const refit=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{net.setSize('100%','100%');net.redraw();net.fit({animation:{duration:300,easingFunction:'easeOutQuad'}})}catch(e){}},160)};
+ // la place du graphe change (panneau, barre de gauche, fenêtre) : on recadre une fois l'animation finie
+ if(window.ResizeObserver)new ResizeObserver(refit).observe($('net'));else addEventListener('resize',refit);
  const set=m=>{R.classList.toggle('pmini',m);P.classList.remove('peek');T.setAttribute('aria-expanded',String(!m));T.title=(m?'Épingler le panneau':'Réduire le panneau')+' ( ] )';try{localStorage.setItem('twincode-panel',m?'mini':'full')}catch(e){}refit()};
  T.setAttribute('aria-expanded',String(!mini()));if(mini())T.title='Épingler le panneau ( ] )';
  let tIn,tOut;const peek=on=>{clearTimeout(tIn);clearTimeout(tOut);if(!mini())return;if(on)tIn=setTimeout(()=>P.classList.add('peek'),90);else tOut=setTimeout(()=>P.classList.remove('peek'),260)};
