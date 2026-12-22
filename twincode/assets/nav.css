@@ -130,3 +130,4 @@ nav button[aria-current=page]::before{transform:scaleY(1)}
 /* Chemins de fichiers des tableaux du Rapport : une ligne, coupés au début, chemin complet au survol */
 #report .ar-tbl code.ar-f{display:block;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left}
 #v-circuits .bar .cstep{min-width:30px;justify-content:center;padding:4px 8px;font-size:15px;line-height:1}
+#pal li small,#pal small{font-family:ui-sans-serif,-apple-system,system-ui,sans-serif!important;font-size:12px}

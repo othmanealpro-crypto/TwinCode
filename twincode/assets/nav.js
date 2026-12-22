@@ -115,7 +115,7 @@ palRender=function(){const raw=palq.value.trim(),mode=raw[0]==='@'?'p':raw[0]===
  else if(mode==='p')P.slice(0,6).forEach(p=>res.push(...projItems(p,true)));
  else if(mode==='a')res=actionItems().filter(x=>x.t.toLowerCase().includes(q));
  else{P.slice(0,3).forEach(p=>res.push(...projItems(p,true)));res.push(...actionItems().filter(x=>x.t.toLowerCase().includes(q)));
-  if(q.length>=2)res=res.concat(lexical(q,'').slice(0,6).map(({s})=>({t:s.n,s:s.p+' · '+s.f+':'+s.l,go:()=>{show('recherche');$('q').value=raw;search()}})),[{t:'Recherche complète : « '+raw+' »',s:'Entrée',go:()=>{show('recherche');$('q').value=raw;search()}}])}
+  if(q.length>=2)res=res.concat(lexical(q,'').slice(0,6).map(({s})=>({t:s.n,s:s.p+' · '+String(s.f).split('/').pop()+':'+s.l+' · circuit',go:()=>circuitOn(s.p,s.n)})),[{t:'Recherche complète : « '+raw+' »',s:'Entrée',go:()=>{show('recherche');$('q').value=raw;search()}}])}
  palItems=res.slice(0,14);palSel=0;pall.replaceChildren(...palItems.map((x,i)=>{const li=el('li');li.setAttribute('role','option');li.setAttribute('aria-selected',i===palSel);li.append(el('span',null,x.t),el('small',null,x.s));li.addEventListener('click',()=>{closePal();x.go()});return li}));
  if(!palItems.length)pall.append(el('li','pal-empty','Rien ne correspond. « @ » pour les projets, « > » pour les actions.'))};
 palq.addEventListener('input',()=>palRender());
