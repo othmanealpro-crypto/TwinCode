@@ -162,7 +162,7 @@ function show(i){const n=D.nodes[i];det.replaceChildren();const h=document.creat
  section('Proches dans ce projet',sem.filter(([x])=>D.nodes[x].p===n.p),([x,w])=>li(x,' · '+w.toFixed(2)));}
 net.on('click',e=>{revealEdges(e.nodes.length&&!String(e.nodes[0]).startsWith('G:')?e.nodes[0]:null);
  if(e.nodes.length&&String(e.nodes[0]).startsWith('G:'))return;
- if(e.nodes.length){const id=e.nodes[0];if(typeof id==='string'&&id.startsWith('P:')){mode='circuit';sel.value=id.slice(2);render()}else show(id)}
+ if(e.nodes.length){const id=e.nodes[0];if(typeof id==='string'&&id.startsWith('P:')){const pp=id.slice(2);try{if(window.top!==window&&window.top.openOn){window.top.openOn('circuits',pp);return}}catch(x){}mode='circuit';sel.value=pp;render()}else show(id)}
  else if(e.edges.length&&mode==='overview'){const ed=edges.get(e.edges[0]);if(ed&&ed.pairs)showPairs(ed.id.slice(2),ed.pairs)}});
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;render()}));
 ['sem','call','proj'].forEach(id=>$(id).addEventListener('change',render));
