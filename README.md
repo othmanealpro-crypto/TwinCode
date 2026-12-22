@@ -488,6 +488,9 @@ Autres problèmes : [docs/depannage.md](docs/depannage.md).
 - Les routes construites dynamiquement (URL entièrement calculées, routeurs générés) peuvent
   manquer.
 - Avec LSA seul, les connexions entre projets reposent surtout sur le vocabulaire.
+- Les voisins sont calculés par blocs de 1 024 méthodes : la mémoire reste raisonnable même avec
+  des dizaines de milliers de méthodes. Avec Ollama ou fastembed, une réindexation ne recalcule
+  que les méthodes nouvelles ou modifiées (cache dans `data/`).
 - Le bouton « Lancer » demande la commande `claude` et ouvre Terminal (macOS) ou le terminal par
   défaut (Linux).
 

@@ -35,3 +35,23 @@ def test_recherche_en_francais(tmp_path: Path):
     assert top("hasher un mot de passe") == "get_password_hash"
     assert top("supprimer son compte") == "delete_user_me"
     assert top("créer un jeton d'accès") == "create_access_token"
+
+
+def test_cache_des_embeddings(tmp_path: Path):
+    import numpy as np
+    from twincode.embed import Embedder
+    from twincode.index import encode_cached
+
+    class Compteur(Embedder):
+        name = "faux"
+        vus = 0
+
+        def encode(self, texts):
+            Compteur.vus += len(texts)
+            return np.array([[len(t), 1.0] for t in texts], dtype=np.float32)
+
+    e = Compteur()
+    a = encode_cached(tmp_path, e, ["un", "deux"], log=lambda *x: None)
+    b = encode_cached(tmp_path, e, ["deux", "trois"], log=lambda *x: None)
+    assert Compteur.vus == 3          # « deux » repris du cache
+    assert np.allclose(a[1], b[0]) and b.shape == (2, 2)

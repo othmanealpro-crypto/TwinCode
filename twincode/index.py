@@ -1,6 +1,7 @@
 """Construit et interroge l'index : symboles, liens d'appel, liens sémantiques."""
 from __future__ import annotations
 
+import hashlib
 import json
 import pickle
 import subprocess
@@ -60,6 +61,62 @@ def _is_test(path: str) -> bool:
     return bool(_TEST_RE.search(path))
 
 
+def _top(block: np.ndarray, n: int) -> tuple[np.ndarray, np.ndarray]:
+    """Les n plus grandes valeurs de chaque ligne, triées, sans trier toute la ligne."""
+    n = min(n, block.shape[1])
+    part = np.argpartition(-block, n - 1, axis=1)[:, :n]
+    vals = np.take_along_axis(block, part, axis=1)
+    order = np.argsort(-vals, axis=1, kind="stable")
+    return np.take_along_axis(part, order, axis=1), np.take_along_axis(vals, order, axis=1)
+
+
+def top_neighbors(vecs: np.ndarray, proj: np.ndarray, k: int, xk: int, block: int = 1024):
+    """Plus proches voisins (tous projets) et jumeaux dans les autres projets, par blocs de lignes :
+    la mémoire reste en block × N au lieu de N × N, même avec des dizaines de milliers de méthodes."""
+    n = len(vecs)
+    nn, nv = np.zeros((n, min(k, n)), int), np.zeros((n, min(k, n)), np.float32)
+    xn, xv = np.zeros((n, min(xk, n)), int), np.zeros((n, min(xk, n)), np.float32)
+    for s in range(0, n, block):
+        e = min(n, s + block)
+        sims = vecs[s:e] @ vecs.T
+        sims[np.arange(e - s), np.arange(s, e)] = -1
+        nn[s:e], nv[s:e] = _top(sims, nn.shape[1])
+        sims[proj[s:e, None] == proj[None, :]] = -1
+        xn[s:e], xv[s:e] = _top(sims, xn.shape[1])
+    return nn, nv, xn, xv
+
+
+def encode_cached(root: Path, emb, texts: list[str], log=print) -> np.ndarray:
+    """Encode les textes en réutilisant les vecteurs déjà calculés avec le même modèle :
+    une réindexation ne recalcule que les méthodes nouvelles ou modifiées. LSA n'a pas de cache
+    (il est réentraîné sur tout le hub, en quelques secondes)."""
+    if isinstance(emb, LSAEmbedder):
+        return emb.encode(texts)
+    st = emb.state()
+    tag = hashlib.sha1(json.dumps(st, sort_keys=True).encode()).hexdigest()[:12]
+    path = root / DATA / f"embcache-{tag}.npz"
+    keys = [hashlib.sha1(t.encode()).hexdigest() for t in texts]
+    cache = {}
+    if path.exists():
+        try:
+            z = np.load(path)
+            cache = dict(zip(z["keys"].tolist(), z["vecs"]))
+        except Exception:
+            cache = {}
+    todo = [i for i, k in enumerate(keys) if k not in cache]
+    if todo:
+        new = emb.encode([texts[i] for i in todo])
+        for i, v in zip(todo, new):
+            cache[keys[i]] = v
+    log(f"  embeddings : {len(texts) - len(todo)} repris du cache, {len(todo)} calculés")
+    vecs = np.stack([cache[k] for k in keys]).astype(np.float32)
+    path.parent.mkdir(exist_ok=True)
+    tmp = path.with_suffix(".tmp.npz")
+    np.savez(tmp, keys=np.array(keys), vecs=vecs)   # seulement les méthodes actuelles
+    tmp.replace(path)
+    return vecs
+
+
 def build(root: Path, log=print) -> dict:
     settings, projects = cfgmod.load(root)
     symbols = []
@@ -111,7 +168,7 @@ def build(root: Path, log=print) -> dict:
     texts = [symbol_text(s) for s in symbols]
     emb = make_embedder(settings["embeddings"]).fit(texts)
     log(f"  embeddings : {emb.state()}")
-    vecs = emb.encode(texts)
+    vecs = encode_cached(root, emb, texts, log)
 
     # liens d'appel : résolution par nom, dans le même projet
     by_name = defaultdict(list)
@@ -129,31 +186,30 @@ def build(root: Path, log=print) -> dict:
     # liens sémantiques : k plus proches voisins au-dessus d'un seuil
     g = settings.get("graph", {})
     k, thr = int(g.get("neighbors", 6)), float(g.get("threshold", 0.55 if emb.name == "lsa" else 0.75))
-    sims = vecs @ vecs.T
-    np.fill_diagonal(sims, -1)
+    xk = int(g.get("cross_neighbors", 2))
+    xthr = float(g.get("cross_threshold", 0.45 if emb.name == "lsa" else 0.7))
+    proj = np.array([s["project"] for s in symbols])
+    nn, nv, xn, xv = top_neighbors(vecs, proj, k, xk)
+    topk = [set(r.tolist()) for r in nn]
     sem_edges = []
     for i in range(len(symbols)):
         if symbols[i]["kind"] == "class" or symbols[i]["lines"] < 2:
             continue
-        for j in np.argsort(-sims[i])[:k]:
-            if sims[i, j] < thr or symbols[j]["kind"] == "class":
+        for j, v in zip(nn[i], nv[i]):
+            if v < thr or symbols[j]["kind"] == "class":
                 continue
-            if i < j or i not in np.argsort(-sims[j])[:k]:
-                sem_edges.append((int(i), int(j), round(float(sims[i, j]), 3)))
+            if i < j or i not in topk[j]:
+                sem_edges.append((int(i), int(j), round(float(v), 3)))
     # connexions inter-projets : pour chaque méthode, ses meilleurs jumeaux dans les AUTRES projets
-    xk = int(g.get("cross_neighbors", 2))
-    xthr = float(g.get("cross_threshold", 0.45 if emb.name == "lsa" else 0.7))
     have = {(min(a, b), max(a, b)) for a, b, _ in sem_edges}
-    proj = np.array([s["project"] for s in symbols])
     for i in range(len(symbols)):
         if symbols[i]["kind"] == "class" or symbols[i]["lines"] < 3:
             continue
-        row = np.where(proj != proj[i], sims[i], -1)
-        for j in np.argsort(-row)[:xk]:
+        for j, v in zip(xn[i], xv[i]):
             key = (min(i, int(j)), max(i, int(j)))
-            if row[j] >= xthr and symbols[j]["kind"] != "class" and key not in have:
+            if v >= xthr and symbols[j]["kind"] != "class" and key not in have:
                 have.add(key)
-                sem_edges.append((key[0], key[1], round(float(row[j]), 3)))
+                sem_edges.append((key[0], key[1], round(float(v), 3)))
 
     out = root / DATA
     out.mkdir(exist_ok=True)
