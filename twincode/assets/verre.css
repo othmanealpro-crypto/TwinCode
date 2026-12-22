@@ -23,3 +23,5 @@
 :root[data-theme=glass] [data-lit]:hover{text-shadow:var(--lit-text)}
 /* infobulle du graphe : même police et mêmes surfaces que le reste */
 div.vis-tooltip{font:12.5px/1.4 ui-sans-serif,-apple-system,system-ui,sans-serif!important;background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--glass-b,var(--line))!important;border-radius:6px!important;padding:6px 9px!important;box-shadow:0 8px 24px -12px rgba(0,0,0,.5)!important}
+/* Cases, curseurs et boutons radio à la couleur de l'accent, partout (app et pages du graphe) */
+input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--accent)}

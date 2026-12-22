@@ -104,3 +104,4 @@ nav button[aria-current=page]::before{transform:scaleY(1)}
 @media (min-width:1001px){#projets .plist .prj,#projets .prj.prj-h{grid-template-columns:minmax(0,1.4fr) 110px 100px 80px 44px var(--pactw,auto)}#projets .plist .prj .pact{width:max-content;justify-self:end}
 #projets .plist .prj .pact{justify-content:flex-end}}
 .prj-h button.on::after{content:' ↓'}.prj-h button.on[aria-sort=ascending]::after{content:' ↑'}
+.ptags span{font:12px ui-sans-serif,-apple-system,system-ui,sans-serif}
