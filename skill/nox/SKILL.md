@@ -61,7 +61,7 @@ technos, matrice « qui ressemble à qui »). Ouvre-les dans le navigateur (`ope
 1. `nox report` écrit `reports/latest.md` : projets miroirs, méthodes jumelles entre projets,
    doublons internes, fonctions trop longues, points chauds sans doc, inspirations externes.
 2. Quand l'utilisateur demande une passe d'amélioration : prends **une** ligne du rapport,
-   crée une branche `nexus/<sujet>` dans le projet concerné, fais le changement le plus petit
+   crée une branche `nox/<sujet>` dans le projet concerné, fais le changement le plus petit
    qui règle le problème, lance les tests du projet, puis ouvre une PR qui cite la ligne du rapport.
    Ne fusionne jamais toi-même.
 3. Après fusion, `nox index --project <nom>` pour mettre le hub à jour.

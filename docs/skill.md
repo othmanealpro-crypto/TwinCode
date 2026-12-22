@@ -83,7 +83,7 @@ de sa typographie et de sa liste « À éviter ». Voir [styles.md](styles.md).
 
 1. `nox report` écrit `reports/latest.md`.
 2. Claude prend **une** ligne du rapport.
-3. Il crée une branche `nexus/<sujet>` dans le projet concerné.
+3. Il crée une branche `nox/<sujet>` dans le projet concerné.
 4. Il fait le plus petit changement qui règle le problème et lance les tests du projet.
 5. Il ouvre une PR qui cite la ligne du rapport. **Il ne fusionne jamais.**
 6. Après ta fusion : `nox index --project <nom>`.
