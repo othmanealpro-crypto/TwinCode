@@ -119,3 +119,6 @@ nav button[aria-current=page]::before{transform:scaleY(1)}
 #report .md ul+button.jump{margin:-4px 0 8px 24px}
 #report .md td,#report .md th{font-family:ui-sans-serif,-apple-system,system-ui,sans-serif}
 #report .md-toc button.jump,#report .md ul+button.jump{width:auto;flex:0 0 auto;display:inline-flex}
+#v-ameliorations .bar #ianalyse{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:6px 12px;color:var(--ink);background:transparent;font-size:13px}
+#v-ameliorations .bar #ianalyse:hover{border-color:var(--accent)}
+#v-ameliorations .bar label.meta{display:inline-flex;align-items:center;gap:6px;font-size:13px}
