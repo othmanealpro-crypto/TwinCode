@@ -228,6 +228,8 @@ const _arRoutes=arRoutes;arRoutes=function(main,a){_arRoutes(main,a);const tb=ma
  mark();new MutationObserver(mark).observe(tb,{childList:true});
  const go=td=>circuitOn(a.name,td.dataset.h);tb.addEventListener('click',e=>{const td=e.target.closest('td.golink');if(td)go(td)});tb.addEventListener('keydown',e=>{const td=e.target.closest&&e.target.closest('td.golink');if(td&&e.key==='Enter'){e.preventDefault();go(td)}})};
 
+$('report').addEventListener('mouseover',e=>{const c=e.target.closest&&e.target.closest('code.ar-f');if(c&&!c.title)c.title=c.textContent});
+
 // --- Démarrage : l'adresse (#vue/projet) est lue en dernier, une fois tous les ajouts en place
 hashIn();
 {const on=v=>$('v-'+v).classList.contains('on');if(on('rapport'))rapport();if(on('projets'))projets();if(on('ameliorations'))imps()}
