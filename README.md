@@ -380,6 +380,21 @@ Toutes les options : [docs/configuration.md](docs/configuration.md).
    en 4 secondes environ. Détails : [docs/architecture.md](docs/architecture.md).
 5. **Vues** : graphe, circuits, rapport, interface, export graphify.
 
+### Qualité de la recherche
+
+Tu peux chercher en français dans du code écrit en anglais. Un petit lexique traduit les mots
+courants du code (« supprimer son compte » cherche aussi `delete account`), et les fichiers de
+test passent après le code. `python tools/eval.py` mesure la recherche sur 20 requêtes (14 en
+français, 6 en anglais) dans trois dépôts publics (FastAPI, Spring Petclinic, Express) :
+
+| Moteur | Bonne méthode dans les 5 premiers | En premier |
+|---|---|---|
+| LSA (hors ligne), avant le lexique | 5 / 20 (français : 1 / 14) | 3 / 20 |
+| LSA (hors ligne), avec le lexique | 19 / 20 (français : 14 / 14) | 12 / 20 |
+
+Ces requêtes ont servi à écrire le lexique : le score sur tes propres projets sera plus bas.
+Lance `python tools/eval.py --backend fastembed --model <modèle>` pour comparer un autre moteur.
+
 ---
 
 ## Confidentialité

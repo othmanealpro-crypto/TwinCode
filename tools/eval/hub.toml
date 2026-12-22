@@ -1,0 +1,16 @@
+# Hub d'évaluation : trois dépôts publics, clonés par `python tools/eval.py`.
+
+[settings.structure]
+engine = "builtin"
+
+[[project]]
+name = "fastapi-fullstack"
+repo = "fastapi/full-stack-fastapi-template"
+
+[[project]]
+name = "spring-petclinic"
+repo = "spring-projects/spring-petclinic"
+
+[[project]]
+name = "express-realworld"
+repo = "gothinkster/node-express-realworld-example-app"

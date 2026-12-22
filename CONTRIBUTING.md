@@ -47,6 +47,7 @@ twincode --home /tmp/demo serve
    `tests/fixtures/archi/<cas>/` (quelques fichiers suffisent) et un test dans
    `tests/test_architecture.py` qui vérifie les routes, tables et liaisons attendues.
 4. `pytest -q` doit passer. La CI le lance sur Python 3.11, 3.12 et 3.13.
+   Si tu touches à la recherche, compare `python tools/eval.py` avant et après.
 
 ## Règles
 

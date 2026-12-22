@@ -1,0 +1,102 @@
+# Requêtes d'évaluation de la recherche. `attendu` : noms de méthodes (qualname) acceptés.
+# Une requête est réussie si l'un d'eux sort dans les 5 premiers résultats.
+
+[[q]]
+langue = "fr"
+texte = "hasher un mot de passe"
+attendu = ["get_password_hash"]
+
+[[q]]
+langue = "fr"
+texte = "vérifier le mot de passe d'un utilisateur"
+attendu = ["verify_password", "authenticate"]
+
+[[q]]
+langue = "fr"
+texte = "envoyer un email pour réinitialiser le mot de passe"
+attendu = ["generate_reset_password_email", "recover_password", "LoginService.recoverPassword"]
+
+[[q]]
+langue = "fr"
+texte = "créer un jeton d'accès"
+attendu = ["create_access_token", "login_access_token"]
+
+[[q]]
+langue = "fr"
+texte = "chercher un utilisateur par son adresse email"
+attendu = ["get_user_by_email"]
+
+[[q]]
+langue = "fr"
+texte = "ajouter un commentaire à un article"
+attendu = ["addComment"]
+
+[[q]]
+langue = "fr"
+texte = "s'abonner à un autre utilisateur"
+attendu = ["followUser"]
+
+[[q]]
+langue = "fr"
+texte = "mettre un article en favori"
+attendu = ["favoriteArticle"]
+
+[[q]]
+langue = "fr"
+texte = "rechercher les propriétaires par nom de famille"
+attendu = ["OwnerController.findPaginatedForOwnersLastName", "OwnerController.processFindForm"]
+
+[[q]]
+langue = "fr"
+texte = "ajouter une visite pour un animal"
+attendu = ["Pet.addVisit", "Owner.addVisit", "VisitController.processNewVisitForm", "VisitController.initNewVisitForm"]
+
+[[q]]
+langue = "fr"
+texte = "afficher la liste des vétérinaires"
+attendu = ["VetController.showVetList", "Vets.getVetList", "VetController.showResourcesVetList"]
+
+[[q]]
+langue = "fr"
+texte = "supprimer son propre compte"
+attendu = ["delete_user_me", "UsersService.deleteUserMe", "DeleteAccount"]
+
+[[q]]
+langue = "fr"
+texte = "vérifier que l'email ou le nom d'utilisateur n'est pas déjà pris"
+attendu = ["checkUserUniqueness"]
+
+[[q]]
+langue = "fr"
+texte = "se déconnecter"
+attendu = ["logout", "handleLogout"]
+
+[[q]]
+langue = "en"
+texte = "hash password"
+attendu = ["get_password_hash"]
+
+[[q]]
+langue = "en"
+texte = "articles from users I follow"
+attendu = ["getFeed"]
+
+[[q]]
+langue = "en"
+texte = "validate pet name and birth date"
+attendu = ["PetValidator.validate"]
+
+[[q]]
+langue = "en"
+texte = "send an email"
+attendu = ["send_email"]
+
+[[q]]
+langue = "en"
+texte = "health check endpoint"
+attendu = ["health_check", "UtilsService.healthCheck"]
+
+[[q]]
+langue = "en"
+texte = "copy text to clipboard"
+attendu = ["useCopyToClipboard", "CopyFn"]

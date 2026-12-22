@@ -53,6 +53,13 @@ def project_root(root: Path, p) -> Path:
     return workdir(root) / ("refs" if p.reference else "") / p.name
 
 
+_TEST_RE = __import__("re").compile(r"(^|/)(tests?|__tests__|spec|e2e)(/|$)|(^|/)test_[^/]*$|_test\.\w+$|\.(test|spec)\.\w+$|Tests?\.\w+$")
+
+
+def _is_test(path: str) -> bool:
+    return bool(_TEST_RE.search(path))
+
+
 def build(root: Path, log=print) -> dict:
     settings, projects = cfgmod.load(root)
     symbols = []
@@ -227,14 +234,18 @@ class Index:
         return True
 
     def search(self, query: str, k=10, **flt):
+        from .lexique import expand
+        query = expand(query)  # français -> anglais du code, en plus des mots d'origine
         qv = self.embedder().encode_query([query])[0]
         scores = self.vecs @ qv
         # petit bonus lexical si le nom contient un mot de la requête
-        words = {w for w in query.lower().split() if len(w) > 2}
+        words = {w for w in query.lower().split() if len(w) > 3}
         for i, s in enumerate(self.symbols):
             name = s["qualname"].lower()
             if any(w in name for w in words):
                 scores[i] += 0.08
+            if _is_test(s["file"]):  # on cherche d'abord du code à réutiliser, pas ses tests
+                scores[i] -= 0.06
         order = np.argsort(-scores)
         return [(int(i), float(scores[i])) for i in order if self._filter(i, **flt)][:k]
 
