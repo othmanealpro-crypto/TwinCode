@@ -59,7 +59,7 @@ html.pmini aside.peek{transform:none;opacity:1;box-shadow:-8px 0 24px -12px rgba
 html.pmini:not([data-theme=glass]) aside{background:var(--card)}
 @media (max-width:800px){html.pmini{--pw:auto}html.pmini aside{position:static;transform:none;width:auto;opacity:1}.ptog,#popen{display:none}}
 @media (prefers-reduced-motion:reduce){body,aside,.ptog svg,#popen{transition:none!important}}
-</style></head><body>
+__VERRE_CSS__</style></head><body>
 <div id="net" role="img" aria-label="Graphe des connexions entre méthodes"></div>
 <div id="pedge"></div><button id="popen" type="button" aria-controls="panel"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Réglages</button>
 <aside id="panel"><header><button class="ptog" id="ptog" type="button" aria-controls="panel" aria-expanded="true" title="Réduire le panneau ( ] )"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 17 5-5-5-5M6 17l5-5-5-5"/></svg></button><h1>TwinCode · __COUNT__ méthodes, __NPROJ__ projets</h1>
@@ -182,6 +182,7 @@ render();
  O.addEventListener('click',()=>set(false));T.addEventListener('click',()=>set(!mini()));
  document.addEventListener('keydown',e=>{if(e.key!==']'||e.metaKey||e.ctrlKey||e.altKey||(e.target.matches&&e.target.matches('input,select,textarea')))return;e.preventDefault();set(!mini())});
 })();
+__VERRE_JS__
 </script></body></html>"""
 
 
@@ -207,4 +208,6 @@ def render(ix: Index, include_refs=False, max_code=2500, mode="overview", projec
     return (TEMPLATE.replace("__DATA__", js(data)).replace("__START__", js({"mode": mode, "project": project}))
             .replace("__COUNT__", str(len(nodes))).replace("__NPROJ__", str(len({n["p"] for n in nodes})))
             .replace("__TITLE__", title)
+            .replace("__VERRE_CSS__", (Path(__file__).parent / "assets" / "verre.css").read_text())
+            .replace("__VERRE_JS__", (Path(__file__).parent / "assets" / "verre.js").read_text())
             .replace("__VIS__", (Path(__file__).parent / "vendor" / "vis-network.min.js").read_text()))

@@ -47,7 +47,7 @@ async function pjReindex(go,b){go.disabled=true;go.textContent='Indexation…';c
  sp.textContent='Indexation en cours. Avec beaucoup de projets, ça prend quelques minutes.';
  const t=setInterval(async()=>{try{const s=await (await fetch('/api/reindex')).json();if(s.running)return;clearInterval(t);
   if(s.done){location.hash='projets';location.reload()}else{sp.textContent='Échec : '+(s.error||'inconnu');go.disabled=false;go.textContent='Réessayer'}}catch(e){}},2500)}
-function pjPicker(w){const H=(D.hub||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));const box=el('div','pick');
+function pjPicker(w){const H=(D.hub||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));const box=el('div','pj-pick');
  box.append(el('h2',null,'Projets dans l\'index'),el('p','sub','Coché : le projet est cherché, relié et lisible par Claude. Décoché : il reste dans ta liste, mais n\'est plus indexé.'));
  const want=new Map(H.map(h=>[h.name,!h.exclude]));const tl=el('div','ptools');const f=el('input');f.type='search';f.placeholder='Filtrer les projets';f.setAttribute('aria-label','Filtrer les projets');
  const cnt=el('span','sub');const list=el('div','plist2');
