@@ -17,11 +17,11 @@ TEMPLATE = r"""<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>__TITLE__</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>__VIS__</script>
-<script>if(/[?&]theme=glass/.test(location.search))document.documentElement.dataset.theme='glass'</script>
+<script>if(/[?&]theme=glass/.test(location.search))document.documentElement.dataset.theme='glass';try{if(localStorage.getItem('twincode-panel')==='mini')document.documentElement.classList.add('pmini')}catch(e){}</script>
 <style>
 :root{--bg:#f6f4ef;--ink:#1d1c1a;--mute:#6b6860;--line:#dcd8ce;--card:#fffdf8;--accent:#c2410c}
 @media (prefers-color-scheme:dark){:root{--bg:#161514;--ink:#ece8df;--mute:#9a958a;--line:#2d2b28;--card:#1e1d1b;--accent:#f97316}}
-*{box-sizing:border-box}body{margin:0;font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:1fr 380px;height:100vh}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:1fr var(--pw,380px);height:100vh;transition:grid-template-columns .3s cubic-bezier(.32,.72,0,1)}
 #net{height:100vh}aside{border-left:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;min-width:0}
 header{padding:16px;border-bottom:1px solid var(--line)}h1{font-size:15px;margin:0 0 10px}
 .tabs{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px}
@@ -45,9 +45,26 @@ ul{padding-left:18px;margin:6px 0}li{margin:2px 0;cursor:pointer}li:hover{text-d
 [data-theme=glass] .tabs{background:rgba(127,127,160,.14);border:0;border-radius:11px}[data-theme=glass] .tabs button{border-radius:8px}
 [data-theme=glass] input,[data-theme=glass] select,[data-theme=glass] pre{background:rgba(127,127,160,.08);border-radius:10px}
 @media (max-width:800px){body{grid-template-columns:1fr;grid-template-rows:55vh 45vh}#net{height:55vh}aside{border-left:0;border-top:1px solid var(--line)}}
+
+/* Panneau rétractable : il glisse par-dessus le graphe au survol */
+html.pmini{--pw:0px}body{overflow:hidden}header{position:relative}h1{padding-right:34px}
+.ptog{position:absolute;top:11px;right:10px;width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--mute);cursor:pointer;transition:background .15s,color .15s}
+.ptog:hover{background:rgba(127,127,160,.14);color:var(--ink)}.ptog:focus-visible,#popen:focus-visible{outline:2px solid var(--accent)}
+.ptog svg{transition:transform .3s cubic-bezier(.32,.72,0,1)}html.pmini .ptog svg{transform:rotate(180deg)}
+#popen{position:fixed;top:14px;right:14px;z-index:4;display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:500 12.5px/1 ui-sans-serif,system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:0 8px 24px -12px rgba(30,35,70,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;visibility:hidden;transform:translateX(12px);transition:opacity .2s,transform .3s cubic-bezier(.32,.72,0,1),visibility .2s}
+html.pmini #popen{opacity:1;visibility:visible;transform:none;transition-delay:.12s}
+#pedge{position:fixed;top:0;right:0;width:14px;height:100vh;z-index:3;display:none}html.pmini #pedge{display:block}
+aside{transition:transform .32s cubic-bezier(.32,.72,0,1),box-shadow .3s,opacity .25s}
+html.pmini aside{position:fixed;top:0;right:0;width:380px;height:100vh;z-index:5;transform:translateX(calc(100% + 24px));opacity:.6}
+html.pmini aside.peek{transform:none;opacity:1;box-shadow:0 24px 60px -18px rgba(20,24,50,.45)}
+html.pmini:not([data-theme=glass]) aside{background:var(--card)}
+html.pmini[data-theme=glass] aside{height:calc(100vh - 20px)}
+@media (max-width:800px){html.pmini{--pw:auto}html.pmini aside{position:static;transform:none;width:auto;opacity:1}.ptog,#popen{display:none}}
+@media (prefers-reduced-motion:reduce){body,aside,.ptog svg,#popen{transition:none!important}}
 </style></head><body>
 <div id="net" role="img" aria-label="Graphe des connexions entre méthodes"></div>
-<aside><header><h1>TwinCode · __COUNT__ méthodes, __NPROJ__ projets</h1>
+<div id="pedge"></div><button id="popen" type="button" aria-controls="panel"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Réglages</button>
+<aside id="panel"><header><button class="ptog" id="ptog" type="button" aria-controls="panel" aria-expanded="true" title="Réduire le panneau ( ] )"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 17 5-5-5-5M6 17l5-5-5-5"/></svg></button><h1>TwinCode · __COUNT__ méthodes, __NPROJ__ projets</h1>
 <div class="tabs" role="group" aria-label="Vue">
 <button data-mode="overview">Entre projets</button><button data-mode="cross">Connexions inter-projets</button><button data-mode="circuit">Circuit d'un projet</button></div>
 <p id="hint"></p>
@@ -153,6 +170,18 @@ document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',
 thr.addEventListener('input',()=>{$('thrv').textContent=thr.value});thr.addEventListener('change',render);
 $('q').addEventListener('input',e=>{const q=e.target.value.toLowerCase();if(q.length<2)return;const pool=D.nodes.filter(n=>n.q.toLowerCase().includes(q));const hit=pool.find(n=>nodes.get(n.i))||pool[0];if(hit)focus(hit.i)});
 render();
+
+// Panneau rétractable
+(()=>{const R=document.documentElement,P=$('panel'),T=$('ptog'),O=$('popen'),E=$('pedge'),mini=()=>R.classList.contains('pmini');
+ const refit=()=>setTimeout(()=>{try{net.redraw();net.fit({animation:{duration:300,easingFunction:'easeOutQuad'}})}catch(e){}},340);
+ const set=m=>{R.classList.toggle('pmini',m);P.classList.remove('peek');T.setAttribute('aria-expanded',String(!m));T.title=(m?'Épingler le panneau':'Réduire le panneau')+' ( ] )';try{localStorage.setItem('twincode-panel',m?'mini':'full')}catch(e){}refit()};
+ T.setAttribute('aria-expanded',String(!mini()));if(mini())T.title='Épingler le panneau ( ] )';
+ let tIn,tOut;const peek=on=>{clearTimeout(tIn);clearTimeout(tOut);if(!mini())return;if(on)tIn=setTimeout(()=>P.classList.add('peek'),90);else tOut=setTimeout(()=>P.classList.remove('peek'),260)};
+ [O,E,P].forEach(x=>{x.addEventListener('mouseenter',()=>peek(true));x.addEventListener('mouseleave',()=>peek(false))});
+ P.addEventListener('focusin',()=>{if(mini())P.classList.add('peek')});
+ O.addEventListener('click',()=>set(false));T.addEventListener('click',()=>set(!mini()));
+ document.addEventListener('keydown',e=>{if(e.key!==']'||e.metaKey||e.ctrlKey||e.altKey||(e.target.matches&&e.target.matches('input,select,textarea')))return;e.preventDefault();set(!mini())});
+})();
 </script></body></html>"""
 
 

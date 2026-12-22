@@ -99,12 +99,12 @@ def collect(root: Path, ix: Index) -> dict:
 
 
 TEMPLATE = r"""<!DOCTYPE html>
-<html lang="fr" data-theme="glass"><head><meta charset="utf-8"><title>TwinCode</title><script>try{const L=localStorage,O="nex"+"us-";Object.keys(L).forEach(k=>{if(k.startsWith(O)){const n="twincode-"+k.slice(O.length);if(L.getItem(n)===null)L.setItem(n,L.getItem(k));L.removeItem(k)}});document.documentElement.dataset.theme=L.getItem("twincode-theme")||"glass"}catch(e){}</script>
+<html lang="fr" data-theme="glass"><head><meta charset="utf-8"><title>TwinCode</title><script>try{const L=localStorage,O="nex"+"us-";Object.keys(L).forEach(k=>{if(k.startsWith(O)){const n="twincode-"+k.slice(O.length);if(L.getItem(n)===null)L.setItem(n,L.getItem(k));L.removeItem(k)}});document.documentElement.dataset.theme=L.getItem("twincode-theme")||"glass";if((L.getItem("twincode-side")||(innerWidth<1024?"mini":"full"))==="mini")document.documentElement.classList.add("side-mini")}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#f1eee6;--ink:#1c1b19;--card:#fbf9f4;--accent:#2f5d50;--line:#cfc8b8;--mute:#6f6a5e;--side:#e8e4d9;--series:#257de0;--series-h:#1b64be}
 @media (prefers-color-scheme:dark){:root{--bg:#171614;--ink:#ebe6da;--card:#201f1c;--accent:#7fb8a4;--line:#36332d;--mute:#9a9486;--side:#1c1b19;--series:#338ced;--series-h:#6aabf1}}
-*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-serif,Georgia,serif;display:grid;grid-template-columns:220px 1fr}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-serif,Georgia,serif;display:grid;grid-template-columns:var(--sw,220px) 1fr;transition:grid-template-columns .3s var(--ease-side)}
 .mono,nav,.meta,input,select,code,pre,td,th{font-family:ui-monospace,"SF Mono",Menlo,monospace}
 aside{background:var(--side);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:20px}
 .brand{font:600 22px/1 ui-serif,Georgia,serif;letter-spacing:-.02em;padding:0 8px}.brand small{display:block;font:11px ui-monospace,Menlo,monospace;color:var(--mute);margin-top:6px;letter-spacing:0}
@@ -161,7 +161,7 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline
 /* ===== Thème verre ===== */
 [data-theme=glass]{--ink:#14161c;--mute:#5d6372;--accent:#3b5bdb;--line:rgba(20,22,40,.10);--card:rgba(255,255,255,.62);--side:rgba(255,255,255,.45);--bg:#eef0f7;--series:#3b5bdb;--series-h:#2f4ac0;--glass-b:rgba(255,255,255,.75);--glass-s:0 1px 0 rgba(255,255,255,.7) inset,0 10px 30px -12px rgba(30,35,70,.25);--a1:#c3d4ff;--a2:#ffd9e8;--a3:#c9f2e6;--a4:#fff1c7}
 @media (prefers-color-scheme:dark){[data-theme=glass]{--ink:#eceef6;--mute:#9aa1b4;--accent:#8ea8ff;--line:rgba(255,255,255,.09);--card:rgba(28,31,44,.58);--side:rgba(22,24,36,.55);--bg:#0c0e16;--series:#8ea8ff;--series-h:#b3c4ff;--glass-b:rgba(255,255,255,.10);--glass-s:0 1px 0 rgba(255,255,255,.06) inset,0 14px 40px -14px rgba(0,0,0,.6);--a1:#1d2b6b;--a2:#4a1d4f;--a3:#0f4b47;--a4:#3d2f12}}
-[data-theme=glass] body{font:14.5px/1.5 ui-sans-serif,-apple-system,"SF Pro Text","Inter",system-ui,sans-serif;background:var(--bg);gap:14px;padding:14px;grid-template-columns:232px 1fr}
+[data-theme=glass] body{font:14.5px/1.5 ui-sans-serif,-apple-system,"SF Pro Text","Inter",system-ui,sans-serif;background:var(--bg);gap:14px;padding:14px;grid-template-columns:var(--sw,232px) 1fr}
 [data-theme=glass] body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(40% 45% at 15% 20%,var(--a1),transparent 70%),radial-gradient(35% 40% at 85% 15%,var(--a2),transparent 70%),radial-gradient(45% 45% at 70% 85%,var(--a3),transparent 70%),radial-gradient(35% 35% at 20% 90%,var(--a4),transparent 70%);filter:blur(10px);animation:aurora 40s ease-in-out infinite alternate}
 @keyframes aurora{to{transform:translate3d(3%,-2%,0) rotate(6deg) scale(1.05)}}
 [data-theme=glass] .glass,[data-theme=glass] aside,[data-theme=glass] main{background:var(--card);border:1px solid var(--glass-b);box-shadow:var(--glass-s);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border-radius:20px}
@@ -227,10 +227,28 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline
 .themebtn{all:unset;cursor:pointer;font:11px ui-monospace,Menlo,monospace;color:var(--mute);padding:0 8px}.themebtn:focus-visible{outline:2px solid var(--accent)}
 __LEGO_CSS__
 __PROJ_CSS__
-__ARCHI_CSS__</style></head><body>
-<aside><div class="brand">TwinCode<small id="sub"></small></div>
+__ARCHI_CSS__
+/* Barre latérale rétractable : rail d'icônes, déploiement au survol */
+:root{--ease-side:cubic-bezier(.32,.72,0,1)}html.side-mini{--sw:68px}
+aside{position:relative;z-index:30;min-width:0;transition:width .3s var(--ease-side),box-shadow .3s var(--ease-side),background-color .3s}
+nav button,.sidetog,.themebtn,.brand{white-space:nowrap}
+.lbl{display:inline-block;transition:opacity .2s .05s,transform .3s var(--ease-side)}
+.brand small,.foot,.themebtn,nav kbd{transition:opacity .2s .05s,visibility .2s}
+.sidetog{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:11px;font:500 12.5px/1 ui-sans-serif,-apple-system,system-ui,sans-serif;color:var(--mute);transition:background .15s,color .15s}
+.sidetog:hover{background:rgba(127,127,160,.12);color:var(--ink)}.sidetog:focus-visible{outline:2px solid var(--accent)}
+.sidetog svg{flex:none;transition:transform .3s var(--ease-side)}
+html.side-mini aside{width:68px;overflow:hidden}
+html.side-mini aside.peek{width:232px;box-shadow:0 24px 60px -18px rgba(20,24,50,.45),0 0 0 1px var(--glass-b,var(--line))}
+html.side-mini:not([data-theme=glass]) aside.peek{background:var(--bg)}
+html.side-mini aside:not(.peek) .lbl{opacity:0;transform:translateX(-8px);transition-delay:0s}
+html.side-mini aside:not(.peek) :is(.brand small,.foot,.themebtn,nav kbd){opacity:0;visibility:hidden;transition-delay:0s}
+html.side-mini .sidetog svg{transform:rotate(180deg)}
+@media (max-width:760px){html.side-mini{--sw:auto}html.side-mini aside,html.side-mini aside.peek{width:auto;box-shadow:none}html.side-mini aside .lbl{opacity:1!important;transform:none!important}.sidetog{display:none}}
+@media (prefers-reduced-motion:reduce){body,aside,aside *{transition:none!important}}
+</style></head><body>
+<aside id="side"><div class="brand"><span class="lbl">TwinCode</span><small id="sub"></small></div>
 <nav aria-label="Sections"><button data-v="recherche"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Recherche <kbd>1</kbd></button><button data-v="suivi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Suivi <kbd>2</kbd></button><button data-v="projets"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Projets <kbd>3</kbd></button><button data-v="graphe"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="18" r="2.5"/><path d="M8.3 7.2 15.6 8M7 8.4l1.4 7.2M10.9 16.4 16.6 10"/></svg>Graphe <kbd>4</kbd></button><button data-v="circuits"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h6v4h4V6h6M4 18h6v-4h4v4h6"/></svg>Circuits <kbd>5</kbd></button><button data-v="stats"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Statistiques <kbd>6</kbd></button><button data-v="ameliorations"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>Améliorations <kbd>7</kbd></button><button data-v="rapport"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/></svg>Rapport <kbd>8</kbd></button><button data-v="styles"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><path d="M12 21a3 3 0 0 1 0-6h1.5"/></svg>Styles <kbd>9</kbd></button></nav>
-<div class="foot" id="mode"></div><button class="themebtn" id="theme">Thème : verre</button></aside><div id="pal" role="dialog" aria-modal="true" aria-label="Recherche rapide"><div class="box"><input id="palq" placeholder="Chercher une méthode, un projet, une section…" autocomplete="off"><ul id="pall" role="listbox"></ul></div></div>
+<div class="foot" id="mode"></div><button class="sidetog" id="sidetog" aria-controls="side" aria-expanded="true" title="Réduire la barre ( [ )"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg><span class="lbl">Réduire</span></button><button class="themebtn" id="theme">Thème : verre</button></aside><div id="pal" role="dialog" aria-modal="true" aria-label="Recherche rapide"><div class="box"><input id="palq" placeholder="Chercher une méthode, un projet, une section…" autocomplete="off"><ul id="pall" role="listbox"></ul></div></div>
 <main>
 <section id="v-suivi"><div class="pad" id="suivi"></div></section>
 <section id="v-projets"><div class="pad" id="projets"></div></section>
@@ -254,6 +272,20 @@ function show(v){views.forEach(x=>{$('v-'+x).classList.toggle('on',x===v);docume
  const f=$('v-'+v).querySelector('iframe[data-src]');if(f&&!f.src)f.src=f.dataset.src+'?theme='+(document.documentElement.dataset.theme||'glass');if(v==='projets'&&!$('projets').children.length)projets();enter($('v-'+v));
  if(v==='circuits'&&!$('circframe').src)loadCircuit();if(v==='recherche')$('q').focus();history.replaceState(null,'','#'+v)}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
+// Barre latérale : repliée en rail d'icônes, elle se déploie au survol
+(()=>{const R=document.documentElement,A=$('side'),T=$('sidetog'),mini=()=>R.classList.contains('side-mini');
+ A.querySelectorAll('nav button').forEach(b=>{[...b.childNodes].forEach(n=>{if(n.nodeType===3&&n.textContent.trim()){const s=document.createElement('span');s.className='lbl';s.textContent=n.textContent.trim();n.replaceWith(s)}});const l=b.querySelector('.lbl');if(l)b.setAttribute('aria-label',l.textContent)});
+ const set=(m,save)=>{R.classList.toggle('side-mini',m);A.classList.remove('peek');T.setAttribute('aria-expanded',String(!m));T.querySelector('.lbl').textContent=m?'Épingler':'Réduire';T.title=(m?'Épingler la barre':'Réduire la barre')+' ( [ )';if(save)try{localStorage.setItem('twincode-side',m?'mini':'full')}catch(e){}};
+ let pref=null;try{pref=localStorage.getItem('twincode-side')}catch(e){}
+ set(pref?pref==='mini':innerWidth<1024,false);
+ let tIn,tOut;const peek=on=>{clearTimeout(tIn);clearTimeout(tOut);if(!mini())return;if(on)tIn=setTimeout(()=>A.classList.add('peek'),110);else tOut=setTimeout(()=>A.classList.remove('peek'),220)};
+ A.addEventListener('mouseenter',()=>peek(true));A.addEventListener('mouseleave',()=>peek(false));
+ A.addEventListener('focusin',()=>{if(mini())A.classList.add('peek')});A.addEventListener('focusout',e=>{if(!A.contains(e.relatedTarget))A.classList.remove('peek')});
+ T.addEventListener('click',()=>set(!mini(),true));
+ A.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{if(mini())setTimeout(()=>A.classList.remove('peek'),180)}));
+ document.addEventListener('keydown',e=>{if(e.key!=='['||e.metaKey||e.ctrlKey||e.altKey||(e.target.matches&&e.target.matches('input,select,textarea')))return;e.preventDefault();set(!mini(),true)});
+})();
+
 document.addEventListener('keydown',e=>{if((e.target.matches&&e.target.matches('input,select,textarea'))||e.metaKey||e.ctrlKey||e.altKey)return;const n=+e.key;if(n>=1&&n<=9)show(views[n-1]);if(e.key==='/'){e.preventDefault();show('recherche')}});
 // --- circuits
 D.circuits.forEach(c=>{const o=el('option',null,c);o.value=c;$('circ').append(o)});
