@@ -120,3 +120,9 @@ function syncHash(){const v=views.find(x=>$('v-'+x).classList.contains('on'));co
 const _setTitle=setTitle;setTitle=function(){_setTitle();syncHash()};
 const hashIn=()=>{const m=location.hash.slice(1).split('/');if(m[1]&&PVIEWS.includes(m[0])){const p=decodeURIComponent(m[1]);if(ALLP.includes(p)&&p!==PA.get())PA.set(p)}if(views.includes(m[0])&&!$('v-'+m[0]).classList.contains('on'))show(m[0],true)};
 addEventListener('popstate',hashIn);hashIn();setTitle();
+
+// --- Suivi : un nom de projet ouvre son rapport (et en fait le projet actif)
+const rowProject=r=>{const n=r.querySelector('.pn');if(!n)return null;const t=n.textContent.trim();return ALLP.includes(t)&&AR[t]?t:null};
+['click','keydown'].forEach(ev=>$('suivi').addEventListener(ev,e=>{if(ev==='keydown'&&e.key!=='Enter')return;const r=e.target.closest('.prow');if(!r||e.target.closest('button,a'))return;const p=rowProject(r);if(!p)return;e.stopPropagation();e.preventDefault();openOn('rapport',p)},true));
+new MutationObserver(()=>{document.querySelectorAll('#suivi .prow').forEach(r=>{const p=rowProject(r);if(p&&!r.title)r.title='Ouvrir le rapport de '+p})}).observe($('suivi'),{childList:true,subtree:true});
+document.querySelectorAll('#suivi .prow').forEach(r=>{const p=rowProject(r);if(p&&!r.title)r.title='Ouvrir le rapport de '+p});
