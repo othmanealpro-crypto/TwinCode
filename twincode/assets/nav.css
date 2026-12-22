@@ -32,3 +32,13 @@ nav button[aria-current=page]::before{transform:scaleY(1)}
 .ar-stack small,.ar-col h4,.ar-dg b,.lg-cat,.slot b{text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-weight:600}
 #pall li.pal-empty{color:var(--mute);cursor:default}
 #pall small{font-family:ui-sans-serif,-apple-system,system-ui,sans-serif;font-size:12px}
+.toast-undo{all:unset;cursor:pointer;margin-left:10px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.toast-undo:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:2px}
+.keyshelp{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(0,0,0,.45)}
+.kh-box{background:var(--card);color:var(--ink);border:1px solid var(--glass-b,var(--line));border-radius:10px;padding:20px 24px;min-width:340px;max-width:92vw;box-shadow:0 24px 60px -20px rgba(0,0,0,.6)}
+.kh-box h2{margin:0 0 12px;font:600 16px/1.2 ui-sans-serif,-apple-system,system-ui,sans-serif}
+.kh-box dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:0 0 16px;font:14px/1.4 ui-sans-serif,-apple-system,system-ui,sans-serif}
+.kh-box dt{font:12px/1.6 ui-monospace,Menlo,monospace;padding:0 6px;border:1px solid var(--glass-b,var(--line));border-radius:4px;justify-self:start}
+.kh-box dd{margin:0;color:var(--mute)}
+.imp,.ar-item,.res{scroll-margin-top:64px}
+.lg-toast.on{pointer-events:auto;z-index:150}
