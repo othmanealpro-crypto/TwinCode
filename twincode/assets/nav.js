@@ -10,7 +10,7 @@ function paSync(){const p=PA.get();
  if(p&&AR[p]&&arSel!==p){arSel=p;arNode=null;arGroup='';arMore={};arTab='apercu';arQ='';arTSel=null;arTQ='';arRQ='';arEQ='';arEL='';arZoom=1;rapport()}
  document.querySelectorAll('.pcard[data-name],.prj[data-name]').forEach(k=>k.classList.toggle('pa',k.dataset.name===p))}
 $('circ').addEventListener('change',()=>PA.set($('circ').value));
-$('ip').addEventListener('change',()=>{PA.set($('ip').value);imps()});
+$('ip').addEventListener('change',()=>{impMax=150;PA.set($('ip').value);imps()});
 $('qp').addEventListener('change',()=>{PA.set($('qp').value);if($('q').value.trim().length<2)searchHome()});
 // le Rapport choisit son projet dans sa propre liste
 $('report').addEventListener('click',e=>{if(e.target.closest('.ar-item'))setTimeout(()=>PA.set(arSel||''),0)});
@@ -47,9 +47,10 @@ $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const q=$('q').value.t
 // --- Améliorations : rangées par projet, un seul bouton en avant (celui de la ligne survolée), clavier j/k
 const _imps=imps;imps=function(){_imps();const w=$('imp');const rows=[...w.querySelectorAll('.imp')];if(!rows.length){if($('ip').value||$('ik').value){const b=el('button','jump','Voir toutes les améliorations');b.addEventListener('click',()=>{$('ik').value='';PA.set('');$('ip').value='';imps()});w.append(el('p','meta','Aucune amélioration ouverte avec ces filtres.'),b)}return}
  {const pf=$('ip').value,kf=$('ik').value,sd=$('idone').checked;D.improvements.filter(c=>(!pf||c.project===pf)&&(!kf||c.kind===kf)&&(sd||!DONE.has(c.id))).slice(0,rows.length).forEach((c,i)=>{rows[i].dataset.id=c.id})}
- const intro=w.querySelector(':scope>p.meta');if(intro){const n=parseInt(intro.textContent)||rows.length;intro.textContent=n+' amélioration'+(n>1?'s':'')+'. Rien ne se lance sans ton clic : Claude Code s\'ouvre dans le projet et montre le diff avant tout commit. Touche ? pour les raccourcis clavier.'}
+ const intro=w.querySelector(':scope>p.meta');if(intro){const n=parseInt(intro.textContent)||rows.length;intro.textContent=n+' amélioration'+(n>1?'s':'')+(n>rows.length?' (les '+rows.length+' premières affichées)':'')+'. Rien ne se lance sans ton clic : Claude Code s\'ouvre dans le projet et montre le diff avant tout commit. Touche ? pour les raccourcis clavier.'}
  if(!$('ip').value){const pj=d=>((d.querySelector(':scope>.meta')||{}).textContent||'').split(' · ')[0];const order=[...new Set(rows.map(pj))];const by=p=>rows.filter(d=>pj(d)===p);order.forEach(p=>by(p).forEach(d=>w.append(d)));let last=null;[...w.querySelectorAll('.imp')].forEach(d=>{const p=pj(d);if(p!==last){const n=by(p).length;const h=el('h3','imp-g');const b=el('button','imp-gn',p);b.title='Voir seulement '+p;b.addEventListener('click',()=>{PA.set(p)});h.append(b,el('span','meta',n+' ligne'+(n>1?'s':'')+' affichée'+(n>1?'s':'')));h.append(jumpBtns(p,'jumps imp-j'));h.querySelectorAll('.jump').forEach(x=>{if(x.textContent.startsWith('Améliorations'))x.remove()});d.before(h);last=p}const m=d.querySelector(':scope>.meta');if(m&&m.textContent.startsWith(p+' · '))m.textContent=m.textContent.slice(p.length+3)})}
- rows.forEach(d=>{d.tabIndex=0})};
+ rows.forEach(d=>{d.tabIndex=0});
+ {const n=parseInt((intro||{}).textContent)||0;if(n>rows.length){const b=el('button','jump imp-more','Afficher les '+n+' améliorations');b.addEventListener('click',()=>{impMax=1e9;imps()});w.append(b)}}};
 $('imp').addEventListener('keydown',e=>{const d=e.target.closest&&e.target.closest('.imp');if(!d||e.target!==d||e.metaKey||e.ctrlKey||e.altKey)return;const rows=[...$('imp').querySelectorAll('.imp')];const i=rows.indexOf(d);
  const go=j=>{const r=rows[Math.max(0,Math.min(rows.length-1,j))];if(r){r.focus();r.scrollIntoView({block:'nearest'})}};
  const btn=t=>[...d.querySelectorAll('.acts button')].find(b=>b.textContent.startsWith(t));

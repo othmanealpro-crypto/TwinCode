@@ -8,6 +8,7 @@ Trois vues dans la même page :
 """
 from __future__ import annotations
 
+import html
 import json
 from pathlib import Path
 
@@ -62,7 +63,7 @@ html.pmini:not([data-theme=glass]) aside{background:var(--card)}
 __VERRE_CSS__</style></head><body>
 <div id="net" role="img" aria-label="Graphe des connexions entre méthodes"></div>
 <div id="pedge"></div><button id="popen" type="button" aria-controls="panel"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Réglages</button>
-<aside id="panel"><header><button class="ptog" id="ptog" type="button" aria-controls="panel" aria-expanded="true" title="Réduire le panneau ( ] )"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 17 5-5-5-5M6 17l5-5-5-5"/></svg></button><h1>TwinCode · __COUNT__ méthodes, __NPROJ__ projets</h1>
+<aside id="panel"><header><button class="ptog" id="ptog" type="button" aria-controls="panel" aria-expanded="true" title="Réduire le panneau ( ] )"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 17 5-5-5-5M6 17l5-5-5-5"/></svg></button><h1>__HEAD__</h1>
 <div class="tabs" role="group" aria-label="Vue">
 <button data-mode="overview">Entre projets</button><button data-mode="cross">Connexions inter-projets</button><button data-mode="circuit">Circuit d'un projet</button></div>
 <p id="hint"></p>
@@ -213,9 +214,17 @@ def render(ix: Index, include_refs=False, max_code=2500, mode="overview", projec
     data = {"nodes": nodes, "calls": calls, "sem": sem,
             "hasCommunities": any(n["g"] for n in nodes)}
     title = f"TwinCode · circuit de {project}" if project else "TwinCode · graphe de tes projets"
+    nm, npj = len(nodes), len({n["p"] for n in nodes})
+    if project:  # la page montre le projet et ses voisins : le dire, pour ne pas confondre avec le hub entier
+        own = sum(1 for n in nodes if n["p"] == project)
+        k, m = nm - own, npj - 1
+        pl = lambda n, w: f"{n} {w}{'s' if n > 1 else ''}"
+        head = f"{project} · {pl(own, 'méthode')}" + (f", {pl(k, 'voisine')} dans {pl(m, 'autre projet').replace('autre projets', 'autres projets')}" if m else "")
+    else:
+        head = f"TwinCode · {nm} méthodes, {npj} projets"
     js = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
     return (TEMPLATE.replace("__DATA__", js(data)).replace("__START__", js({"mode": mode, "project": project}))
-            .replace("__COUNT__", str(len(nodes))).replace("__NPROJ__", str(len({n["p"] for n in nodes})))
+            .replace("__HEAD__", html.escape(head))
             .replace("__TITLE__", title)
             .replace("__VERRE_CSS__", (Path(__file__).parent / "assets" / "verre.css").read_text())
             .replace("__VERRE_JS__", (Path(__file__).parent / "assets" / "verre.js").read_text())

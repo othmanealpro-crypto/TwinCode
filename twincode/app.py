@@ -368,10 +368,10 @@ stats();
 // --- améliorations : c'est toi qui lances
 const DONE=new Set(JSON.parse(localStorage.getItem('twincode-done')||'[]'));const saveDone=()=>localStorage.setItem('twincode-done',JSON.stringify([...DONE]));
 [...new Set(D.improvements.map(c=>c.project))].sort().forEach(p=>{const o=el('option',null,p);o.value=p;$('ip').append(o)});
-function imps(){const p=$('ip').value,k=$('ik').value,sd=$('idone').checked,w=$('imp');w.replaceChildren();
+let impMax=150;function imps(){const p=$('ip').value,k=$('ik').value,sd=$('idone').checked,w=$('imp');w.replaceChildren();
  const list=D.improvements.filter(c=>(!p||c.project===p)&&(!k||c.kind===k)&&(sd||!DONE.has(c.id)));
  w.append(el('p','meta',list.length+' améliorations possibles. Rien ne se lance tout seul : tu choisis, Claude Code s\'ouvre dans le projet et te montre le diff avant tout commit.'));
- list.slice(0,150).forEach(c=>{const d=el('div','imp'+(DONE.has(c.id)?' done':''));const h=el('div');h.append(el('span','kind',c.kind),el('b',null,c.title));
+ list.slice(0,impMax).forEach(c=>{const d=el('div','imp'+(DONE.has(c.id)?' done':''));const h=el('div');h.append(el('span','kind',c.kind),el('b',null,c.title));
   const acts=el('div','acts');const go=el('button','go','Lancer');go.title=api?'Ouvre Claude Code dans le dossier du projet':'Lance « twincode serve » pour activer ce bouton';go.disabled=!api;
   go.addEventListener('click',async()=>{go.disabled=true;go.textContent='Ouverture…';try{const r=await fetch('/api/improve',{method:'POST',headers:{'Content-Type':'application/json','X-TwinCode':'1'},body:JSON.stringify({id:c.id})});const j=await r.json();go.textContent=j.ok?'Ouvert dans le Terminal':'Échec';if(!j.ok)alert(j.error)}catch(e){go.textContent='Échec'}});
   const cp=el('button',null,'Copier la consigne');cp.addEventListener('click',async()=>{await navigator.clipboard.writeText(c.prompt);cp.textContent='Copiée'});
