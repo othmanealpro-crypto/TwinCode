@@ -87,3 +87,10 @@ nav button[aria-current=page]::before{transform:scaleY(1)}
  :root[data-theme=glass] aside .brand .lbl,:root[data-theme=glass] aside .brand small,aside nav kbd{display:none}
  :root[data-theme=glass] aside nav{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);scroll-padding-inline:16px}
 }
+.prj.prj-h{background:transparent;border-color:transparent;padding-top:0;padding-bottom:4px;color:var(--mute);font-size:12px}
+.prj-h button{all:unset;cursor:pointer;font:inherit;color:inherit}.prj-h button:hover,.prj-h button.on{color:var(--ink)}
+.prj-h button.on::after{content:' ↓';opacity:.7}.prj-h button[aria-sort=ascending]::after{content:' ↑'}
+.prj-h button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+@media (max-width:1000px){.prj.prj-h{display:none}}
+:root[data-theme] .prj.prj-h{background:none;box-shadow:none;border-color:transparent;backdrop-filter:none;white-space:nowrap}
+.prj-h .r{justify-self:end}

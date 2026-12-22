@@ -180,5 +180,13 @@ const _arOverview=arOverview;arOverview=function(body,a){_arOverview(body,a);con
 // --- Téléphone : l'onglet actif de la bande du haut reste visible
 const _show4=show;show=function(v,...r){const o=_show4(v,...r);if(matchMedia('(max-width:760px)').matches){const b=document.querySelector('aside nav button[data-v="'+v+'"]')||document.querySelector('aside nav button.on');b&&b.scrollIntoView({inline:'nearest',block:'nearest'})}return o};
 
+// --- Projets en liste : en-têtes de colonnes qui trient
+const _projets=projets;projets=function(){_projets();if(pjView!=='liste')return;const box=$('projets').querySelector('.plist');if(!box)return;
+ const h=el('div','prj prj-h');h.setAttribute('role','row');
+ [['name','Projet'],['last','Activité'],['methods','Méthodes'],[null,'Doc'],['health','Santé'],[null,'']].forEach(([k,t])=>{
+  if(!k){h.append(el('span',t==='Doc'?'r':null,t));return}const b=el('button',k==='methods'?'r':null,t);const on=pjSort===k;b.setAttribute('aria-sort',on?(k==='name'?'ascending':'descending'):'none');
+  b.title='Trier par '+t.toLowerCase();if(on)b.className='on';b.addEventListener('click',()=>{pjSort=k;projets()});h.append(b)});
+ box.before(h);const fit=()=>{const a=box.querySelector('.pact');if(a)h.lastChild.style.width=a.offsetWidth+'px'};requestAnimationFrame(fit);addEventListener('resize',fit,{once:true})};
+
 // --- Démarrage : l'adresse (#vue/projet) est lue en dernier, une fois tous les ajouts en place
 hashIn();setTitle();
