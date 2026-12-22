@@ -100,3 +100,4 @@ nav button[aria-current=page]::before{transform:scaleY(1)}
 :root[data-theme] #imp .imp:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 #imp h3.imp-g{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:0}
 #imp h3.imp-g:not(:first-child){margin-top:28px}
+.chart text{font:10.5px ui-sans-serif,-apple-system,system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
