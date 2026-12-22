@@ -464,7 +464,7 @@ __VERRE_JS__
 lego();
 // --- démarrage
 fetch('/api/ping').then(r=>{if(r.ok){api=true;$('mode').textContent='Serveur local · recherche neuronale ('+(D.meta.embedder.model||D.meta.embedder.backend)+')'}}).catch(()=>{}).finally(()=>{if(!api)$('mode').textContent='Fichier statique · recherche par mots';imps();suivi()});
-if(location.hash==='#boutons'||location.hash==='#atelier'){show('styles');lego(true)}else{const v0=views.includes(location.hash.slice(1))?location.hash.slice(1):'suivi';history.replaceState(null,'','#'+v0);show(v0,true)}
+if(location.hash==='#boutons'||location.hash==='#atelier'){show('styles');lego(true)}else{const h0=location.hash.slice(1).split('/')[0],v0=views.includes(h0)?h0:'suivi';history.replaceState(null,'','#'+v0);show(v0,true)}
 </script></body></html>"""
 
 

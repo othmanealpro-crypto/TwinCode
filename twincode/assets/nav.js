@@ -7,7 +7,6 @@ const hasOpt=(s,v)=>!!s&&[...s.options].some(o=>o.value===v);
 function paSync(){const p=PA.get();
  if(p&&hasOpt($('circ'),p)&&$('circ').value!==p){$('circ').value=p;if($('circframe').src)loadCircuit()}
  if(hasOpt($('ip'),p)&&$('ip').value!==p){$('ip').value=p;imps()}
- if(hasOpt($('qp'),p)&&$('qp').value!==p){$('qp').value=p;if($('q').value.trim().length>=2)search();else searchHome()}
  if(p&&AR[p]&&arSel!==p){arSel=p;arNode=null;arGroup='';arMore={};arTab='apercu';arQ='';arTSel=null;arTQ='';arRQ='';arEQ='';arEL='';arZoom=1;rapport()}
  document.querySelectorAll('.pcard[data-name],.prj[data-name]').forEach(k=>k.classList.toggle('pa',k.dataset.name===p))}
 $('circ').addEventListener('change',()=>PA.set($('circ').value));
@@ -40,9 +39,9 @@ function searchHome(){const r=$('results');r.replaceChildren();const w=el('div',
  row('Tes dernières recherches',recent(),ask);
  row('Exemples',['connexion utilisateur','hacher un mot de passe','envoyer un email','lire un fichier pdf','appel à la base de données','gestion des erreurs'],ask);
  const P=(D.cards||[]).filter(c=>c.last).sort((a,b)=>b.last.localeCompare(a.last)).slice(0,6).map(c=>c.name);
- row('Chercher dans un projet récent',P,p=>{PA.set(p);$('q').focus()});
+ row('Chercher dans un projet récent',P,p=>{$('qp').value=p;PA.set(p);$('q').focus()});
  w.append(el('p','meta','Décris ce que fait le code, en français ou en anglais. Touche / pour revenir ici, ⌘K pour tout chercher.'));r.append(w)}
-const _search=search;search=async function(){const q=$('q').value.trim();if(q.length<2){searchHome();return}await _search();clearTimeout(search.t);search.t=setTimeout(()=>{if($('q').value.trim()===q&&$('results').querySelector('.res'))remember(q)},1500)};
+const _search=search;search=async function(){const q=$('q').value.trim();if(q.length<2){searchHome();return}await _search();if($('qp').value&&!$('results').querySelector('.res')){const b=el('button','jump','Chercher dans tous les projets');b.addEventListener('click',()=>{$('qp').value='';search()});$('results').append(b)}clearTimeout(search.t);search.t=setTimeout(()=>{if($('q').value.trim()===q&&$('results').querySelector('.res'))remember(q)},1500)};
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const q=$('q').value.trim();if(q.length>=2)remember(q)}});
 
 // --- Améliorations : rangées par projet, un seul bouton en avant (celui de la ligne survolée), clavier j/k
@@ -62,6 +61,9 @@ $('imp').addEventListener('keydown',e=>{const d=e.target.closest&&e.target.close
 ['ik','idone'].forEach(id=>$(id).addEventListener('change',()=>imps()));
 // marque le projet actif dans la liste des projets, à chaque rendu
 new MutationObserver(()=>{const p=PA.get();document.querySelectorAll('#projets [data-name]').forEach(k=>k.classList.toggle('pa',k.dataset.name===p))}).observe($('projets'),{childList:true,subtree:true});
+// j / k dès l'arrivée sur l'onglet, sans avoir à cliquer une ligne
+document.addEventListener('keydown',e=>{if(!$('v-ameliorations').classList.contains('on')||e.metaKey||e.ctrlKey||e.altKey)return;if(e.target.matches&&e.target.matches('input,select,textarea,button,.imp'))return;
+ if(e.key==='j'||e.key==='k'||e.key==='ArrowDown'){const r=$('imp').querySelector('.imp');if(r){e.preventDefault();r.focus();r.scrollIntoView({block:'nearest'})}}});
 // --- état initial
 imps();paSync();if(!$('q').value.trim())searchHome();
 
@@ -74,3 +76,38 @@ const _show=show;show=function(v,nav){_show(v,nav);setTitle()};
 const _paSync=paSync;paSync=function(){_paSync();setTitle()};
 $('q').addEventListener('input',()=>{clearTimeout(setTitle.t);setTitle.t=setTimeout(setTitle,400)});
 setTitle();
+
+// --- palette ⌘K : projets récents et actions directes ; « @ » pour les projets, « > » pour les actions
+const PR_KEY='twincode-projets-recents';const recentP=()=>{try{return JSON.parse(localStorage.getItem(PR_KEY)||'[]')}catch(e){return []}};
+const _paSet=PA.set;PA.set=function(p){if(p){const r=[p,...recentP().filter(x=>x!==p)].slice(0,6);try{localStorage.setItem(PR_KEY,JSON.stringify(r))}catch(e){}}_paSet(p)};
+const ALLP=[...new Set([...(D.cards||[]).map(c=>c.name),...Object.keys(AR),...D.circuits])].sort((a,b)=>a.localeCompare(b));
+function projItems(p,all){const n=D.improvements.filter(c=>c.project===p&&!DONE.has(c.id)).length;const it=[];
+ if(AR[p])it.push({t:p,s:'Ouvrir le rapport',go:()=>openOn('rapport',p)});
+ if(all&&D.circuits.includes(p))it.push({t:p,s:'Ouvrir le circuit',go:()=>openOn('circuits',p)});
+ if(all&&n)it.push({t:p,s:n+' amélioration'+(n>1?'s':''),go:()=>openOn('ameliorations',p)});
+ if(!it.length)it.push({t:p,s:'Chercher dans ce projet',go:()=>{PA.set(p);show('recherche')}});return it}
+function actionItems(){const R=document.documentElement;return [
+ {t:'Changer de thème',s:'action',go:()=>$('theme').click()},
+ {t:R.classList.contains('side-mini')?'Épingler la barre latérale':'Réduire la barre latérale',s:'action  [',go:()=>$('sidetog').click()},
+ {t:'Tous les projets',s:'action : retirer le projet actif',go:()=>PA.set('')},
+ ...views.map(v=>({t:VTITLE[v],s:'aller à la vue  '+(views.indexOf(v)+1),go:()=>show(v)}))]}
+palRender=function(){const raw=palq.value.trim(),mode=raw[0]==='@'?'p':raw[0]==='>'?'a':'',q=(mode?raw.slice(1):raw).trim().toLowerCase();let res=[];
+ const P=ALLP.filter(p=>!q||p.toLowerCase().includes(q));
+ if(!q&&!mode){const pa=PA.get();if(pa)res.push(...projItems(pa,true).map(x=>({...x,s:'projet actif · '+x.s})));
+  recentP().filter(p=>p!==pa&&ALLP.includes(p)).slice(0,4).forEach(p=>res.push({...projItems(p,false)[0],s:'récent · '+projItems(p,false)[0].s}));
+  res.push(...actionItems())}
+ else if(mode==='p')P.slice(0,6).forEach(p=>res.push(...projItems(p,true)));
+ else if(mode==='a')res=actionItems().filter(x=>x.t.toLowerCase().includes(q));
+ else{P.slice(0,3).forEach(p=>res.push(...projItems(p,true)));res.push(...actionItems().filter(x=>x.t.toLowerCase().includes(q)));
+  if(q.length>=2)res=res.concat(lexical(q,'').slice(0,6).map(({s})=>({t:s.n,s:s.p+' · '+s.f+':'+s.l,go:()=>{show('recherche');$('q').value=raw;search()}})),[{t:'Recherche complète : « '+raw+' »',s:'Entrée',go:()=>{show('recherche');$('q').value=raw;search()}}])}
+ palItems=res.slice(0,14);palSel=0;pall.replaceChildren(...palItems.map((x,i)=>{const li=el('li');li.setAttribute('role','option');li.setAttribute('aria-selected',i===palSel);li.append(el('span',null,x.t),el('small',null,x.s));li.addEventListener('click',()=>{closePal();x.go()});return li}));
+ if(!palItems.length)pall.append(el('li','pal-empty','Rien ne correspond. « @ » pour les projets, « > » pour les actions.'))};
+palq.addEventListener('input',()=>palRender());
+palq.placeholder='Projet, vue, méthode…  « @ » projets, « > » actions';
+
+// --- adresse : #vue/projet, pour revenir au même endroit et partager un lien
+const PVIEWS=['rapport','circuits','ameliorations'];
+function syncHash(){const v=views.find(x=>$('v-'+x).classList.contains('on'));const p=PA.get();if(!v)return;const h='#'+v+(p&&PVIEWS.includes(v)?'/'+encodeURIComponent(p):'');if(location.hash!==h)history.replaceState(null,'',h)}
+const _setTitle=setTitle;setTitle=function(){_setTitle();syncHash()};
+const hashIn=()=>{const m=location.hash.slice(1).split('/');if(m[1]&&PVIEWS.includes(m[0])){const p=decodeURIComponent(m[1]);if(ALLP.includes(p)&&p!==PA.get())PA.set(p)}if(views.includes(m[0])&&!$('v-'+m[0]).classList.contains('on'))show(m[0],true)};
+addEventListener('popstate',hashIn);hashIn();setTitle();
