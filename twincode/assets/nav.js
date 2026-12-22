@@ -211,7 +211,7 @@ const _rapport=rapport;rapport=function(){_rapport();if(arSel!==null)return;cons
 function stepProj(d){const v=views.find(x=>$('v-'+x).classList.contains('on'));let L,cur;
  if(v==='rapport'){L=arProjects().map(a=>a.name);cur=arSel}
  else if(v==='circuits'){L=[...$('circ').options].map(o=>o.value).filter(Boolean);cur=$('circ').value}else return false;
- if(!L.length)return false;const i=L.indexOf(cur);const j=(i<0?0:i+d+L.length)%L.length,p=L[j];openOn(v,p);toast((j+1)+'/'+L.length+' · '+p);return true}
+ if(!L.length)return false;const i=L.indexOf(cur);const j=(i<0?0:i+d+L.length)%L.length,p=L[j];openOn(v,p);toast(p+' · '+(v==='rapport'?'rapport ':'circuit ')+(j+1)+' sur '+L.length);return true}
 document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||(e.target.matches&&e.target.matches('input,select,textarea')))return;if((e.key==='n'||e.key==='p')&&stepProj(e.key==='n'?1:-1))e.preventDefault()});
 KEYS.splice(KEYS.findIndex(k=>k[0]==='Échap'),0,['n / p','projet suivant, précédent (Rapport, Circuits)']);
 
