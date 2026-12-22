@@ -114,7 +114,7 @@ def candidates(ix: Index, long_lines=50, dup_thr=None, limit=300) -> list[dict]:
         out.append({"id": f"{kind}:{s['id']}", "kind": kind, "project": project, "file": s["file"],
                     "line": s["start"], "title": title, "detail": detail, "score": round(score, 3),
                     "prompt": prompt + "\n\nFais le plus petit changement qui règle le problème, sans changer "
-                    "le comportement. Travaille sur une branche `nexus/<sujet-court>`, lance les tests ou la "
+                    "le comportement. Travaille sur une branche `twincode/<sujet-court>`, lance les tests ou la "
                     "compilation s'il y en a, montre-moi le diff et attends mon accord avant tout commit ou push."})
 
     # projets miroirs à ignorer pour les jumeaux entre projets

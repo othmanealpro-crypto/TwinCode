@@ -26,16 +26,16 @@ twincode --home /tmp/demo serve
 
 | Fichier | Rôle |
 |---|---|
-| `nexus/cli.py` | Les commandes |
-| `nexus/config.py` | Lecture de `twincode.toml` et `references.toml` |
-| `nexus/extract.py` | Découpage en méthodes et classes |
-| `nexus/graphify_bridge.py` | Pont vers graphify |
-| `nexus/embed.py` | Embeddings : Ollama, fastembed, LSA |
-| `nexus/index.py` | Construction de l'index et des liens |
-| `nexus/architecture.py` | Analyse d'architecture (une fonction `_scan_<langage>` par langage) |
-| `nexus/report.py` | Rapport d'amélioration |
-| `nexus/viz.py`, `nexus/dashboard.py` | Graphe, circuits, tableau de bord |
-| `nexus/app.py`, `nexus/assets/` | Interface unique et serveur local |
+| `twincode/cli.py` | Les commandes |
+| `twincode/config.py` | Lecture de `twincode.toml` et `references.toml` |
+| `twincode/extract.py` | Découpage en méthodes et classes |
+| `twincode/graphify_bridge.py` | Pont vers graphify |
+| `twincode/embed.py` | Embeddings : Ollama, fastembed, LSA |
+| `twincode/index.py` | Construction de l'index et des liens |
+| `twincode/architecture.py` | Analyse d'architecture (une fonction `_scan_<langage>` par langage) |
+| `twincode/report.py` | Rapport d'amélioration |
+| `twincode/viz.py`, `twincode/dashboard.py` | Graphe, circuits, tableau de bord |
+| `twincode/app.py`, `twincode/assets/` | Interface unique et serveur local |
 | `styles/` | Fiches de styles, briques et boutons de l'atelier |
 | `skill/twincode/SKILL.md` | Le skill Claude Code |
 

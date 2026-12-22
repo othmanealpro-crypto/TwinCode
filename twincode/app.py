@@ -99,7 +99,7 @@ def collect(root: Path, ix: Index) -> dict:
 
 
 TEMPLATE = r"""<!DOCTYPE html>
-<html lang="fr" data-theme="glass"><head><meta charset="utf-8"><title>TwinCode</title><script>try{document.documentElement.dataset.theme=localStorage.getItem("nexus-theme")||"glass"}catch(e){}</script>
+<html lang="fr" data-theme="glass"><head><meta charset="utf-8"><title>TwinCode</title><script>try{const L=localStorage,O="nex"+"us-";Object.keys(L).forEach(k=>{if(k.startsWith(O)){const n="twincode-"+k.slice(O.length);if(L.getItem(n)===null)L.setItem(n,L.getItem(k));L.removeItem(k)}});document.documentElement.dataset.theme=L.getItem("twincode-theme")||"glass"}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#f1eee6;--ink:#1c1b19;--card:#fbf9f4;--accent:#2f5d50;--line:#cfc8b8;--mute:#6f6a5e;--side:#e8e4d9;--series:#257de0;--series-h:#1b64be}
@@ -322,22 +322,22 @@ function stats(){const S=D.symbols,F=S.filter(s=>s.k!=='class');const by={};F.fo
  ch.append(hbar('Taille des fonctions','Nombre de méthodes par tranche de longueur',bins.map(([l,a,b])=>[l,F.filter(s=>s.ln>=a&&s.ln<=b).length])));}
 stats();
 // --- améliorations : c'est toi qui lances
-const DONE=new Set(JSON.parse(localStorage.getItem('nexus-done')||'[]'));const saveDone=()=>localStorage.setItem('nexus-done',JSON.stringify([...DONE]));
+const DONE=new Set(JSON.parse(localStorage.getItem('twincode-done')||'[]'));const saveDone=()=>localStorage.setItem('twincode-done',JSON.stringify([...DONE]));
 [...new Set(D.improvements.map(c=>c.project))].sort().forEach(p=>{const o=el('option',null,p);o.value=p;$('ip').append(o)});
 function imps(){const p=$('ip').value,k=$('ik').value,sd=$('idone').checked,w=$('imp');w.replaceChildren();
  const list=D.improvements.filter(c=>(!p||c.project===p)&&(!k||c.kind===k)&&(sd||!DONE.has(c.id)));
  w.append(el('p','meta',list.length+' améliorations possibles. Rien ne se lance tout seul : tu choisis, Claude Code s\'ouvre dans le projet et te montre le diff avant tout commit.'));
  list.slice(0,150).forEach(c=>{const d=el('div','imp'+(DONE.has(c.id)?' done':''));const h=el('div');h.append(el('span','kind',c.kind),el('b',null,c.title));
   const acts=el('div','acts');const go=el('button','go','Lancer');go.title=api?'Ouvre Claude Code dans le dossier du projet':'Lance « twincode serve » pour activer ce bouton';go.disabled=!api;
-  go.addEventListener('click',async()=>{go.disabled=true;go.textContent='Ouverture…';try{const r=await fetch('/api/improve',{method:'POST',headers:{'Content-Type':'application/json','X-Nexus':'1'},body:JSON.stringify({id:c.id})});const j=await r.json();go.textContent=j.ok?'Ouvert dans le Terminal':'Échec';if(!j.ok)alert(j.error)}catch(e){go.textContent='Échec'}});
+  go.addEventListener('click',async()=>{go.disabled=true;go.textContent='Ouverture…';try{const r=await fetch('/api/improve',{method:'POST',headers:{'Content-Type':'application/json','X-TwinCode':'1'},body:JSON.stringify({id:c.id})});const j=await r.json();go.textContent=j.ok?'Ouvert dans le Terminal':'Échec';if(!j.ok)alert(j.error)}catch(e){go.textContent='Échec'}});
   const cp=el('button',null,'Copier la consigne');cp.addEventListener('click',async()=>{await navigator.clipboard.writeText(c.prompt);cp.textContent='Copiée'});
   const dn=el('button',null,DONE.has(c.id)?'Rouvrir':'Fait');dn.addEventListener('click',()=>{DONE.has(c.id)?DONE.delete(c.id):DONE.add(c.id);saveDone();imps()});
   acts.append(go,cp,dn);d.append(h,acts,el('div','meta',c.project+' · '+c.file+':'+c.line+' · '+c.detail));w.append(d)})}
 ['ip','ik','idone'].forEach(id=>$(id).addEventListener('change',imps));
 $('ianalyse').addEventListener('click',async()=>{if(!api){alert('Lance « twincode serve » pour relancer l\'analyse depuis ici, ou « twincode report » dans un terminal.');return}const b=$('ianalyse');b.textContent='Analyse…';
- try{const r=await fetch('/api/analyse',{method:'POST',headers:{'X-Nexus':'1'}});const j=await r.json();if(j.ok){location.hash='ameliorations';location.reload()}else b.textContent='Échec'}catch(e){b.textContent='Échec'}});
+ try{const r=await fetch('/api/analyse',{method:'POST',headers:{'X-TwinCode':'1'}});const j=await r.json();if(j.ok){location.hash='ameliorations';location.reload()}else b.textContent='Échec'}catch(e){b.textContent='Échec'}});
 // --- thème
-const tb=$('theme');function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('nexus-theme',t)}catch(e){}tb.textContent='Thème : '+(t==='glass'?'verre':'archive');document.querySelectorAll('main iframe').forEach(f=>{if(f.src)f.src=f.src.replace(/\?theme=\w+|$/,'?theme='+t)})}
+const tb=$('theme');function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('twincode-theme',t)}catch(e){}tb.textContent='Thème : '+(t==='glass'?'verre':'archive');document.querySelectorAll('main iframe').forEach(f=>{if(f.src)f.src=f.src.replace(/\?theme=\w+|$/,'?theme='+t)})}
 tb.addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='glass'?'archive':'glass'));setTheme(document.documentElement.dataset.theme||'glass');
 // --- suivi
 const LANGC={python:"#3572A5",java:"#b07219",dart:"#00B4AB",javascript:"#d4a72c",typescript:"#3178c6",kotlin:"#A97BFF"};
@@ -347,9 +347,9 @@ function suivi(){const w=$('suivi');w.replaceChildren();const C=D.cards,F=D.symb
  const todoL=D.improvements.filter(c=>!DONE.has(c.id)),done=D.improvements.length-todoL.length;
  const W=C.reduce((a,c)=>a+c.methods,0)||1,hub=Math.round(C.reduce((a,c)=>a+health(c)*c.methods,0)/W);
  const now={t:Date.now(),projects:C.length,methods:F.length,todo:todoL.length,done,health:hub};
- let prev=null;try{prev=JSON.parse(localStorage.getItem('nexus-snap'))}catch(e){}
+ let prev=null;try{prev=JSON.parse(localStorage.getItem('twincode-snap'))}catch(e){}
  // l'instantané de référence n'avance que toutes les 6 h, pour que « depuis ta dernière visite » reste parlant
- try{if(!prev||now.t-prev.t>6*36e5)localStorage.setItem('nexus-snap',JSON.stringify(now))}catch(e){}
+ try{if(!prev||now.t-prev.t>6*36e5)localStorage.setItem('twincode-snap',JSON.stringify(now))}catch(e){}
  const delta=(k,good)=>{if(!prev||prev[k]===undefined)return null;const d=now[k]-prev[k];if(!d)return {t:'stable',c:''};return {t:(d>0?'+':'')+fmt(d),c:(d>0)===good?'up':'down'}};
  const head=el('div','hello');const l=el('div');l.append(el('h1',null,hr<5?'Bonne nuit':hr<12?'Bonjour':hr<18?'Bon après-midi':'Bonsoir'),el('p',null,new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+(prev?' · dernière visite '+agoT(prev.t):' · première visite')));
  const qa=el('div','qa');[['Rechercher','⌘K',()=>openPal()],['Améliorations','7',()=>show('ameliorations')],['Projets','3',()=>show('projets')]].forEach(([t,k,f])=>{const b=el('button');b.append(document.createTextNode(t),el('kbd',null,k));b.addEventListener('click',f);qa.append(b)});
@@ -389,7 +389,7 @@ function suivi(){const w=$('suivi');w.replaceChildren();const C=D.cards,F=D.symb
  const nx=el('div','panel span6');nx.append(el('h2',null,'Prochaines actions'),el('p','sub','Les pistes les plus utiles. Rien ne part sans ton clic.'));
  todoL.slice(0,6).forEach(c=>{const r=el('div','next');const t=el('div');t.append(el('div','pn',c.title),el('div','pm',c.project+' · '+c.detail));const bx=el('div','pact');bx.style.margin='0';bx.style.flexWrap='nowrap';
   const cp=el('button',null,'Copier');cp.title='Copier la consigne pour Claude';cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(c.prompt);cp.textContent='Copiée'}catch(e){cp.textContent='Échec'}});
-  const b=el('button','go','Lancer');b.disabled=!api;b.title=api?'Ouvre Claude Code dans le projet':'Lance « twincode serve » pour activer';b.addEventListener('click',async()=>{b.disabled=true;b.textContent='Ouverture…';const r2=await fetch('/api/improve',{method:'POST',headers:{'Content-Type':'application/json','X-Nexus':'1'},body:JSON.stringify({id:c.id})}).then(x=>x.json()).catch(()=>({ok:false}));b.textContent=r2.ok?'Ouvert':'Échec'});
+  const b=el('button','go','Lancer');b.disabled=!api;b.title=api?'Ouvre Claude Code dans le projet':'Lance « twincode serve » pour activer';b.addEventListener('click',async()=>{b.disabled=true;b.textContent='Ouverture…';const r2=await fetch('/api/improve',{method:'POST',headers:{'Content-Type':'application/json','X-TwinCode':'1'},body:JSON.stringify({id:c.id})}).then(x=>x.json()).catch(()=>({ok:false}));b.textContent=r2.ok?'Ouvert':'Échec'});
   bx.append(cp,b);r.append(t,bx);nx.append(r)});if(!todoL.length)nx.append(el('p','pm','Tout est fait. Relance l\'analyse dans Améliorations pour en trouver d\'autres.'));g.append(nx);
  // langages
  const la=el('div','panel span6');la.append(el('h2',null,'Langages'),el('p','sub','Part des fichiers indexés, tous projets confondus'));const lt={};C.forEach(c=>Object.entries(c.languages).forEach(([k,n])=>lt[k]=(lt[k]||0)+n));const LT=Object.entries(lt).sort((a,b)=>b[1]-a[1]),ltot=LT.reduce((a,x)=>a+x[1],0)||1;
@@ -497,7 +497,7 @@ class _Handler(SimpleHTTPRequestHandler):
         if route not in ("/api/improve", "/api/analyse"):
             return self._json({"ok": False, "error": "inconnu"}, 404)
         # En-tête personnalisé : un autre site ne peut pas l'envoyer sans pré-vérification CORS, que ce serveur refuse.
-        if self.headers.get("X-Nexus") != "1":
+        if self.headers.get("X-TwinCode") != "1":
             return self._json({"ok": False, "error": "requête refusée"}, 403)
         if route == "/api/analyse":  # relance l'analyse sur l'index actuel (pas de réindexation)
             from .report import build_report, candidates

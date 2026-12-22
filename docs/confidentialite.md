@@ -34,7 +34,7 @@ Ces fichiers contiennent des extraits de ton code. Ne les publie pas, ne les com
 
 ## Ce qui est écrit hors du hub
 
-- `install.sh` : le lien `~/.claude/skills/twincode`, les liens `twincode`, `nexus` (alias) et `graphify` dans
+- `install.sh` : le lien `~/.claude/skills/twincode`, les liens `twincode` et `graphify` dans
   `~/.local/bin`, et `TWINCODE_HOME` (et le `PATH` si besoin) dans ton `.zshrc` ou `.bashrc`.
 - graphify : un dossier `graphify-out/` dans les projets clonés dans `workspace/` (et dans tes
   dossiers locaux seulement si `graphify_in_local_folders = true`). graphify garde aussi son propre

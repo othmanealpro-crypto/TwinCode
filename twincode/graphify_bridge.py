@@ -4,7 +4,7 @@ graphify construit, par projet et sans LLM, un graphe de structure précis
 (appels, imports, héritage, sous-systèmes) grâce à tree-sitter. TwinCode s'en sert
 comme moteur de structure, puis ajoute par-dessus ses connexions sémantiques
 entre projets. Le résultat est exporté au format graphify dans
-`data/nexus-graph.json`, donc `graphify query/path/explain --graph data/nexus-graph.json`
+`data/twincode-graph.json`, donc `graphify query/path/explain --graph data/twincode-graph.json`
 parcourt aussi les « connexions neuronales » entre tes projets.
 """
 from __future__ import annotations
@@ -91,7 +91,7 @@ def communities(graph: dict, nodemap: dict[str, int]) -> dict[int, str]:
 def export(root: Path, graphs: dict[str, Path], symbols: list[dict],
            nodemaps: dict[str, dict[str, int]], semantic: list, log=print) -> Path | None:
     """Fusionne les graphes graphify et y injecte les connexions sémantiques de TwinCode."""
-    out = root / "data" / "nexus-graph.json"
+    out = root / "data" / "twincode-graph.json"
     if len(graphs) == 1:
         # merge-graphs demande au moins deux graphes : on préfixe nous-mêmes, au même format
         (proj, path), = graphs.items()
@@ -133,20 +133,20 @@ def export(root: Path, graphs: dict[str, Path], symbols: list[dict],
         if i in sym_to_node:
             return sym_to_node[i]
         s = symbols[i]
-        nid = f"{s['project']}::nexus:{s['file']}:{s['qualname']}@{s['start']}"
+        nid = f"{s['project']}::twincode:{s['file']}:{s['qualname']}@{s['start']}"
         g["nodes"].append({"id": nid, "label": s["qualname"] + ("()" if s["kind"] != "class" else ""),
                            "file_type": "code", "source_file": s["file"], "source_location": f"L{s['start']}",
-                           "repo": s["project"], "_origin": "nexus", "community_name": s.get("community", "")})
+                           "repo": s["project"], "_origin": "twincode", "community_name": s.get("community", "")})
         sym_to_node[i] = nid
         return nid
 
     added = 0
     for a, b, w in semantic:
         g["links"].append({"source": node_for(a), "target": node_for(b), "relation": "semantically_similar_to",
-                           "confidence": "INFERRED", "confidence_score": w, "weight": w, "_origin": "nexus",
+                           "confidence": "INFERRED", "confidence_score": w, "weight": w, "_origin": "twincode",
                            "cross_project": symbols[a]["project"] != symbols[b]["project"]})
         added += 1
-    g.setdefault("graph", {})["nexus"] = {"semantic_edges": added}
+    g.setdefault("graph", {})["twincode"] = {"semantic_edges": added}
     out.write_text(json.dumps(g, ensure_ascii=False))
     log(f"  graphe graphify + TwinCode : {len(g['nodes'])} nœuds, {len(g['links'])} liens -> {out.relative_to(root)}")
     return out

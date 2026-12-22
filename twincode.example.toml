@@ -1,4 +1,4 @@
-# Configuration de ton hub Nexus. Copie ce fichier en `twincode.toml` (install.sh le fait pour toi).
+# Configuration de ton hub TwinCode. Copie ce fichier en `twincode.toml` (install.sh le fait pour toi).
 # `twincode.toml` reste sur ta machine : il est ignoré par git.
 #
 # Liste des projets reliés par le hub.

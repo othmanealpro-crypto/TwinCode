@@ -1,4 +1,4 @@
-"""Lecture de `twincode.toml` (ou d'un ancien `nox.toml` / `nexus.toml`) : tes projets et les réglages."""
+"""Lecture de `twincode.toml` : tes projets et les réglages."""
 from __future__ import annotations
 
 import os
@@ -25,28 +25,22 @@ class Project:
         return f"https://github.com/{self.repo}.git"
 
 
-# Le nom actuel d'abord, puis les anciens noms (TwinCode, Project Nexus), lus tels quels.
-CONFIG_NAMES = ("twincode.toml", "nox.toml", "nexus.toml")
-ENV_HOMES = ("TWINCODE_HOME", "NOX_HOME", "NEXUS_HOME")
+CONFIG_NAME = "twincode.toml"
 
 
 def home() -> Path:
-    env = next((os.environ[v] for v in ENV_HOMES if os.environ.get(v)), None)
+    env = os.environ.get("TWINCODE_HOME")
     if env:
         return Path(env).expanduser().resolve()
     here = Path.cwd()
     for p in [here, *here.parents]:
-        if any((p / n).exists() for n in CONFIG_NAMES):
+        if (p / CONFIG_NAME).exists():
             return p
     return Path(__file__).resolve().parent.parent
 
 
 def config_file(root: Path) -> Path:
-    """`twincode.toml`, sinon un ancien `nox.toml` ou `nexus.toml` s'il existe (lu tel quel)."""
-    for n in CONFIG_NAMES:
-        if (root / n).exists():
-            return root / n
-    return root / CONFIG_NAMES[0]
+    return root / CONFIG_NAME
 
 
 def load(root: Path | None = None) -> tuple[dict, list[Project]]:

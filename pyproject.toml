@@ -16,20 +16,18 @@ fastembed = ["fastembed>=0.4"]
 Homepage = "https://github.com/othmanealpro-crypto/TwinCode"
 
 [project.scripts]
-twincode = "nexus.cli:main"
-nox = "nexus.cli:main"     # anciens noms, gardés comme alias
-nexus = "nexus.cli:main"
+twincode = "twincode.cli:main"
 
 [build-system]
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["nexus*"]
+include = ["twincode*"]
 
 [tool.setuptools.package-data]
-"nexus.assets" = ["*"]
-"nexus.vendor" = ["*"]
+"twincode.assets" = ["*"]
+"twincode.vendor" = ["*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

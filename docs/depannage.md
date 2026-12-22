@@ -4,11 +4,6 @@
 Ouvre un nouveau terminal après `install.sh`. Sinon, vérifie que `~/.local/bin` est dans ton
 `PATH` (`echo $PATH`) ou lance directement `~/twincode/.venv/bin/twincode`.
 
-### J'avais installé une ancienne version (`nexus` ou `nox`)
-Fais `git pull` puis relance `./install.sh` : il ajoute la commande `twincode`, garde `nexus` (et
-`nox` s'il était à toi), remplace l'ancien lien du skill par `twincode` et garde ton `nexus.toml`
-ou `nox.toml` tel quel. Ouvre ensuite un nouveau terminal.
-
 ### `TwinCode demande Python 3.11 ou plus récent`
 macOS : `brew install python@3.12`. Ubuntu : `sudo apt install python3.12 python3.12-venv`.
 Relance ensuite `./install.sh`.
@@ -40,7 +35,7 @@ quand sa version change. Pour l'en empêcher, ajoute `export GRAPHIFY_NO_AUTO_RE
 
 ### `graphify explain` ne trouve rien (« No node matching »)
 Donne le nom seul de la méthode ou de la classe : `graphify explain "OwnerController" --graph
-$TWINCODE_HOME/data/nexus-graph.json`. Les identifiants complets du graphe sont longs.
+$TWINCODE_HOME/data/twincode-graph.json`. Les identifiants complets du graphe sont longs.
 
 ### Le port 8765 est déjà pris
 `twincode serve --port 8800`.

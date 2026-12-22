@@ -1,4 +1,4 @@
-"""Ligne de commande `twincode` (alias : `nexus`). Lance `twincode -h` pour la liste des commandes."""
+"""Ligne de commande `twincode`. Lance `twincode -h` pour la liste des commandes."""
 from __future__ import annotations
 
 import argparse

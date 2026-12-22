@@ -16,12 +16,10 @@ aucun projet.
 TwinCode cherche son dossier dans cet ordre :
 
 1. l'option `--home <dossier>` de la commande ;
-2. la variable d'environnement `TWINCODE_HOME` (ajoutée à ton shell par `install.sh`), ou `NEXUS_HOME`
-   sur une ancienne installation ;
-3. le premier dossier parent qui contient un `twincode.toml` (ou un ancien `nexus.toml`) ;
+2. la variable d'environnement `TWINCODE_HOME` (ajoutée à ton shell par `install.sh`) ;
+3. le premier dossier parent qui contient un `twincode.toml` ;
 4. le dossier du code de TwinCode.
 
-Un ancien `nexus.toml` est lu tel quel tant qu'il n'y a pas de `twincode.toml` à côté.
 
 ## Les projets : `[[project]]`
 

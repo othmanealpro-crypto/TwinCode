@@ -7,10 +7,9 @@ description: Hub de connaissance local qui relie tous les projets de l'utilisate
 
 Le hub vit dans un clone local du dépôt TwinCode (dossier `~/twincode` par défaut). Son index (`data/`), ses rapports
 (`reports/`) et sa liste de projets (`twincode.toml`) restent sur la machine : ils sont ignorés par git
-et ne doivent jamais être commités ni poussés. Son dossier est `$TWINCODE_HOME`
-(`$NEXUS_HOME` sur une ancienne installation), sinon `~/twincode`. Toutes les commandes passent par
-la CLI `twincode` ; si elle est introuvable, `nexus` est le même programme sous son ancien nom
-(ou `python -m nexus` depuis ce dossier). Si le hub est introuvable, dis-le à l'utilisateur et propose :
+et ne doivent jamais être commités ni poussés. Son dossier est `$TWINCODE_HOME`,
+sinon `~/twincode`. Toutes les commandes passent par la CLI `twincode` (ou `python -m twincode`
+depuis ce dossier). Si le hub est introuvable, dis-le à l'utilisateur et propose :
 `git clone https://github.com/othmanealpro-crypto/TwinCode ~/twincode && cd ~/twincode && ./install.sh`.
 
 ## 1. Au début d'un travail dans un projet
@@ -35,9 +34,9 @@ la CLI `twincode` ; si elle est introuvable, `nexus` est le même programme sous
 ## 3. Comprendre la structure (graphify)
 
 Le hub exporte un graphe au format graphify, enrichi des connexions sémantiques :
-- `graphify explain "<NomDeMéthodeOuClasse>" --graph $TWINCODE_HOME/data/nexus-graph.json`
-- `graphify path "A" "B" --graph $TWINCODE_HOME/data/nexus-graph.json` : chemin entre deux méthodes, même dans deux projets différents.
-- `graphify query "<question>" --graph $TWINCODE_HOME/data/nexus-graph.json`
+- `graphify explain "<NomDeMéthodeOuClasse>" --graph $TWINCODE_HOME/data/twincode-graph.json`
+- `graphify path "A" "B" --graph $TWINCODE_HOME/data/twincode-graph.json` : chemin entre deux méthodes, même dans deux projets différents.
+- `graphify query "<question>" --graph $TWINCODE_HOME/data/twincode-graph.json`
 Donne le nom seul (`OwnerController`, `login`), pas `Projet::id` : les ids complets sont longs.
 Les liens `semantically_similar_to` (INFERRED) viennent de TwinCode ; les autres de graphify (EXTRACTED).
 

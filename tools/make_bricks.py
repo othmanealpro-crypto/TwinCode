@@ -6,7 +6,7 @@ Une brique porte :
   - vars  : jetons CSS (custom properties) appliqués à l'aperçu et copiés dans la consigne ;
   - attr  : réglage de l'aperçu (data-<catégorie>=<valeur>), interprété par la feuille de l'atelier ;
   - rule  : la règle en français que Claude devra suivre dans le projet ;
-  - src   : dépôt GitHub d'origine et sa licence (uniquement des licences libres), ou "nexus" si la brique est maison.
+  - src   : dépôt GitHub d'origine et sa licence (uniquement des licences libres), ou "twincode" si la brique est maison.
 Les couleurs reprises de palettes publiées sont citées telles quelles ; les valeurs « dérivées » sont signalées.
 
     python tools/make_bricks.py
@@ -36,7 +36,7 @@ CATS = [
 def pal(id, name, desc, repo, lic, bg, surface, ink, mute, line, accent, accent_ink, c, dark, derived=""):
     return {
         "id": id, "cat": "palette", "name": name, "desc": desc,
-        "src": {"repo": repo, "url": GH + repo if repo != "nexus" else "", "license": lic},
+        "src": {"repo": repo, "url": GH + repo if repo != "twincode" else "", "license": lic},
         "vars": {"--bg": bg, "--surface": surface, "--ink": ink, "--mute": mute, "--line": line,
                  "--accent": accent, "--accent-ink": accent_ink,
                  "--c1": c[0], "--c2": c[1], "--c3": c[2], "--c4": c[3]},
@@ -97,12 +97,12 @@ BRICKS = [
     pal("nes", "NES", "Couleurs 8 bits franches.", "nostalgic-css/NES.css", "MIT",
         "#FFFFFF", "#FFFFFF", "#212529", "#4A4F55", "#212529", "#209CEE", "#212529",
         ["#209CEE", "#92CC41", "#F7D51D", "#E76E55"], False),
-    pal("terre", "Terre cuite", "Ocres et vert sauge, chaleureux.", "nexus", "maison",
+    pal("terre", "Terre cuite", "Ocres et vert sauge, chaleureux.", "twincode", "maison",
         "#F3EEE6", "#FBF8F3", "#2B241D", "#76695B", "#DDD3C4", "#B5552B", "#FFFFFF",
         ["#B5552B", "#5F7D5B", "#C99A3B", "#4E6E8E"], False),
 
     # ---------- typo
-    {"id": "t-system", "cat": "typo", "name": "Système", "desc": "La police du système, rapide et familière.", "src": {"repo": "nexus", "license": "maison"},
+    {"id": "t-system", "cat": "typo", "name": "Système", "desc": "La police du système, rapide et familière.", "src": {"repo": "twincode", "license": "maison"},
      "vars": {"--font": "ui-sans-serif,-apple-system,system-ui,'Segoe UI',Roboto,sans-serif", "--font-head": "var(--font)", "--font-num": "var(--font)", "--head-w": "650", "--track": "-.01em"},
      "rule": "Police système partout. Titres en 650, chiffres en chiffres tabulaires (font-variant-numeric: tabular-nums)."},
     {"id": "t-inter", "cat": "typo", "name": "Inter", "desc": "La sans-serif des interfaces modernes.", "src": {"repo": "rsms/inter", "url": GH + "rsms/inter", "license": "OFL-1.1"},
@@ -114,10 +114,10 @@ BRICKS = [
     {"id": "t-geist", "cat": "typo", "name": "Geist", "desc": "Géométrique et technique, avec sa mono.", "src": {"repo": "vercel/geist-font", "url": GH + "vercel/geist-font", "license": "OFL-1.1"},
      "vars": {"--font": "'Geist',ui-sans-serif,system-ui,sans-serif", "--font-head": "'Geist',ui-sans-serif,system-ui,sans-serif", "--font-num": "'Geist Mono',ui-monospace,Menlo,monospace", "--head-w": "600", "--track": "-.02em"},
      "rule": "Geist pour le texte et les titres, Geist Mono pour les chiffres, identifiants et code."},
-    {"id": "t-editorial", "cat": "typo", "name": "Éditorial", "desc": "Titres à empattements, texte sans-serif.", "src": {"repo": "nexus", "license": "maison"},
+    {"id": "t-editorial", "cat": "typo", "name": "Éditorial", "desc": "Titres à empattements, texte sans-serif.", "src": {"repo": "twincode", "license": "maison"},
      "vars": {"--font": "ui-sans-serif,-apple-system,system-ui,sans-serif", "--font-head": "'Iowan Old Style','Charter',Georgia,ui-serif,serif", "--font-num": "var(--font)", "--head-w": "600", "--track": "-.01em"},
      "rule": "Titres en serif (Iowan Old Style / Charter / Georgia), texte courant en sans-serif système. Les grands chiffres peuvent aussi être en serif."},
-    {"id": "t-mono", "cat": "typo", "name": "Mono partout", "desc": "Tout en chasse fixe, esprit terminal.", "src": {"repo": "nexus", "license": "maison"},
+    {"id": "t-mono", "cat": "typo", "name": "Mono partout", "desc": "Tout en chasse fixe, esprit terminal.", "src": {"repo": "twincode", "license": "maison"},
      "vars": {"--font": "ui-monospace,'SF Mono','JetBrains Mono',Menlo,monospace", "--font-head": "var(--font)", "--font-num": "var(--font)", "--head-w": "700", "--track": "0"},
      "rule": "Une seule police à chasse fixe pour tout. Hiérarchie par la graisse et la casse, pas par la taille."},
     {"id": "t-pixel", "cat": "typo", "name": "Pixel", "desc": "Titres 8 bits, texte lisible à côté.", "src": {"repo": "nostalgic-css/NES.css", "url": GH + "nostalgic-css/NES.css", "license": "MIT (police Press Start 2P : OFL)"},
@@ -129,36 +129,36 @@ BRICKS = [
      "rule": "Barre latérale fixe de 220–260px à gauche avec les sections, contenu défilant à droite. Sous 900px, la barre devient un tiroir ouvert par un bouton."},
     {"id": "l-topnav", "cat": "layout", "name": "Menu en haut", "desc": "Barre horizontale, contenu centré.", "attr": "topnav", "src": {"repo": "tabler/tabler", "url": GH + "tabler/tabler", "license": "MIT"},
      "rule": "Barre de navigation horizontale en haut, contenu centré dans une largeur max de 1200–1280px."},
-    {"id": "l-bento", "cat": "layout", "name": "Grille bento", "desc": "Tuiles de tailles variées sur une grille.", "attr": "bento", "src": {"repo": "nexus", "license": "maison"},
+    {"id": "l-bento", "cat": "layout", "name": "Grille bento", "desc": "Tuiles de tailles variées sur une grille.", "attr": "bento", "src": {"repo": "twincode", "license": "maison"},
      "rule": "Grille de 12 colonnes ; tuiles de 3, 4, 6 ou 8 colonnes selon l'importance. La tuile clé est la plus grande, en haut à gauche."},
     {"id": "l-rail", "cat": "layout", "name": "Rail d'icônes", "desc": "Rail fin d'icônes + contenu large.", "attr": "rail", "src": {"repo": "shadcn-ui/ui", "url": GH + "shadcn-ui/ui", "license": "MIT"},
      "rule": "Rail vertical de 56–64px avec icônes et info-bulles, déplié en barre latérale au survol ou au clic (comme le sidebar repliable de shadcn/ui)."},
-    {"id": "l-split", "cat": "layout", "name": "Liste-détail", "desc": "Liste à gauche, détail à droite.", "attr": "split", "src": {"repo": "nexus", "license": "maison"},
+    {"id": "l-split", "cat": "layout", "name": "Liste-détail", "desc": "Liste à gauche, détail à droite.", "attr": "split", "src": {"repo": "twincode", "license": "maison"},
      "rule": "Deux volets : liste filtrable (320–380px) et détail de l'élément sélectionné. Sur mobile, le détail remplace la liste."},
 
     # ---------- forme
-    {"id": "f-carre", "cat": "forme", "name": "Carré", "desc": "0 px, net et technique.", "vars": {"--radius": "0px", "--radius-s": "0px"}, "src": {"repo": "nexus", "license": "maison"}, "rule": "Aucun coin arrondi."},
-    {"id": "f-doux", "cat": "forme", "name": "Doux", "desc": "6 px, discret.", "vars": {"--radius": "6px", "--radius-s": "4px"}, "src": {"repo": "nexus", "license": "maison"}, "rule": "Coins de 6px sur les blocs, 4px sur les petits éléments."},
-    {"id": "f-rond", "cat": "forme", "name": "Arrondi", "desc": "12 px, amical.", "vars": {"--radius": "12px", "--radius-s": "8px"}, "src": {"repo": "nexus", "license": "maison"}, "rule": "Coins de 12px sur les blocs, 8px sur les boutons et champs."},
-    {"id": "f-galet", "cat": "forme", "name": "Galet", "desc": "20 px, très doux, boutons en pilule.", "vars": {"--radius": "20px", "--radius-s": "999px"}, "src": {"repo": "nexus", "license": "maison"}, "rule": "Coins de 20px sur les blocs ; boutons, badges et champs en pilule."},
+    {"id": "f-carre", "cat": "forme", "name": "Carré", "desc": "0 px, net et technique.", "vars": {"--radius": "0px", "--radius-s": "0px"}, "src": {"repo": "twincode", "license": "maison"}, "rule": "Aucun coin arrondi."},
+    {"id": "f-doux", "cat": "forme", "name": "Doux", "desc": "6 px, discret.", "vars": {"--radius": "6px", "--radius-s": "4px"}, "src": {"repo": "twincode", "license": "maison"}, "rule": "Coins de 6px sur les blocs, 4px sur les petits éléments."},
+    {"id": "f-rond", "cat": "forme", "name": "Arrondi", "desc": "12 px, amical.", "vars": {"--radius": "12px", "--radius-s": "8px"}, "src": {"repo": "twincode", "license": "maison"}, "rule": "Coins de 12px sur les blocs, 8px sur les boutons et champs."},
+    {"id": "f-galet", "cat": "forme", "name": "Galet", "desc": "20 px, très doux, boutons en pilule.", "vars": {"--radius": "20px", "--radius-s": "999px"}, "src": {"repo": "twincode", "license": "maison"}, "rule": "Coins de 20px sur les blocs ; boutons, badges et champs en pilule."},
 
     # ---------- densité
-    {"id": "d-compact", "cat": "densite", "name": "Compacte", "desc": "Beaucoup d'infos à l'écran.", "vars": {"--gap": "8px", "--pad": "10px", "--fs": "13px"}, "src": {"repo": "nexus", "license": "maison"}, "rule": "Grille de 4px ; espaces de 8px entre blocs, 10px dedans ; texte 13px. Hauteur de ligne de tableau 32px."},
-    {"id": "d-normal", "cat": "densite", "name": "Normale", "desc": "L'équilibre par défaut.", "vars": {"--gap": "14px", "--pad": "16px", "--fs": "14px"}, "src": {"repo": "nexus", "license": "maison"}, "rule": "Grille de 4/8px ; espaces de 14–16px ; texte 14px. Hauteur de ligne de tableau 40px."},
-    {"id": "d-aere", "cat": "densite", "name": "Aérée", "desc": "Respiration, peu d'éléments.", "vars": {"--gap": "22px", "--pad": "24px", "--fs": "15px"}, "src": {"repo": "nexus", "license": "maison"}, "rule": "Grille de 8px ; espaces de 24px ; texte 15px ; une idée par bloc."},
+    {"id": "d-compact", "cat": "densite", "name": "Compacte", "desc": "Beaucoup d'infos à l'écran.", "vars": {"--gap": "8px", "--pad": "10px", "--fs": "13px"}, "src": {"repo": "twincode", "license": "maison"}, "rule": "Grille de 4px ; espaces de 8px entre blocs, 10px dedans ; texte 13px. Hauteur de ligne de tableau 32px."},
+    {"id": "d-normal", "cat": "densite", "name": "Normale", "desc": "L'équilibre par défaut.", "vars": {"--gap": "14px", "--pad": "16px", "--fs": "14px"}, "src": {"repo": "twincode", "license": "maison"}, "rule": "Grille de 4/8px ; espaces de 14–16px ; texte 14px. Hauteur de ligne de tableau 40px."},
+    {"id": "d-aere", "cat": "densite", "name": "Aérée", "desc": "Respiration, peu d'éléments.", "vars": {"--gap": "22px", "--pad": "24px", "--fs": "15px"}, "src": {"repo": "twincode", "license": "maison"}, "rule": "Grille de 8px ; espaces de 24px ; texte 15px ; une idée par bloc."},
 
     # ---------- cartes
-    {"id": "c-plat", "cat": "cartes", "name": "À plat", "desc": "Fond seul, sans bordure.", "attr": "flat", "src": {"repo": "nexus", "license": "maison"}, "rule": "Blocs distingués par la seule couleur de surface, sans bordure ni ombre."},
+    {"id": "c-plat", "cat": "cartes", "name": "À plat", "desc": "Fond seul, sans bordure.", "attr": "flat", "src": {"repo": "twincode", "license": "maison"}, "rule": "Blocs distingués par la seule couleur de surface, sans bordure ni ombre."},
     {"id": "c-borde", "cat": "cartes", "name": "Bordées", "desc": "Trait fin, aucune ombre.", "attr": "border", "src": {"repo": "primer/primitives", "url": GH + "primer/primitives", "license": "MIT"}, "rule": "Bordure 1px var(--line), pas d'ombre. L'élévation se fait par la bordure d'abord."},
     {"id": "c-eleve", "cat": "cartes", "name": "Élevées", "desc": "Ombre douce et diffuse.", "attr": "raised", "src": {"repo": "argyleink/open-props", "url": GH + "argyleink/open-props", "license": "MIT"},
      "rule": "Bordure 1px très légère + ombre douce en deux couches (proche de --shadow-2 d'Open Props) : 0 1px 2px rgb(0 0 0/.06), 0 6px 16px -6px rgb(0 0 0/.12)."},
-    {"id": "c-verre", "cat": "cartes", "name": "Verre", "desc": "Translucide et flouté.", "attr": "glass", "src": {"repo": "nexus", "license": "maison"},
+    {"id": "c-verre", "cat": "cartes", "name": "Verre", "desc": "Translucide et flouté.", "attr": "glass", "src": {"repo": "twincode", "license": "maison"},
      "rule": "Surface translucide (blanc ou noir à 55–65 %), backdrop-filter: blur(20px) saturate(160%), liseré clair de 1px. Fournir un repli opaque si backdrop-filter n'est pas supporté ou si prefers-reduced-transparency est actif."},
     {"id": "c-brutal", "cat": "cartes", "name": "Brutales", "desc": "Bordure noire et ombre décalée.", "attr": "brutal", "src": {"repo": "ekmas/neobrutalism-components", "url": GH + "ekmas/neobrutalism-components", "license": "MIT"},
      "rule": "Bordure 2px var(--ink) et ombre pleine décalée 4px 4px 0 var(--ink), sans flou. Au survol, l'élément se déplace de 2px vers l'ombre."},
     {"id": "c-biseau", "cat": "cartes", "name": "Biseau 98", "desc": "Relief gris façon Windows 98.", "attr": "bevel", "src": {"repo": "jdan/98.css", "url": GH + "jdan/98.css", "license": "MIT"},
      "rule": "Relief biseauté : bordures claires en haut/gauche et sombres en bas/droite (box-shadow inset), barre de titre en dégradé --accent."},
-    {"id": "c-creuse", "cat": "cartes", "name": "Creusées", "desc": "Légèrement enfoncées dans le fond.", "attr": "inset", "src": {"repo": "nexus", "license": "maison"}, "rule": "Fond un ton plus sombre que la page et ombre intérieure légère ; réservé aux zones de saisie ou de données."},
+    {"id": "c-creuse", "cat": "cartes", "name": "Creusées", "desc": "Légèrement enfoncées dans le fond.", "attr": "inset", "src": {"repo": "twincode", "license": "maison"}, "rule": "Fond un ton plus sombre que la page et ombre intérieure légère ; réservé aux zones de saisie ou de données."},
 
     # ---------- boutons
     {"id": "b-plein", "cat": "boutons", "name": "Plein", "desc": "Accent plein, contour fantôme pour le secondaire.", "attr": "solid", "src": {"repo": "shadcn-ui/ui", "url": GH + "shadcn-ui/ui", "license": "MIT"},
@@ -171,7 +171,7 @@ BRICKS = [
      "rule": "Bouton gris en relief ; à l'appui le biseau s'inverse ; focus en pointillé à l'intérieur."},
     {"id": "b-pixel", "cat": "boutons", "name": "Pixel", "desc": "Bords en escalier 8 bits.", "attr": "pixel", "src": {"repo": "nostalgic-css/NES.css", "url": GH + "nostalgic-css/NES.css", "license": "MIT"},
      "rule": "Bords crénelés (box-shadow en escalier), ombre basse intérieure plus sombre, aucun arrondi."},
-    {"id": "b-lien", "cat": "boutons", "name": "Discret", "desc": "Texte souligné à l'approche.", "attr": "ghost", "src": {"repo": "nexus", "license": "maison"},
+    {"id": "b-lien", "cat": "boutons", "name": "Discret", "desc": "Texte souligné à l'approche.", "attr": "ghost", "src": {"repo": "twincode", "license": "maison"},
      "rule": "Boutons fantômes : texte accent, fond au survol seulement ; pour les interfaces très calmes."},
 
     # ---------- graphiques
@@ -181,39 +181,39 @@ BRICKS = [
      "rule": "Courbes de 2px, points ≥ 8px au survol seulement, réticule + info-bulle, libellés en bout de ligne quand il y a ≤ 4 séries."},
     {"id": "g-aire", "cat": "graphe", "name": "Aire", "desc": "Évolution d'un volume.", "attr": "area", "src": {"repo": "tremorlabs/tremor", "url": GH + "tremorlabs/tremor", "license": "Apache-2.0"},
      "rule": "Aire en dégradé vertical de la couleur de série (35 % → 0 %), trait de 2px au-dessus, une seule série par graphique ou petits multiples."},
-    {"id": "g-anneau", "cat": "graphe", "name": "Anneau", "desc": "Une part d'un tout.", "attr": "donut", "src": {"repo": "nexus", "license": "maison"},
+    {"id": "g-anneau", "cat": "graphe", "name": "Anneau", "desc": "Une part d'un tout.", "attr": "donut", "src": {"repo": "twincode", "license": "maison"},
      "rule": "Anneau seulement pour une part d'un tout (≤ 4 parts), valeur au centre, légende avec libellés et pourcentages."},
 
     # ---------- tableaux
     {"id": "tb-lignes", "cat": "tableau", "name": "Lignes fines", "desc": "Séparateurs horizontaux seuls.", "attr": "lines", "src": {"repo": "primer/primitives", "url": GH + "primer/primitives", "license": "MIT"}, "rule": "Séparateurs horizontaux 1px, pas de bordures verticales, chiffres alignés à droite en tabulaires."},
     {"id": "tb-zebre", "cat": "tableau", "name": "Zébré", "desc": "Une ligne sur deux teintée.", "attr": "zebra", "src": {"repo": "tabler/tabler", "url": GH + "tabler/tabler", "license": "MIT"}, "rule": "Lignes alternées teintées (surface un ton plus sombre), en-tête collant, survol de ligne visible."},
-    {"id": "tb-cartes", "cat": "tableau", "name": "Lignes en cartes", "desc": "Chaque ligne est une petite carte.", "attr": "cards", "src": {"repo": "nexus", "license": "maison"}, "rule": "Chaque ligne est une carte espacée ; se replie en liste empilée sur mobile."},
+    {"id": "tb-cartes", "cat": "tableau", "name": "Lignes en cartes", "desc": "Chaque ligne est une petite carte.", "attr": "cards", "src": {"repo": "twincode", "license": "maison"}, "rule": "Chaque ligne est une carte espacée ; se replie en liste empilée sur mobile."},
 
     # ---------- nav
     {"id": "n-souligne", "cat": "nav", "name": "Onglets soulignés", "desc": "Trait sous l'onglet actif.", "attr": "underline", "src": {"repo": "primer/primitives", "url": GH + "primer/primitives", "license": "MIT"}, "rule": "Onglets texte, l'actif souligné de 2px var(--accent)."},
     {"id": "n-pilules", "cat": "nav", "name": "Pilules", "desc": "L'actif dans une pastille.", "attr": "pills", "src": {"repo": "saadeghi/daisyui", "url": GH + "saadeghi/daisyui", "license": "MIT"}, "rule": "Onglets en pastilles ; l'actif a un fond accent teinté."},
-    {"id": "n-segment", "cat": "nav", "name": "Segmenté", "desc": "Contrôle segmenté façon iOS.", "attr": "segment", "src": {"repo": "nexus", "license": "maison"}, "rule": "Contrôle segmenté : rail gris, l'option active est une surface surélevée qui glisse."},
+    {"id": "n-segment", "cat": "nav", "name": "Segmenté", "desc": "Contrôle segmenté façon iOS.", "attr": "segment", "src": {"repo": "twincode", "license": "maison"}, "rule": "Contrôle segmenté : rail gris, l'option active est une surface surélevée qui glisse."},
 
     # ---------- motion
-    {"id": "m-aucun", "cat": "motion", "name": "Immobile", "desc": "Aucune animation.", "attr": "none", "vars": {"--dur": "0ms", "--ease": "linear"}, "src": {"repo": "nexus", "license": "maison"}, "rule": "Aucune animation ; changements d'état instantanés."},
+    {"id": "m-aucun", "cat": "motion", "name": "Immobile", "desc": "Aucune animation.", "attr": "none", "vars": {"--dur": "0ms", "--ease": "linear"}, "src": {"repo": "twincode", "license": "maison"}, "rule": "Aucune animation ; changements d'état instantanés."},
     {"id": "m-subtil", "cat": "motion", "name": "Subtil", "desc": "150–200 ms, sortie douce.", "attr": "subtle", "vars": {"--dur": "180ms", "--ease": "cubic-bezier(.25,0,.3,1)"}, "src": {"repo": "argyleink/open-props", "url": GH + "argyleink/open-props", "license": "MIT"},
      "rule": "Transitions de 150–200ms en ease-out (proche de --ease-3 d'Open Props) sur opacity/transform/couleur uniquement ; tout coupé sous prefers-reduced-motion."},
     {"id": "m-ressort", "cat": "motion", "name": "Ressort", "desc": "Petit rebond vivant.", "attr": "spring", "vars": {"--dur": "420ms", "--ease": "cubic-bezier(.5,1.6,.4,.85)"}, "src": {"repo": "argyleink/open-props", "url": GH + "argyleink/open-props", "license": "MIT"},
      "rule": "Courbe ressort (proche de --ease-spring-3 d'Open Props) pour les apparitions et les boutons ; jamais sur les déplacements longs ; coupé sous prefers-reduced-motion."},
-    {"id": "m-cascade", "cat": "motion", "name": "Cascade", "desc": "Les blocs entrent l'un après l'autre.", "attr": "stagger", "vars": {"--dur": "320ms", "--ease": "cubic-bezier(.2,.8,.2,1)"}, "src": {"repo": "nexus", "license": "maison"},
+    {"id": "m-cascade", "cat": "motion", "name": "Cascade", "desc": "Les blocs entrent l'un après l'autre.", "attr": "stagger", "vars": {"--dur": "320ms", "--ease": "cubic-bezier(.2,.8,.2,1)"}, "src": {"repo": "twincode", "license": "maison"},
      "rule": "Entrée en fondu + montée de 8px, décalée de 40ms par bloc, une seule fois au chargement ; coupée sous prefers-reduced-motion."},
 
     # ---------- effets
-    {"id": "e-grain", "cat": "effets", "name": "Grain", "desc": "Texture papier très légère.", "attr": "grain", "src": {"repo": "nexus", "license": "maison"}, "rule": "Grain SVG (feTurbulence) en surimpression à 4–6 % d'opacité sur le fond, jamais sur le texte."},
-    {"id": "e-grille", "cat": "effets", "name": "Grille de fond", "desc": "Quadrillage technique.", "attr": "grid", "src": {"repo": "nexus", "license": "maison"}, "rule": "Quadrillage de 24px en var(--line) à faible opacité sur le fond de page."},
-    {"id": "e-aurore", "cat": "effets", "name": "Aurore", "desc": "Halos colorés flous derrière.", "attr": "aurora", "src": {"repo": "nexus", "license": "maison"}, "rule": "Deux ou trois halos radiaux flous des couleurs --c1/--c2 derrière le contenu, animation lente (≥ 30s) coupée sous prefers-reduced-motion."},
-    {"id": "e-crt", "cat": "effets", "name": "Lignes CRT", "desc": "Balayage d'écran cathodique.", "attr": "crt", "src": {"repo": "nexus", "license": "maison"}, "rule": "Lignes de balayage horizontales (repeating-linear-gradient 2px) à 6 % sur tout l'écran ; désactivables."},
-    {"id": "e-lueur", "cat": "effets", "name": "Lueur", "desc": "Halo autour de l'accent.", "attr": "glow", "src": {"repo": "nexus", "license": "maison"}, "rule": "Halo flou de la couleur accent autour du bouton principal et des valeurs clés uniquement."},
+    {"id": "e-grain", "cat": "effets", "name": "Grain", "desc": "Texture papier très légère.", "attr": "grain", "src": {"repo": "twincode", "license": "maison"}, "rule": "Grain SVG (feTurbulence) en surimpression à 4–6 % d'opacité sur le fond, jamais sur le texte."},
+    {"id": "e-grille", "cat": "effets", "name": "Grille de fond", "desc": "Quadrillage technique.", "attr": "grid", "src": {"repo": "twincode", "license": "maison"}, "rule": "Quadrillage de 24px en var(--line) à faible opacité sur le fond de page."},
+    {"id": "e-aurore", "cat": "effets", "name": "Aurore", "desc": "Halos colorés flous derrière.", "attr": "aurora", "src": {"repo": "twincode", "license": "maison"}, "rule": "Deux ou trois halos radiaux flous des couleurs --c1/--c2 derrière le contenu, animation lente (≥ 30s) coupée sous prefers-reduced-motion."},
+    {"id": "e-crt", "cat": "effets", "name": "Lignes CRT", "desc": "Balayage d'écran cathodique.", "attr": "crt", "src": {"repo": "twincode", "license": "maison"}, "rule": "Lignes de balayage horizontales (repeating-linear-gradient 2px) à 6 % sur tout l'écran ; désactivables."},
+    {"id": "e-lueur", "cat": "effets", "name": "Lueur", "desc": "Halo autour de l'accent.", "attr": "glow", "src": {"repo": "twincode", "license": "maison"}, "rule": "Halo flou de la couleur accent autour du bouton principal et des valeurs clés uniquement."},
 ]
 
 # ---------- palettes maison tirées des fiches de styles (styles/*.md) et du répertoire
 def mp(id, name, desc, bg, surface, ink, mute, line, accent, accent_ink, c, dark=False, slug=""):
-    b = pal(id, name, desc, "nexus", "maison", bg, surface, ink, mute, line, accent, accent_ink, c, dark)
+    b = pal(id, name, desc, "twincode", "maison", bg, surface, ink, mute, line, accent, accent_ink, c, dark)
     if slug:
         b["slug"] = slug
     return b
@@ -247,19 +247,19 @@ BRICKS += [
     mp("p-sable", "Désert", "Sable, ocre et bleu de Fès.", "#F5EBDC", "#FBF4E9", "#3B2A1E", "#7A6352", "#E6D5BD", "#A8501F", "#FFFFFF", ["#C2622D", "#1F5F8B", "#D9A441", "#6E8B5E"]),
 
     # ---------- typographies supplémentaires
-    {"id": "t-swiss", "cat": "typo", "name": "Grotesque suisse", "desc": "Helvetica, serrée, alignée à gauche.", "src": {"repo": "nexus", "license": "maison"},
+    {"id": "t-swiss", "cat": "typo", "name": "Grotesque suisse", "desc": "Helvetica, serrée, alignée à gauche.", "src": {"repo": "twincode", "license": "maison"},
      "vars": {"--font": "'Helvetica Neue',Helvetica,Arial,sans-serif", "--font-head": "'Helvetica Neue',Helvetica,Arial,sans-serif", "--font-num": "var(--font)", "--head-w": "700", "--track": "-.03em"},
      "rule": "Grotesque (Helvetica Neue / Arial) partout, titres en 700 très serrés (-0.03em), tout aligné à gauche sur une grille stricte."},
-    {"id": "t-rond", "cat": "typo", "name": "Arrondie", "desc": "Sans-serif ronde et douce.", "src": {"repo": "nexus", "license": "maison"},
+    {"id": "t-rond", "cat": "typo", "name": "Arrondie", "desc": "Sans-serif ronde et douce.", "src": {"repo": "twincode", "license": "maison"},
      "vars": {"--font": "ui-rounded,'SF Pro Rounded','Nunito','Varela Round',system-ui,sans-serif", "--font-head": "ui-rounded,'SF Pro Rounded','Nunito',system-ui,sans-serif", "--font-num": "var(--font)", "--head-w": "800", "--track": "-.01em"},
      "rule": "Police arrondie (SF Pro Rounded / Nunito, OFL) ; titres très gras (800) ; ton amical."},
-    {"id": "t-display", "cat": "typo", "name": "Serif display", "desc": "Grands titres serif contrastés.", "src": {"repo": "nexus", "license": "maison"},
+    {"id": "t-display", "cat": "typo", "name": "Serif display", "desc": "Grands titres serif contrastés.", "src": {"repo": "twincode", "license": "maison"},
      "vars": {"--font": "ui-sans-serif,-apple-system,system-ui,sans-serif", "--font-head": "'Fraunces','Playfair Display','Didot',Georgia,serif", "--font-num": "'Fraunces',Georgia,serif", "--head-w": "600", "--track": "-.02em"},
      "rule": "Titres et grands chiffres en serif display contrasté (Fraunces ou Playfair Display, OFL), texte en sans-serif système."},
-    {"id": "t-condense", "cat": "typo", "name": "Condensée", "desc": "Titres étroits et hauts, affiche.", "src": {"repo": "nexus", "license": "maison"},
+    {"id": "t-condense", "cat": "typo", "name": "Condensée", "desc": "Titres étroits et hauts, affiche.", "src": {"repo": "twincode", "license": "maison"},
      "vars": {"--font": "ui-sans-serif,system-ui,sans-serif", "--font-head": "'Oswald','Barlow Condensed','Arial Narrow',sans-serif", "--font-num": "'Oswald','Arial Narrow',sans-serif", "--head-w": "700", "--track": "0"},
      "rule": "Titres en condensée (Oswald / Barlow Condensed, OFL), souvent en capitales ; texte en sans-serif normale."},
-    {"id": "t-times", "cat": "typo", "name": "Serif par défaut", "desc": "Times, comme le web de 1996.", "src": {"repo": "nexus", "license": "maison"},
+    {"id": "t-times", "cat": "typo", "name": "Serif par défaut", "desc": "Times, comme le web de 1996.", "src": {"repo": "twincode", "license": "maison"},
      "vars": {"--font": "'Times New Roman',Times,serif", "--font-head": "'Times New Roman',Times,serif", "--font-num": "var(--font)", "--head-w": "700", "--track": "0"},
      "rule": "Times New Roman partout, tailles du navigateur, liens bleus soulignés : l'esthétique brute du HTML."},
 ]

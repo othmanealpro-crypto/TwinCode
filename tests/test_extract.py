@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from nexus.extract import extract_project, _extract_clike, _extract_python
-from nexus.embed import split_identifiers
+from twincode.extract import extract_project, _extract_clike, _extract_python
+from twincode.embed import split_identifiers
 
 
 def test_python():

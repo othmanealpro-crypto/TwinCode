@@ -140,7 +140,7 @@ avoid="Jamais plusieurs à l'écran, jamais en permanence dans une app : ça fat
 
 (root / "styles" / "buttons.json").write_text(json.dumps(B, ensure_ascii=False, indent=1))
 md = ["# Boutons : types, formes et animations", "",
-      "Galerie utilisée par l'onglet Styles de `nexus serve`. Chaque bouton est autonome (une classe `b-<slug>`),",
+      "Galerie utilisée par l'onglet Styles de `twincode serve`. Chaque bouton est autonome (une classe `b-<slug>`),",
       "accessible (focus visible, aria quand il faut) et respecte `prefers-reduced-motion`.", "",
       "Règles : un seul bouton primaire par zone ; un libellé qui commence par un verbe ; une animation",
       "explique un changement (pression, chargement, succès, erreur) et ne décore pas.", ""]

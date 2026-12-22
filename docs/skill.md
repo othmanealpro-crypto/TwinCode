@@ -20,7 +20,7 @@ mkdir -p ~/.claude/skills
 ln -s "$TWINCODE_HOME/skill/twincode" ~/.claude/skills/twincode
 ```
 
-Le skill a besoin de la commande `twincode` (ou son alias `nexus`) dans le `PATH` et de `TWINCODE_HOME` (ou d'un hub dans
+Le skill a besoin de la commande `twincode` dans le `PATH` et de `TWINCODE_HOME` (ou d'un hub dans
 `~/twincode`). Si le hub est introuvable, Claude te le dit et te propose la commande
 d'installation.
 
@@ -61,8 +61,8 @@ propose de la réutiliser, de l'adapter, ou de l'améliorer des deux côtés.
 ### 3. Comprendre la structure
 
 ```bash
-graphify path "login" "authenticate" --graph $TWINCODE_HOME/data/nexus-graph.json
-graphify explain "PdfService" --graph $TWINCODE_HOME/data/nexus-graph.json
+graphify path "login" "authenticate" --graph $TWINCODE_HOME/data/twincode-graph.json
+graphify explain "PdfService" --graph $TWINCODE_HOME/data/twincode-graph.json
 ```
 
 Les liens `semantically_similar_to` (INFERRED) viennent de TwinCode, les autres de graphify

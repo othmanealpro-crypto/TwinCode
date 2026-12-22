@@ -54,7 +54,7 @@ cd ~/code/your-project && twincode add . && twincode serve
 Then open Claude Code in any project and ask: "did I already write a function that sends an email?"
 
 `install.sh` creates a `.venv`, installs TwinCode, fastembed and
-[graphify](https://github.com/Graphify-Labs/graphify), puts `twincode` (and the `nexus` alias) and `graphify` in
+[graphify](https://github.com/Graphify-Labs/graphify), puts `twincode` and `graphify` in
 `~/.local/bin`, creates `twincode.toml` from `twincode.example.toml`, links the skill into
 `~/.claude/skills/twincode`, and adds `TWINCODE_HOME` to your shell rc file.
 

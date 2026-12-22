@@ -184,10 +184,10 @@ class Index:
             st = self.meta["embedder"]
             if st["backend"] == "lsa":
                 pkl = self.root / DATA / "lsa.pkl"
-                if pkl.exists():
+                try:
                     with open(pkl, "rb") as f:
                         self._emb = pickle.load(f)
-                else:  # LSA est déterministe : on le réentraîne à partir des symboles
+                except Exception:  # absent ou illisible : LSA est déterministe, on le réentraîne
                     self._emb = LSAEmbedder(len(self.vecs[0])).fit([symbol_text(s) for s in self.symbols])
             else:
                 settings, _ = cfgmod.load(self.root)

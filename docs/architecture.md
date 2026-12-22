@@ -97,6 +97,6 @@ que lit le skill avant une modification qui traverse plusieurs couches. Sans arg
 
 ## Ajouter un framework
 
-Le code est dans `nexus/architecture.py`, une fonction `_scan_<langage>` par langage. Ajoute une
+Le code est dans `twincode/architecture.py`, une fonction `_scan_<langage>` par langage. Ajoute une
 petite fixture dans `tests/fixtures/archi/` et un test dans `tests/test_architecture.py` qui
 vérifie les routes, tables et liaisons attendues. Voir [CONTRIBUTING.md](../CONTRIBUTING.md).

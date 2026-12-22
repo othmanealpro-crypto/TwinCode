@@ -528,7 +528,7 @@
    "name": "Terre cuite",
    "desc": "Ocres et vert sauge, chaleureux.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -556,7 +556,7 @@
    "name": "Système",
    "desc": "La police du système, rapide et familière.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "vars": {
@@ -631,7 +631,7 @@
    "name": "Éditorial",
    "desc": "Titres à empattements, texte sans-serif.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "vars": {
@@ -649,7 +649,7 @@
    "name": "Mono partout",
    "desc": "Tout en chasse fixe, esprit terminal.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "vars": {
@@ -713,7 +713,7 @@
    "desc": "Tuiles de tailles variées sur une grille.",
    "attr": "bento",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Grille de 12 colonnes ; tuiles de 3, 4, 6 ou 8 colonnes selon l'importance. La tuile clé est la plus grande, en haut à gauche."
@@ -738,7 +738,7 @@
    "desc": "Liste à gauche, détail à droite.",
    "attr": "split",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Deux volets : liste filtrable (320–380px) et détail de l'élément sélectionné. Sur mobile, le détail remplace la liste."
@@ -753,7 +753,7 @@
     "--radius-s": "0px"
    },
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Aucun coin arrondi."
@@ -768,7 +768,7 @@
     "--radius-s": "4px"
    },
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Coins de 6px sur les blocs, 4px sur les petits éléments."
@@ -783,7 +783,7 @@
     "--radius-s": "8px"
    },
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Coins de 12px sur les blocs, 8px sur les boutons et champs."
@@ -798,7 +798,7 @@
     "--radius-s": "999px"
    },
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Coins de 20px sur les blocs ; boutons, badges et champs en pilule."
@@ -814,7 +814,7 @@
     "--fs": "13px"
    },
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Grille de 4px ; espaces de 8px entre blocs, 10px dedans ; texte 13px. Hauteur de ligne de tableau 32px."
@@ -830,7 +830,7 @@
     "--fs": "14px"
    },
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Grille de 4/8px ; espaces de 14–16px ; texte 14px. Hauteur de ligne de tableau 40px."
@@ -846,7 +846,7 @@
     "--fs": "15px"
    },
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Grille de 8px ; espaces de 24px ; texte 15px ; une idée par bloc."
@@ -858,7 +858,7 @@
    "desc": "Fond seul, sans bordure.",
    "attr": "flat",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Blocs distingués par la seule couleur de surface, sans bordure ni ombre."
@@ -896,7 +896,7 @@
    "desc": "Translucide et flouté.",
    "attr": "glass",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Surface translucide (blanc ou noir à 55–65 %), backdrop-filter: blur(20px) saturate(160%), liseré clair de 1px. Fournir un repli opaque si backdrop-filter n'est pas supporté ou si prefers-reduced-transparency est actif."
@@ -934,7 +934,7 @@
    "desc": "Légèrement enfoncées dans le fond.",
    "attr": "inset",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Fond un ton plus sombre que la page et ombre intérieure légère ; réservé aux zones de saisie ou de données."
@@ -1011,7 +1011,7 @@
    "desc": "Texte souligné à l'approche.",
    "attr": "ghost",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Boutons fantômes : texte accent, fond au survol seulement ; pour les interfaces très calmes."
@@ -1062,7 +1062,7 @@
    "desc": "Une part d'un tout.",
    "attr": "donut",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Anneau seulement pour une part d'un tout (≤ 4 parts), valeur au centre, légende avec libellés et pourcentages."
@@ -1100,7 +1100,7 @@
    "desc": "Chaque ligne est une petite carte.",
    "attr": "cards",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Chaque ligne est une carte espacée ; se replie en liste empilée sur mobile."
@@ -1138,7 +1138,7 @@
    "desc": "Contrôle segmenté façon iOS.",
    "attr": "segment",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Contrôle segmenté : rail gris, l'option active est une surface surélevée qui glisse."
@@ -1154,7 +1154,7 @@
     "--ease": "linear"
    },
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Aucune animation ; changements d'état instantanés."
@@ -1204,7 +1204,7 @@
     "--ease": "cubic-bezier(.2,.8,.2,1)"
    },
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Entrée en fondu + montée de 8px, décalée de 40ms par bloc, une seule fois au chargement ; coupée sous prefers-reduced-motion."
@@ -1216,7 +1216,7 @@
    "desc": "Texture papier très légère.",
    "attr": "grain",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Grain SVG (feTurbulence) en surimpression à 4–6 % d'opacité sur le fond, jamais sur le texte."
@@ -1228,7 +1228,7 @@
    "desc": "Quadrillage technique.",
    "attr": "grid",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Quadrillage de 24px en var(--line) à faible opacité sur le fond de page."
@@ -1240,7 +1240,7 @@
    "desc": "Halos colorés flous derrière.",
    "attr": "aurora",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Deux ou trois halos radiaux flous des couleurs --c1/--c2 derrière le contenu, animation lente (≥ 30s) coupée sous prefers-reduced-motion."
@@ -1252,7 +1252,7 @@
    "desc": "Balayage d'écran cathodique.",
    "attr": "crt",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Lignes de balayage horizontales (repeating-linear-gradient 2px) à 6 % sur tout l'écran ; désactivables."
@@ -1264,7 +1264,7 @@
    "desc": "Halo autour de l'accent.",
    "attr": "glow",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "rule": "Halo flou de la couleur accent autour du bouton principal et des valeurs clés uniquement."
@@ -1275,7 +1275,7 @@
    "name": "Anti-design",
    "desc": "Blanc, noir et lien bleu d'origine.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1304,7 +1304,7 @@
    "name": "Archive",
    "desc": "Papier crème et vert bibliothèque.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1333,7 +1333,7 @@
    "name": "Bento",
    "desc": "Pierre claire, tuiles blanches, bleu vif.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1362,7 +1362,7 @@
    "name": "Blueprint",
    "desc": "Bleu de plan, traits clairs, jaune repère.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1391,7 +1391,7 @@
    "name": "Broadsheet",
    "desc": "Papier journal, filets noirs, rouge sang.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1420,7 +1420,7 @@
    "name": "Dieter Rams",
    "desc": "Gris appareil, orange bouton.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1449,7 +1449,7 @@
    "name": "Magazine",
    "desc": "Crème éditorial, bordeaux.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1478,7 +1478,7 @@
    "name": "Ma japonais",
    "desc": "Washi, encre, vermillon discret.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1507,7 +1507,7 @@
    "name": "Memphis",
    "desc": "Pastels pop et primaires.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1536,7 +1536,7 @@
    "name": "Néo-brutal orange",
    "desc": "Crème, noir, orange et cyan électriques.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1565,7 +1565,7 @@
    "name": "Quiet SaaS",
    "desc": "Noir profond, violet calme.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1594,7 +1594,7 @@
    "name": "Risograph",
    "desc": "Rose fluo, bleu et jaune d'imprimerie.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1623,7 +1623,7 @@
    "name": "Solarpunk",
    "desc": "Feuille, soleil et ciel.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1652,7 +1652,7 @@
    "name": "Suisse",
    "desc": "Blanc cassé, noir, rouge drapeau.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1681,7 +1681,7 @@
    "name": "Terminal",
    "desc": "Phosphore vert sur noir.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1710,7 +1710,7 @@
    "name": "Wabi-sabi",
    "desc": "Argile, mousse, papier.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1739,7 +1739,7 @@
    "name": "Zellige",
    "desc": "Émeraude, cobalt, ocre et terre cuite.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1768,7 +1768,7 @@
    "name": "Zine photocopie",
    "desc": "Gris photocopie, rouge tampon.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1797,7 +1797,7 @@
    "name": "Luxe nuit",
    "desc": "Noir velours et or brossé.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1825,7 +1825,7 @@
    "name": "Santé douce",
    "desc": "Blanc menthe, sarcelle rassurante.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1853,7 +1853,7 @@
    "name": "Cyberpunk",
    "desc": "Nuit violette, magenta et cyan néon.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1881,7 +1881,7 @@
    "name": "Monochrome",
    "desc": "Noir et blanc stricts, un seul gris.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1909,7 +1909,7 @@
    "name": "Pastel kawaii",
    "desc": "Barbe à papa, menthe, lavande.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1937,7 +1937,7 @@
    "name": "Forêt nocturne",
    "desc": "Vert sapin, mousse et ambre.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1965,7 +1965,7 @@
    "name": "Désert",
    "desc": "Sable, ocre et bleu de Fès.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "url": "",
     "license": "maison"
    },
@@ -1993,7 +1993,7 @@
    "name": "Grotesque suisse",
    "desc": "Helvetica, serrée, alignée à gauche.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "vars": {
@@ -2011,7 +2011,7 @@
    "name": "Arrondie",
    "desc": "Sans-serif ronde et douce.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "vars": {
@@ -2029,7 +2029,7 @@
    "name": "Serif display",
    "desc": "Grands titres serif contrastés.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "vars": {
@@ -2047,7 +2047,7 @@
    "name": "Condensée",
    "desc": "Titres étroits et hauts, affiche.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "vars": {
@@ -2065,7 +2065,7 @@
    "name": "Serif par défaut",
    "desc": "Times, comme le web de 1996.",
    "src": {
-    "repo": "nexus",
+    "repo": "twincode",
     "license": "maison"
    },
    "vars": {

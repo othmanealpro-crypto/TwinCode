@@ -1,5 +1,5 @@
 // --- projets (vue native, cartes ou liste)
-let pjView=(()=>{try{return localStorage.getItem('nexus-pjview')||'cartes'}catch(e){return 'cartes'}})(),pjSort='last',pjQ='',pjLang='';
+let pjView=(()=>{try{return localStorage.getItem('twincode-pjview')||'cartes'}catch(e){return 'cartes'}})(),pjSort='last',pjQ='',pjLang='';
 function langBar(c){const tot=Object.values(c.languages).reduce((a,b)=>a+b,0)||1;const b=el('div','lbar');Object.entries(c.languages).sort((a,b)=>b[1]-a[1]).forEach(([l,n])=>{const i=el('i');i.style.flex=n/tot;i.style.background=LANGC[l]||'#999';i.title=l+' · '+Math.round(100*n/tot)+' %';b.append(i)});return b}
 function hbadge(c){const h=health(c);const s=el('span','hb '+(h>=70?'ok':h>=45?'mid':'low'),h+'');s.title='Santé '+h+'/100 : '+c.doc+' % documenté, '+c.long+' fonction'+(c.long>1?'s':'')+' à découper';return s}
 function pjActions(c){const a=el('div','pact');const mk=(t,f)=>{const b=el('button',null,t);b.addEventListener('click',e=>{e.stopPropagation();f()});return b};
@@ -9,7 +9,7 @@ function projets(){const w=$('projets');w.replaceChildren();const C=D.cards;
  const head=el('div','hello');const l=el('div');l.append(el('h1',null,'Mes projets'),el('p',null,C.length+' projets · '+fmt(C.reduce((a,c)=>a+c.methods,0))+' méthodes · '+fmt(C.reduce((a,c)=>a+c.lines,0))+' lignes'));
  const tools=el('div','qa');const q=el('input');q.type='search';q.placeholder='Filtrer : nom, techno…';q.value=pjQ;q.setAttribute('aria-label','Filtrer les projets');
  const so=el('select');so.setAttribute('aria-label','Trier');[['last','Activité récente'],['methods','Taille'],['health','Santé (fragiles d\'abord)'],['cross','Liens avec les autres'],['name','Nom']].forEach(([k,t])=>so.append(new Option(t,k)));so.value=pjSort;
- const seg=el('div','seg');seg.setAttribute('role','group');seg.setAttribute('aria-label','Affichage');[['cartes','Cartes'],['liste','Liste']].forEach(([k,t])=>{const b=el('button',null,t);b.setAttribute('aria-pressed',pjView===k);b.addEventListener('click',()=>{pjView=k;try{localStorage.setItem('nexus-pjview',k)}catch(e){}projets()});seg.append(b)});
+ const seg=el('div','seg');seg.setAttribute('role','group');seg.setAttribute('aria-label','Affichage');[['cartes','Cartes'],['liste','Liste']].forEach(([k,t])=>{const b=el('button',null,t);b.setAttribute('aria-pressed',pjView===k);b.addEventListener('click',()=>{pjView=k;try{localStorage.setItem('twincode-pjview',k)}catch(e){}projets()});seg.append(b)});
  tools.append(q,so,seg);head.append(l,tools);w.append(head);
  const langs=[...new Set(C.flatMap(c=>Object.keys(c.languages)))];const chips=el('div','lchips');[['','Tous']].concat(langs.map(x=>[x,x])).forEach(([k,t])=>{const b=el('button',null);if(k){const d=el('i','dotlang');d.style.background=LANGC[k]||'#999';b.append(d)}b.append(document.createTextNode(t));b.setAttribute('aria-pressed',pjLang===k);b.addEventListener('click',()=>{pjLang=k;projets()});chips.append(b)});w.append(chips);
  const box=el('div',pjView==='cartes'?'pgrid':'plist');w.append(box);

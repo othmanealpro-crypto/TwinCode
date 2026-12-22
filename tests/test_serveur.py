@@ -3,7 +3,7 @@ from http.server import ThreadingHTTPServer
 from functools import partial
 import threading
 
-from nexus.app import _Handler
+from twincode.app import _Handler
 
 
 def _serveur(tmp_path):
@@ -15,7 +15,7 @@ def _serveur(tmp_path):
 
 def _get(port, host, path="/app.html", method="GET"):
     c = HTTPConnection("127.0.0.1", port, timeout=5)
-    c.request(method, path, headers={"Host": host, "X-Nexus": "1"})
+    c.request(method, path, headers={"Host": host, "X-TwinCode": "1"})
     r = c.getresponse()
     r.read()
     return r.status

@@ -208,7 +208,7 @@ cd ~/twincode && ./install.sh
 1. trouve un Python 3.11+ ;
 2. crée un environnement virtuel `.venv` et installe TwinCode, fastembed et
    [graphify](https://github.com/Graphify-Labs/graphify) ;
-3. rend les commandes `twincode` (et l'alias `nexus`) et `graphify` disponibles partout (`~/.local/bin`) ;
+3. rend les commandes `twincode` et `graphify` disponibles partout (`~/.local/bin`) ;
 4. crée ta configuration `twincode.toml` à partir de `twincode.example.toml` ;
 5. relie le skill dans `~/.claude/skills/twincode` ;
 6. ajoute `TWINCODE_HOME` (et `~/.local/bin` au `PATH` si besoin) à ton `.zshrc` ou `.bashrc`.
@@ -309,12 +309,12 @@ Toutes les commandes acceptent `--home <dossier>` pour viser un autre hub que `$
 <details>
 <summary><b>graphify</b></summary>
 
-Le hub exporte `data/nexus-graph.json` au format graphify, enrichi des connexions sémantiques :
+Le hub exporte `data/twincode-graph.json` au format graphify, enrichi des connexions sémantiques :
 
 ```bash
-graphify path "login" "authenticate" --graph $TWINCODE_HOME/data/nexus-graph.json
-graphify explain "PdfService" --graph $TWINCODE_HOME/data/nexus-graph.json
-graphify query "où est gérée l'authentification ?" --graph $TWINCODE_HOME/data/nexus-graph.json
+graphify path "login" "authenticate" --graph $TWINCODE_HOME/data/twincode-graph.json
+graphify explain "PdfService" --graph $TWINCODE_HOME/data/twincode-graph.json
+graphify query "où est gérée l'authentification ?" --graph $TWINCODE_HOME/data/twincode-graph.json
 ```
 
 Donne le nom seul de la méthode ou de la classe (`OwnerController`, `login`) : les identifiants
@@ -365,7 +365,7 @@ Toutes les options : [docs/configuration.md](docs/configuration.md).
    architecture ─ écrans, routes, services, entités, tables et liaisons (analyse statique)
                  │
    ┌─────────────┼──────────────┬──────────────┬─────────────────┐
- search       graph.html     report.md      twincode serve      nexus-graph.json
+ search       graph.html     report.md      twincode serve      twincode-graph.json
  similar      circuits       (pistes)       (interface)      (graphify query)
 ```
 
@@ -450,7 +450,7 @@ d'écrire » à Claude, et le bouton « Lancer » des améliorations ouvre Claud
 <summary><b>Comment désinstaller ?</b></summary>
 
 ```bash
-rm ~/.claude/skills/twincode ~/.local/bin/twincode ~/.local/bin/nexus ~/.local/bin/graphify
+rm ~/.claude/skills/twincode ~/.local/bin/twincode ~/.local/bin/graphify
 rm -rf ~/twincode      # supprime aussi ton index et tes rapports
 ```
 
@@ -516,7 +516,7 @@ Des pistes, pas des promesses. Les contributions sont bienvenues.
 TwinCode est sous licence [MIT](LICENSE). Les composants tiers sont listés dans [NOTICE](NOTICE).
 
 - [vis-network](https://github.com/visjs/vis-network) (Apache-2.0 / MIT) est inclus dans
-  `nexus/vendor/` pour que les graphes marchent hors ligne.
+  `twincode/vendor/` pour que les graphes marchent hors ligne.
 - [graphify](https://github.com/Graphify-Labs/graphify) analyse la structure du code.
 - Les briques de l'atelier reprennent des valeurs publiées par des projets libres (Primer, Tabler,
   Open Props, Tremor, Carbon, Radix Colors, Catppuccin, Nord, Dracula, 98.css, NES.css, shadcn/ui,

@@ -1,7 +1,7 @@
 TwinCode est distribué sous licence MIT (voir LICENSE).
 
 Composants tiers :
-- nexus/vendor/vis-network.min.js : vis-network, sous licence Apache-2.0 ou MIT
-  (voir nexus/vendor/LICENSE-APACHE-2.0 et nexus/vendor/LICENSE-MIT).
+- twincode/vendor/vis-network.min.js : vis-network, sous licence Apache-2.0 ou MIT
+  (voir twincode/vendor/LICENSE-APACHE-2.0 et twincode/vendor/LICENSE-MIT).
 - styles/bricks.json : chaque brique de style cite son dépôt source et sa licence
   (MIT, Apache-2.0, ou OFL-1.1 pour les polices).
